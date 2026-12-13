@@ -23,3 +23,5 @@ tzdata==2026.6
 urllib3==2.8.0
 waitress==3.0.2
 whitenoise==6.12.0
+dj-database-url>=3.0,<4
+psycopg[binary]>=3.2,<4

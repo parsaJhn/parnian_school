@@ -85,15 +85,20 @@ TEMPLATES = [
 WSGI_APPLICATION = "parnian.wsgi.application"
 FORM_RENDERER = "django.forms.renderers.TemplatesSetting"
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": os.environ.get("PARNIAN_DB", str(BASE_DIR.parent / "data" / "app" / "parnian_app.sqlite3")),
-        # WAL: readers never wait for writers; IMMEDIATE: no "database is locked" surprises under load
-        "OPTIONS": {"timeout": 20, "transaction_mode": "IMMEDIATE",
-                    "init_command": "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA busy_timeout=20000;"},
+if os.environ.get("DATABASE_URL"):
+    # hosted server (e.g. Render): PostgreSQL from DATABASE_URL
+    import dj_database_url
+    DATABASES = {"default": dj_database_url.config(conn_max_age=600, conn_health_checks=True)}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": os.environ.get("PARNIAN_DB", str(BASE_DIR.parent / "data" / "app" / "parnian_app.sqlite3")),
+            # WAL: readers never wait for writers; IMMEDIATE: no "database is locked" surprises under load
+            "OPTIONS": {"timeout": 20, "transaction_mode": "IMMEDIATE",
+                        "init_command": "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA busy_timeout=20000;"},
+        }
     }
-}
 
 AUTH_USER_MODEL = "core.User"
 AUTH_PASSWORD_VALIDATORS = [
@@ -142,7 +147,7 @@ import sys as _sys
 _TESTING = len(_sys.argv) > 1 and _sys.argv[1] == "test"
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}} if _TESTING else {
     "default": {"BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
-                "LOCATION": str(BASE_DIR.parent / "data" / "app" / "cache"), "OPTIONS": {"MAX_ENTRIES": 20000}}}
+                "LOCATION": os.environ.get("PARNIAN_CACHE", str(BASE_DIR.parent / "data" / "app" / "cache")), "OPTIONS": {"MAX_ENTRIES": 20000}}}
 
 # SMS: ConsoleBackend stores messages in the outbox (visible to founder/developer) until a real provider is bought.
 SMS_BACKEND = os.environ.get("PARNIAN_SMS_BACKEND", "core.sms.ConsoleBackend")
