@@ -1,0 +1,37 @@
+databases:
+  - name: parnian-db
+    plan: basic-256mb        # paid; the free database is deleted after 30 days
+    databaseName: parnian
+    user: parnian
+
+services:
+  - type: web
+    name: parnian-school
+    runtime: python
+    plan: starter            # a persistent disk needs a paid plan
+    rootDir: web_next
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && gunicorn parnian.wsgi --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    disk:                    # uploaded files and cache (the database lives in PostgreSQL)
+      name: parnian-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.1"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: parnian-db
+          property: connectionString
+      - key: PARNIAN_SECRET_KEY
+        generateValue: true
+      - key: PARNIAN_DEBUG
+        value: "0"
+      - key: PARNIAN_ALLOWED_HOSTS
+        value: parnian-school.onrender.com
+      - key: PARNIAN_CSRF_ORIGINS
+        value: https://parnian-school.onrender.com
+      - key: PARNIAN_MEDIA
+        value: /var/data/media
+      - key: PARNIAN_CACHE
+        value: /var/data/cache
