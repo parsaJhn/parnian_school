@@ -1,0 +1,7 @@
+{% extends "finance/_base.html" %}
+{% block title %}گزارش‌های مالی{% endblock %}
+{% block finance %}
+<div class="page-head"><div><h1>گزارش‌های مالی</h1></div></div>
+{% for g, items in groups.items %}<h2 class="section-title">{{ g }}</h2>
+<div class="report-tiles">{% for slug, title, desc in items %}<a class="report-tile" href="?r={{ slug }}"><b>{{ title }}</b><span>{{ desc }}</span></a>{% endfor %}</div>{% endfor %}
+{% endblock %}

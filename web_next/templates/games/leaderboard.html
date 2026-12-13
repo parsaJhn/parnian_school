@@ -1,0 +1,5 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>{{ c.title }}</h1><p class="sub">{{ c.game.title }} · {{ c.starts_on|jdate }} تا {{ c.ends_on|jdate }}{% if c.prize %} · جایزه: {{ c.prize }}{% endif %}</p></div><a class="btn ghost" href="{% url 'games:index' %}">بازگشت</a></div>
+<div class="card"><ul class="list">{% for s in rows %}<li><span class="chip {% if forloop.counter <= c.winners_count %}orange{% endif %}">{{ forloop.counter|fa }}</span><b>{{ s.student.full_name }}</b><span class="meta">{{ s.student.grade }}</span><span class="spacer"></span><b>{{ s.score|fa }}</b>{% if forloop.counter <= c.winners_count %} 🏆{% endif %}</li>{% empty %}<li class="empty">هنوز کسی بازی نکرده.</li>{% endfor %}</ul></div>
+{% endblock %}

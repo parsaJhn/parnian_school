@@ -1,0 +1,9 @@
+[Unit]
+Description=Birthday greetings every morning at 07:30 (Tehran time)
+
+[Timer]
+OnCalendar=*-*-* 07:30:00 Asia/Tehran
+Persistent=true
+
+[Install]
+WantedBy=timers.target

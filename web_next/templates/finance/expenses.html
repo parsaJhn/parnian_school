@@ -1,0 +1,22 @@
+{% extends "finance/_base.html" %}
+{% block title %}هزینه‌ها{% endblock %}
+{% block finance %}
+<div class="page-head"><div><h1>هزینه‌ها</h1><p class="sub">جمع این بازه: {{ total|money }} ریال</p></div>
+<div class="row">{% if form %}<button class="btn" data-open="dlg-exp">{% icon "plus" 18 %} ثبت هزینه</button>{% endif %}{% include "_export.html" %}</div></div>
+<form class="filters">
+<label class="mini-field"><span>از</span><input name="from" value="{{ f.from_text }}" data-jdate size="10"></label>
+<label class="mini-field"><span>تا</span><input name="to" value="{{ f.to_text }}" data-jdate size="10"></label>
+{% if branches|length > 1 %}<select name="branch"><option value="">همه‌ی شعبه‌ها</option>{% for b in branches %}<option value="{{ b.pk }}" {% if f.branch.pk == b.pk %}selected{% endif %}>{{ b }}</option>{% endfor %}</select>{% endif %}
+<select name="cat"><option value="">همه‌ی انواع</option>{% for c in cats %}<option {% if request.GET.cat == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+<button class="btn sm">نمایش</button></form>
+<div class="grid g2">
+<div class="card table-wrap"><table><thead><tr><th>تاریخ</th><th>شرح</th><th class="hide-sm">نوع</th><th class="hide-sm">شعبه</th><th>مبلغ</th><th></th></tr></thead><tbody>
+{% for e in items %}<tr><td>{{ e.date|jdate }}</td><td>{{ e.title }}<div class="tiny muted">{% if e.party %}{{ e.party }} · {% endif %}{% if e.on_credit %}نسیه{% else %}{{ e.money_account|default:"" }}{% endif %}{% if e.invoice_no %} · فاکتور {{ e.invoice_no|fa }}{% endif %}</div></td>
+<td class="hide-sm small">{{ e.category }}</td><td class="hide-sm small">{{ e.branch|default:"" }}</td><td><b>{{ e.amount|money }}</b></td>
+<td>{% if 'finance.edit' in perms %}<form method="post" onsubmit="return confirm('این هزینه و سند آن حذف شود؟')">{% csrf_token %}<button class="icon-btn" name="delete" value="{{ e.pk }}">{% icon "x" 14 %}</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="empty">هزینه‌ای ثبت نشده.</td></tr>{% endfor %}</tbody></table></div>
+<div class="card"><h3>به تفکیک نوع</h3><ul class="list">{% for c in by_cat %}<li>{{ c.category }}<span class="spacer"></span><b>{{ c.a|money }}</b></li>{% empty %}<li class="muted">—</li>{% endfor %}</ul></div></div>
+{% if form %}<dialog id="dlg-exp"><form method="post" novalidate>{% csrf_token %}<div class="dialog-head"><h3 style="margin:0">ثبت هزینه</h3><button type="button" class="icon-btn" data-close>{% icon "x" 20 %}</button></div>
+<div class="dialog-body">{% include "_form.html" with one_col=1 %}<p class="help small">اگر پول را بعداً می‌پردازید «نسیه» را بزنید و طرف حساب را انتخاب کنید؛ پرداخت بعدی از «طرف حساب‌ها» ثبت می‌شود.</p><button class="btn block">ثبت</button></div></form></dialog>
+{% if open_dialog or request.GET.new %}<script>document.addEventListener("DOMContentLoaded",()=>document.getElementById("dlg-exp").showModal())</script>{% endif %}{% endif %}
+{% endblock %}

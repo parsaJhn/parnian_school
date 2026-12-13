@@ -1,0 +1,22 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>کارها</h1></div>
+  {% if can_assign %}<button class="btn" data-open="dlg-task">{% icon "plus" 18 %} سپردن کار</button>{% endif %}</div>
+<div class="seg" style="margin-bottom:14px"><a href="?tab=mine" class="{% if tab == 'mine' %}on{% endif %}">کارهای من</a>
+  {% if can_assign %}<a href="?tab=given" class="{% if tab == 'given' %}on{% endif %}">سپرده‌شده توسط من</a>{% endif %}
+  {% if 'dashboard.founder' in perms %}<a href="?tab=all" class="{% if tab == 'all' %}on{% endif %}">همه</a>{% endif %}</div>
+{% if group %}<p><a href="?tab=given">← همه‌ی کارهای سپرده‌شده</a></p>{% endif %}
+<div class="card"><ul class="list">{% for r in rows %}{% with t=r.t %}
+<li>{% if r.group %}<span class="chip {% if r.done == r.n %}green{% else %}blue{% endif %}">{{ r.done|fa }} از {{ r.n|fa }}</span>
+  <div style="flex:1"><a href="?tab=given&group={{ t.group_key }}"><b>{{ t.title }}</b></a>
+  <div class="meta">برای {{ t.group_label|default:"گروه" }}{% if t.due_date %} · مهلت {{ t.due_date|jdate }}{% endif %}</div>
+  <div class="bar" style="margin-top:6px"><span style="width:{{ r.pct }}%"></span></div></div>
+{% else %}<span class="chip {% if t.status == 'done' %}green{% elif t.due_date and t.due_date < today %}red{% elif t.priority != 'low' %}orange{% else %}blue{% endif %}">{{ t.get_status_display }}</span>
+  <div style="flex:1"><a href="{% url 'core:task_detail' t.pk %}"><b>{{ t.title }}</b></a>
+  <div class="meta">{% if tab == 'mine' %}از {{ t.assigned_by.display_name }}{% else %}برای {{ t.assignee.display_name }}{% endif %}{% if t.due_date %} · مهلت {{ t.due_date|jdate }}{% endif %}{% if t.priority != 'low' %} · {{ t.get_priority_display }}{% endif %}</div></div>{% endif %}</li>
+{% endwith %}{% empty %}<li class="empty">کاری نیست 🎉</li>{% endfor %}</ul></div>
+{% if form %}<dialog id="dlg-task"><form method="post" novalidate>{% csrf_token %}
+<div class="dialog-head"><h3 style="margin:0">سپردن کار</h3><button type="button" class="icon-btn" data-close>{% icon "x" 20 %}</button></div>
+<div class="dialog-body">{% include "_recipients.html" %}{% include "_form.html" with one_col=1 %}<button class="btn block">ثبت و اطلاع‌رسانی</button></div></form></dialog>
+{% if open_dialog %}<script>document.addEventListener("DOMContentLoaded",()=>document.getElementById("dlg-task").showModal())</script>{% endif %}{% endif %}
+{% endblock %}

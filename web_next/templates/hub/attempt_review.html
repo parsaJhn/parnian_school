@@ -1,0 +1,21 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="card review-head"><div><b>{{ att.student.full_name }}</b><div class="meta">{{ right|fa }} از {{ items|length|fa }} درست · نمره {{ att.score|floatformat:"-2"|default:"—"|fa }} از {{ quiz.max_score|floatformat:"-2"|fa }} (تصحیح خودکار)</div></div>
+<div class="row" style="gap:6px">{% if prev_att %}<a class="btn sm ghost" href="{% url 'hub:attempt_review' quiz.pk prev_att %}">› دانش‌آموز قبلی</a>{% endif %}{% if next_att %}<a class="btn sm ghost" href="{% url 'hub:attempt_review' quiz.pk next_att %}">دانش‌آموز بعدی ‹</a>{% endif %}</div></div>
+<div class="answer-dots">{% for it in items %}<button type="button" class="dot-q {% if it.ok %}ok{% elif it.chosen %}bad{% else %}skip{% endif %}" data-go="{{ forloop.counter0 }}">{{ it.i|fa }}</button>{% endfor %}</div>
+{% for it in items %}<div class="card q-step" data-step="{{ forloop.counter0 }}" {% if not forloop.first %}hidden{% endif %}>
+<div class="meta">سؤال {{ it.i|fa }} از {{ items|length|fa }} · {{ it.q.points|floatformat:"-2"|fa }} نمره</div>
+<div style="font-size:17px;margin:8px 0 12px;white-space:pre-line">{{ it.q.text }}</div>{% if it.q.image %}<img src="{{ it.q.image.url }}" alt="" style="max-width:100%;border-radius:12px">{% endif %}
+<ul class="choice-review">{% for c in it.choices %}<li class="{% if c.is_correct %}correct{% endif %} {% if it.chosen and it.chosen.pk == c.pk and not c.is_correct %}wrong{% endif %}">
+{% if it.chosen and it.chosen.pk == c.pk %}👉 {% endif %}{{ c.text }}{% if c.is_correct %} ✓{% endif %}</li>{% endfor %}</ul>
+{% if not it.chosen %}<p class="muted">بدون پاسخ</p>{% endif %}
+<div class="row" style="margin-top:14px;justify-content:space-between"><button type="button" class="btn ghost" data-prev {% if forloop.first %}disabled{% endif %}>› قبلی</button>
+<button type="button" class="btn" data-next {% if forloop.last %}disabled{% endif %}>بعدی ‹</button></div></div>{% endfor %}
+{% endblock %}
+{% block scripts %}<script>
+(function(){const steps=[...document.querySelectorAll(".q-step")];let i=0;
+function go(n){if(n<0||n>=steps.length)return;steps[i].hidden=true;i=n;steps[i].hidden=false;document.querySelectorAll(".dot-q").forEach((d,k)=>d.classList.toggle("on",k===i));}
+document.addEventListener("click",e=>{if(e.target.closest("[data-next]"))go(i+1);if(e.target.closest("[data-prev]"))go(i-1);const d=e.target.closest("[data-go]");if(d)go(+d.dataset.go);});
+let x0=null;document.addEventListener("touchstart",e=>x0=e.touches[0].clientX);document.addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>60)go(dx>0?i+1:i-1);x0=null;});
+go(0);})();
+</script>{% endblock %}

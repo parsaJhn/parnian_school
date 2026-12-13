@@ -1,0 +1,23 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>🕘 {% if is_today %}امروز · {% endif %}{{ day|jdate:"long" }}</h1><p class="sub">ورود و خروج {{ n_team|fa }} نفر</p></div>{% include "_export.html" %}</div>
+{% include "hub/_fbar.html" %}
+<div class="gq-stats">
+  <div class="gq-stat ok"><b>{{ n_in|fa }}</b><span>ورود</span></div>
+  <div class="gq-stat"><b>{{ n_out|fa }}</b><span>خروج</span></div>
+  <div class="gq-stat warn"><b>{{ n_pending|fa }}</b><span>منتظر تأیید</span></div>
+  <div class="gq-stat bad"><b>{{ n_missing|fa }}</b><span>بدون ثبت</span></div>
+</div>
+<div class="card gq-card"><ul class="gq-list pd-list">{% for r in rows %}<li class="pd-row{% if r.pending %} pd-wait{% elif not r.punches %} pd-none{% endif %}">
+  <span class="gq-num">{{ forloop.counter|fa }}</span>
+  <div class="gq-name"><b>{{ r.u.display_name }}</b><span class="meta">{{ r.u.staff.title }}</span></div>
+  <div class="pd-times">
+    {% for p in r.punches %}<span class="chip {% if p.status == 'pending' %}orange{% elif p.status == 'rejected' %}red{% elif p.kind == 'in' %}green{% else %}blue{% endif %}" title="{{ p.get_method_display }}{% if p.branch %} · {{ p.branch }}{% endif %}{% if p.note %} · {{ p.note }}{% endif %}">{{ p.get_kind_display }} {{ p.at|jtime }}{% if p.method == 'manual' %} ✍️{% endif %}{% if p.status == 'rejected' %} (رد){% endif %}</span>{% empty %}<span class="tiny muted">ثبتی ندارد</span>{% endfor %}
+    {% if r.hours %}<span class="tiny muted">مدت {{ r.hours|fa }}</span>{% endif %}
+  </div>
+  {% for p in r.pending %}<form method="post" action="{% url 'hub:punch_approvals' %}" class="pd-approve">{% csrf_token %}<input type="hidden" name="punch" value="{{ p.pk }}"><input type="hidden" name="next" value="{{ here }}">
+    <span class="tiny">{{ p.get_kind_display }} دستی{% if p.note %} · «{{ p.note }}»{% endif %}</span>
+    <input type="time" name="time" value="{{ p.at|date:'H:i' }}">
+    <button class="btn sm ok" name="decision" value="approve">تأیید</button><button class="btn sm ghost" name="decision" value="reject" style="color:var(--bad)">رد</button></form>{% endfor %}
+</li>{% empty %}<li class="empty">کسی در این فیلتر نیست.</li>{% endfor %}</ul></div>
+{% endblock %}

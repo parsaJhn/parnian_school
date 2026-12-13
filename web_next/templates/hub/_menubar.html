@@ -1,0 +1,13 @@
+<nav class="mbar" id="mbar" aria-label="منوی اصلی"><div class="wrap mbar-in">
+  <div class="mbar-head"><b>{{ panel_title }}</b><button type="button" class="icon-btn" data-mbar-close aria-label="بستن">✕</button></div>
+  <a class="mbar-top{% if is_home %} on{% endif %}" href="{% url 'core:home' %}">خانه</a>
+  {% for sec in nav_sections %}<div class="mbar-item{% if sec.manage %} mbar-manage{% endif %}">
+    <button type="button" class="mbar-top" aria-expanded="false" data-mbar>{{ sec.title }}{% if sec.badge %}<i class="apps-dot">{{ sec.badge|fa }}</i>{% endif %}<em class="mbar-caret">▾</em></button>
+    {% if sec.groups %}<div class="mbar-drop mbar-mega">{% for g in sec.groups %}<div class="mbar-col"><div class="mbar-col-h">{{ g.title }}</div>
+      {% for t in g.tiles %}<a class="mbar-link" href="{{ t.url }}" data-code="{{ t.code }}">{{ t.title }}{% if t.badge %}<i class="apps-dot">{{ t.badge|fa }}</i>{% endif %}</a>{% endfor %}</div>{% endfor %}</div>
+    {% else %}<div class="mbar-drop">{% for t in sec.tiles %}{% if t.kids %}<div class="mbar-sub">
+      <button type="button" class="mbar-link" aria-expanded="false" data-mbar-sub>{{ t.title }}{% if t.badge %}<i class="apps-dot">{{ t.badge|fa }}</i>{% endif %}<em class="mbar-caret">‹</em></button>
+      <div class="mbar-subdrop">{% for k in t.kids %}<a class="mbar-link" href="{{ k.url }}">{{ k.title }}</a>{% endfor %}</div></div>
+    {% else %}<a class="mbar-link" href="{{ t.url }}" data-code="{{ t.code }}">{{ t.title }}{% if t.badge %}<i class="apps-dot">{{ t.badge|fa }}</i>{% endif %}</a>{% endif %}{% endfor %}</div>{% endif %}
+  </div>{% endfor %}
+</div></nav><div class="mbar-shade" data-mbar-close></div>

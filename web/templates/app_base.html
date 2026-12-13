@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block nav %}
+<div class="top-actions">
+  {% if has_side %}<button class="nav-btn apps-btn side-toggle" type="button" title="منو" data-mbar-open><span class="burger">☰</span><span class="apps-lbl">منو</span></button>
+  <div class="nav-item apps-nav" hidden>{% else %}<div class="nav-item apps-nav">{% endif %}
+    <button class="nav-btn apps-btn" type="button" title="همه‌ی برنامه‌ها"><span class="burger">☰</span><span class="apps-lbl">منو</span></button>
+    <div class="nav-menu apps-menu">
+      <a class="apps-home" href="{% url 'core:home' %}">صفحه‌ی اصلی</a>
+      {% for sec in nav_sections %}<div class="apps-sec">{% if nav_sections|length > 1 %}<div class="apps-sec-h">{{ sec.emoji }} {{ sec.title }}</div>{% endif %}
+      {% for t in sec.tiles %}{% if t.folder %}<details class="apps-folder"><summary><span>{{ t.emoji }}</span> {{ t.title }}{% if t.badge %}<i class="apps-dot">{{ t.badge|fa }}</i>{% endif %}</summary>
+        {% for k in t.children %}<a href="{{ k.url }}"><span>{{ k.emoji }}</span> {{ k.title }}{% if k.badge %}<i class="apps-dot">{{ k.badge|fa }}</i>{% endif %}</a>{% endfor %}</details>
+      {% else %}<a href="{{ t.url }}"><span>{{ t.emoji }}</span> {{ t.title }}{% if t.badge %}<i class="apps-dot">{{ t.badge|fa }}</i>{% endif %}</a>{% endif %}{% endfor %}</div>{% endfor %}
+    </div>
+  </div>
+  {% if has_side %}<div class="nav-item year-nav">
+    <button class="nav-btn year-btn{% if year_past %} past{% endif %}" type="button" title="سال تحصیلی">🎓 <span>{{ year_view|fa }}</span> ▾</button>
+    <div class="nav-menu year-menu"><div class="menu-who"><b>سال تحصیلی</b><span class="meta">سال جاری: {{ year_cur|fa }}</span></div>
+      {% for y in year_codes %}<a href="{% url 'academics:year_switch' %}?y={{ y }}&next={{ request.get_full_path|urlencode }}" class="{% if y == year_view %}on{% endif %}">{% if y == year_cur %}✓ {% endif %}سال {{ y|fa }}{% if y == year_cur %} (جاری){% else %} — فقط مشاهده{% endif %}</a>{% endfor %}
+      {% if year_boss %}<a href="{% url 'academics:years' %}">⚙️ مدیریت سال تحصیلی</a>{% endif %}
+    </div>
+  </div>{% endif %}
+  <div class="nav-item bell">
+    <button class="icon-btn nav-btn" type="button" title="اعلان‌ها" id="bell-btn">{% icon "bell" 22 %}<span class="dot" id="bell-dot"{% if not unread_count %} hidden{% endif %}>{{ unread_count|fa }}</span></button>
+    <div class="nav-menu bell-menu" style="inset-inline-start:auto;inset-inline-end:0">
+      <div class="bell-head"><b>اعلان‌های تازه</b>{% if unread_count %}<form method="post" action="{% url 'core:notifications' %}">{% csrf_token %}<button class="link-btn">همه خوانده شد</button></form>{% endif %}</div>
+      {% for n in bell_items %}<a class="bell-item" href="{% url 'core:notification_open' n.pk %}"><b>{{ n.title }}</b>{% if n.body %}<span class="meta">{{ n.body|truncatechars:70 }}</span>{% endif %}<span class="meta">{{ n.created_at|jdate }} · {{ n.created_at|jtime }}</span></a>
+      {% empty %}<div class="bell-empty">اعلان تازه‌ای ندارید ✓</div>{% endfor %}
+      <a class="bell-all" href="{% url 'core:notifications' %}">همه‌ی اعلان‌ها</a>
+    </div>
+  </div>
+  <div class="nav-item">
+    <button class="nav-btn" type="button" title="حساب من"><span class="avatar">{{ user.first_name|slice:":1" }}</span></button>
+    <div class="nav-menu" style="inset-inline-start:auto;inset-inline-end:0">
+      <div class="menu-who"><b>{{ user.display_name }}</b><span class="meta">{{ user_title }}</span></div>
+      <a href="{% url 'core:profile' %}">{% icon "user" 16 %} پروفایل من</a>
+      <a href="{% url 'core:change_password' %}">{% icon "key" 16 %} تغییر رمز</a>
+      <a href="{% url 'core:twofa_setup' %}">{% icon "shield" 16 %} ورود دومرحله‌ای{% if user.totp_enabled %} ✓{% endif %}</a>
+      <form method="post" action="{% url 'core:logout' %}">{% csrf_token %}
+        <button class="nav-btn" style="width:100%;color:var(--bad)">{% icon "logout" 16 %} خروج</button></form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block backbar %}{% if has_side %}{% include "hub/_menubar.html" %}{% endif %}{% if year_past %}<div class="year-banner">👁️ در حال مشاهده‌ی <b>سال تحصیلی {{ year_view|fa }}</b> — فقط مشاهده، تغییری ثبت نمی‌شود. <a href="{% url 'academics:year_switch' %}?next={{ request.get_full_path|urlencode }}">بازگشت به سال جاری ({{ year_cur|fa }})</a></div>{% endif %}{% if not is_home %}<div class="backbar"><div class="wrap">
+  <a class="back-btn" href="{% block back_url %}{{ back_url|default:auto_back }}{% endblock %}">
+    <span class="chev">›</span> بازگشت</a>
+  <span class="backbar-title">{% block bar_title %}{{ bar_title|default:'' }}{% endblock %}</span>
+  <a class="home-pill" href="{% url 'core:home' %}" title="صفحه‌ی اصلی">{% icon "home" 18 %} صفحه‌ی اصلی</a>
+</div></div>{% endif %}{% endblock %}
+
+{% block bottom %}<nav class="bottom-nav" aria-label="میانبرها">
+  <a href="{% url 'core:home' %}"{% if is_home %} class="on"{% endif %}><span>🏠</span>خانه</a>
+  <a href="{% url 'hub:messages' %}"><span>💬</span>پیام‌ها</a>
+  <a href="{% url 'core:notifications' %}"><span>🔔</span>اعلان‌ها{% if unread_count %}<i class="apps-dot">{{ unread_count|fa }}</i>{% endif %}</a>
+  <button type="button" {% if has_side %}data-mbar-open{% else %}data-apps-open{% endif %}><span>☰</span>منو</button>
+</nav>{% endblock %}

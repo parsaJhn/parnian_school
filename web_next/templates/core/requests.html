@@ -1,0 +1,24 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>درخواست‌ها</h1></div>
+<button class="btn" data-open="dlg-req">{% icon "send" 18 %} ثبت درخواست</button></div>
+<div class="grid g2">
+{% if user.kind != "student" %}<div class="card"><h3>دریافتی</h3><ul class="list">{% for r in received %}
+<li><span class="chip {% if r.status == 'new' %}red{% elif r.status == 'answered' %}green{% endif %}">{{ r.get_status_display }}</span>
+<div style="flex:1"><a href="{% url 'core:request_detail' r.pk %}"><b>{{ r.sender.display_name }}</b></a><div class="meta">{{ r.body|truncatechars:80 }}</div></div><span class="meta">{{ r.created_at|jdate }}</span></li>
+{% empty %}<li class="empty">درخواستی نرسیده است.</li>{% endfor %}</ul></div>{% endif %}
+<div class="card"><h3>ارسالی من</h3><ul class="list">{% for r in sent %}
+<li><span class="chip {% if r.status == 'answered' %}green{% else %}blue{% endif %}">{{ r.get_status_display }}</span>
+<div style="flex:1"><a href="{% url 'core:request_detail' r.pk %}"><b>به {{ r.recipient.display_name }}</b></a><div class="meta">{{ r.body|truncatechars:80 }}</div></div><span class="meta">{{ r.created_at|jdate }}</span></li>
+{% empty %}<li class="empty">هنوز درخواستی نفرستاده‌اید.</li>{% endfor %}</ul></div>
+</div>
+<dialog id="dlg-req"><form method="post">{% csrf_token %}
+<div class="dialog-head"><h3 style="margin:0">ثبت درخواست</h3><button type="button" class="icon-btn" data-close>{% icon "x" 20 %}</button></div>
+<div class="dialog-body">
+  <div class="field"><label>گیرنده‌ی درخواست</label><select name="recipient" required><option value="">انتخاب کنید…</option>
+    {% for u, label in recipients %}<option value="{{ u.pk }}">{{ label }}</option>{% endfor %}</select>
+    {% if not recipients %}<div class="help">هنوز گیرنده‌ای برای شما تعریف نشده است (معلم/مدیر/مشاور).</div>{% endif %}</div>
+  <div class="field"><label>متن درخواست</label><textarea name="body" rows="5" required placeholder="درخواستت را بنویس…"></textarea></div>
+  <button class="btn block">ارسال درخواست</button>
+</div></form></dialog>
+{% endblock %}

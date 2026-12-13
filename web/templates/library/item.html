@@ -1,0 +1,21 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="card lib-item">{% if it.cover %}<img class="lib-cover" src="{{ it.cover.url }}" alt="">{% else %}<div class="lib-cover lib-noimg">{% if it.category %}{{ it.category.emoji }}{% else %}{{ m.emoji }}{% endif %}</div>{% endif %}
+<div style="flex:1;min-width:200px"><h1 style="margin:0 0 6px">{{ it.title }}</h1>
+{% if it.author %}<div class="meta">{% if kind == 'book' %}نویسنده{% else %}سازنده{% endif %}: <b>{{ it.author }}</b>{% if it.publisher %} · {{ it.publisher }}{% endif %}</div>{% endif %}
+<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">{% if it.category %}<span class="chip purple">{{ it.category.emoji }} {{ it.category.name }}</span>{% endif %}{% for g in it.grade_labels %}<span class="chip">{{ g }}</span>{% endfor %}{% if it.code %}<span class="chip">🏷️ {{ it.code }}</span>{% endif %}<span class="chip">{{ it.branch|default:"همه‌ی شعبه‌ها" }}</span></div>
+<p style="margin:12px 0 0"><span class="chip {% if free_n %}green{% else %}orange{% endif %}">موجود: {{ free_n|fa }} از {{ it.copies|fa }}</span></p>
+{% if it.description %}<p style="white-space:pre-line">{{ it.description }}</p>{% endif %}</div></div>
+<div class="card">{% if mine %}
+<p><b>{% if mine.status == 'out' %}این {{ m.one }} پیش شماست؛ مهلت: {{ mine.due_date|jdate:"long" }}{% elif mine.status == 'ready' %}📦 آماده‌ی تحویل است؛ برای گرفتنش مراجعه کنید.{% else %}⏳ درخواست شما ثبت شده و در انتظار بررسی است.{% endif %}</b></p>
+{% if mine.status != 'out' %}<form method="post">{% csrf_token %}<button class="btn ghost" name="act" value="cancel">لغو درخواست</button></form>{% endif %}
+{% else %}<form method="post">{% csrf_token %}<input type="hidden" name="act" value="request">
+{% if kind == 'aid' %}<div class="grid g3"><div class="field"><label>از تاریخ *</label><input name="need_from" data-jdate required></div><div class="field"><label>تا تاریخ *</label><input name="need_to" data-jdate required></div><div class="field"><label>تعداد</label><input name="qty" type="number" min="1" max="{{ it.copies }}" value="1"></div></div>{% endif %}
+<div class="field"><label>توضیح (اختیاری)</label><input name="note" maxlength="300" placeholder="{% if kind == 'aid' %}مثلاً: برای آزمایش کلاس هفتم{% else %}…{% endif %}"></div>
+<button class="btn block">📥 {% if kind == 'book' %}درخواست امانت{% else %}درخواست وسیله{% endif %}</button>
+<p class="tiny muted">مهلت معمول امانت {{ cfg.loan_days|fa }} روز است.</p></form>{% endif %}</div>
+{% if manager %}<div class="card"><div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn ghost" href="{% url ns|add:':edit' it.pk %}">✏️ ویرایش</a><a class="btn ghost" href="{% url ns|add:':lend' %}?iq={{ it.title|urlencode }}">🤝 امانت دادن</a>
+<form method="post" onsubmit="return confirm('این مورد حذف شود؟ تاریخچه‌ی امانت‌ها می‌ماند.')">{% csrf_token %}<button class="btn ghost" name="act" value="delete">🗑️ حذف</button></form></div>
+{% if queue %}<h3>⏳ در نوبت</h3><ul class="list">{% for r in queue %}<li><b style="flex:1">{{ r.user.display_name }}</b><span class="meta">{{ r.requested_at|jdate }}{% if r.need_from %} · {{ r.need_from|jdate }} تا {{ r.need_to|jdate }}{% endif %}</span></li>{% endfor %}</ul>{% endif %}
+<h3>🕰️ تاریخچه‌ی امانت</h3><ul class="list">{% for r in history %}<li><b style="flex:1">{{ r.user.display_name }}</b><span class="chip">{{ r.get_status_display }}</span><span class="meta">{{ r.requested_at|jdate }}{% if r.due_date %} · مهلت {{ r.due_date|jdate }}{% endif %}{% if r.returned_at %} · برگشت {{ r.returned_at|jdate }}{% endif %}</span></li>{% empty %}<li class="empty">هنوز امانت داده نشده.</li>{% endfor %}</ul></div>{% endif %}
+{% endblock %}

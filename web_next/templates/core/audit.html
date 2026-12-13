@@ -1,0 +1,9 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>رویدادهای سامانه</h1>{% if branch_scope %}<p class="muted small">رویدادهای معلمان، معاونان، مشاور و دانش‌آموزان شعبه‌ی شما</p>{% endif %}</div>{% include "_export.html" %}</div>
+{% include "hub/_fbar.html" %}
+<div class="card table-wrap"><table><thead><tr><th>زمان</th><th>کاربر</th><th>رویداد</th><th>جزئیات</th>{% if not branch_scope %}<th class="hide-sm">IP</th>{% endif %}</tr></thead><tbody>
+{% for e in page %}<tr><td class="small">{{ e.created_at|jdate }} {{ e.created_at|jtime }}</td><td>{{ e.user.display_name|default:"—" }}</td><td><span class="chip">{{ e.action }}</span></td><td class="small">{{ e.detail }}</td>{% if not branch_scope %}<td class="hide-sm small" dir="ltr">{{ e.ip|default:"" }}</td>{% endif %}</tr>
+{% empty %}<tr><td colspan="5" class="empty">—</td></tr>{% endfor %}</tbody></table></div>
+{% include "hub/_pager.html" %}
+{% endblock %}

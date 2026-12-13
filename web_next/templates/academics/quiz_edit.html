@@ -1,0 +1,75 @@
+{% extends "app_base.html" %}
+{% block title %}{{ kind_label }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% if quiz %}ویرایش {% endif %}{% if kind == 'mcq' %}آزمون تستی{% else %}آزمون تشریحی{% endif %}</h1>
+<p class="sub">{% if kind == 'mcq' %}برای هر سؤال، دایره‌ی کنار جواب درست را بزنید. تصحیح خودکار است.{% else %}برای هر سؤال بارم بگذارید؛ دانش‌آموز جواب را می‌نویسد یا عکس برگه را می‌فرستد و شما تصحیح می‌کنید.{% endif %}</p></div>
+<a class="btn ghost" href="{% url 'hub:exams' %}">انصراف</a></div>
+<form method="post" enctype="multipart/form-data" novalidate id="quiz-form">{% csrf_token %}<input type="hidden" name="kind" value="{{ kind }}">
+<div class="card"><h3>۱. مشخصات آزمون</h3>{% include "_form.html" %}</div>
+<div class="card"><div class="card-head"><h3 style="margin:0">۲. سؤال‌ها</h3><span class="muted small" id="qcount"></span></div>
+{% if q_errors %}<ul class="errorlist">{% for e in q_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+<div id="qs">{% for q in existing %}{% with n=forloop.counter0 %}
+<div class="q-block"><div class="row"><b>سؤال <span class="qn">{{ forloop.counter|fa }}</span></b><span class="spacer"></span>
+{% if kind == 'essay' %}<label class="small">بارم <input type="text" inputmode="decimal" name="q-{{ n }}-points" value="{{ q.points }}" class="pts"></label>{% endif %}
+<button type="button" class="btn sm ghost" data-del>حذف</button></div>
+<input type="hidden" name="q-{{ n }}-keep" value="{{ q.keep }}">
+<textarea name="q-{{ n }}-text" rows="2" placeholder="متن سؤال" style="margin-top:8px">{{ q.text }}</textarea>
+{% if kind == 'mcq' %}{% for c in q.choices %}<label class="choice"><input type="radio" name="q-{{ n }}-correct" value="{{ forloop.counter0 }}" {% if q.correct == forloop.counter0 %}checked{% endif %} title="جواب درست"><input type="text" name="q-{{ n }}-c{{ forloop.counter0 }}" value="{{ c }}" placeholder="گزینه‌ی {{ forloop.counter|fa }}"><span class="ok-tag">جواب درست ✓</span></label>{% endfor %}{% endif %}
+{% if q.image %}<div class="small muted" style="margin-top:6px">عکس فعلی: <a href="{{ q.image.url }}" target="_blank">مشاهده</a> (برای عوض کردن، عکس جدید انتخاب کنید)</div>{% endif %}
+<label class="small muted" style="display:block;margin-top:8px">عکس سؤال (اختیاری): <input type="file" name="q-{{ n }}-image" accept="image/*"></label>
+<div class="q-warn" hidden></div>
+</div>{% endwith %}{% endfor %}</div>
+<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="addq">{% icon "plus" 16 %} سؤال بعدی</button></div></div>
+<button class="btn" style="margin-top:14px">ذخیره و فرستادن برای دانش‌آموزان</button>
+</form>
+<template id="qtpl"><div class="q-block"><div class="row"><b>سؤال <span class="qn"></span></b><span class="spacer"></span>
+{% if kind == 'essay' %}<label class="small">بارم <input type="text" inputmode="decimal" name="q-N-points" value="1" class="pts"></label>{% endif %}
+<button type="button" class="btn sm ghost" data-del>حذف</button></div>
+<input type="hidden" name="q-N-keep" value=""><input type="hidden" name="q-N-bank" value="">
+<textarea name="q-N-text" rows="2" placeholder="متن سؤال" style="margin-top:8px"></textarea>
+{% if kind == 'mcq' %}<label class="choice"><input type="radio" name="q-N-correct" value="0" title="جواب درست"><input type="text" name="q-N-c0" placeholder="گزینه‌ی ۱"><span class="ok-tag">جواب درست ✓</span></label>
+<label class="choice"><input type="radio" name="q-N-correct" value="1" title="جواب درست"><input type="text" name="q-N-c1" placeholder="گزینه‌ی ۲"><span class="ok-tag">جواب درست ✓</span></label>
+<label class="choice"><input type="radio" name="q-N-correct" value="2" title="جواب درست"><input type="text" name="q-N-c2" placeholder="گزینه‌ی ۳"><span class="ok-tag">جواب درست ✓</span></label>
+<label class="choice"><input type="radio" name="q-N-correct" value="3" title="جواب درست"><input type="text" name="q-N-c3" placeholder="گزینه‌ی ۴"><span class="ok-tag">جواب درست ✓</span></label>{% endif %}
+<label class="small muted" style="display:block;margin-top:8px">عکس سؤال (اختیاری): <input type="file" name="q-N-image" accept="image/*"></label>
+<div class="q-warn" hidden></div></div></template>
+{% endblock %}
+{% block scripts %}<script>
+(function(){
+const KIND="{{ kind }}", box=document.getElementById("qs"), tpl=document.getElementById("qtpl").innerHTML;
+let n=box.children.length+100;
+const FA=v=>String(v).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+const EN=v=>String(v).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace("/",".").replace("٫",".");
+function renum(){Array.from(box.children).forEach((b,i)=>b.querySelector(".qn").textContent=FA(i+1));
+  document.getElementById("qcount").textContent=FA(box.children.length)+" سؤال";}
+function empty(b){return !b.querySelector("textarea").value.trim() && !Array.from(b.querySelectorAll(".choice input[type=text]")).some(i=>i.value.trim());}
+function problem(b){
+  if(!b.querySelector("textarea").value.trim()) return "متن سؤال را بنویسید.";
+  if(KIND==="mcq"){
+    const filled=Array.from(b.querySelectorAll(".choice input[type=text]")).filter(i=>i.value.trim()).length;
+    if(filled<2) return "حداقل دو گزینه بنویسید.";
+    const r=b.querySelector(".choice input[type=radio]:checked");
+    if(!r) return "گزینه‌ی درست را انتخاب نکرده‌اید. روی دایره‌ی کنار جواب درست بزنید.";
+    if(!r.parentElement.querySelector("input[type=text]").value.trim()) return "گزینه‌ای که درست علامت زده‌اید خالی است.";
+  } else {
+    const p=parseFloat(EN(b.querySelector(".pts").value||""));
+    if(!(p>0&&p<=100)) return "بارم سؤال را درست وارد کنید (عددی بزرگ‌تر از صفر).";
+  }
+  return "";
+}
+function warn(b,msg){const w=b.querySelector(".q-warn");w.textContent=msg?"⚠️ "+msg:"";w.hidden=!msg;b.classList.toggle("bad",!!msg);
+  if(msg){b.scrollIntoView({behavior:"smooth",block:"center"});}}
+document.getElementById("addq").onclick=()=>{
+  const last=box.lastElementChild;
+  if(last){const m=problem(last); if(m){warn(last,m); alert("سؤال "+FA(box.children.length)+": "+m); return;} warn(last,"");}
+  const d=document.createElement("div");d.innerHTML=tpl.replaceAll("q-N-","q-"+(n++)+"-");box.appendChild(d.firstElementChild);renum();
+  box.lastElementChild.querySelector("textarea").focus();};
+box.addEventListener("click",e=>{if(e.target.closest("[data-del]")&&box.children.length>1){e.target.closest(".q-block").remove();renum();}});
+box.addEventListener("change",e=>{const b=e.target.closest(".q-block"); if(b&&!b.querySelector(".q-warn").hidden) warn(b,problem(b));});
+document.getElementById("quiz-form").addEventListener("submit",e=>{
+  const blocks=Array.from(box.children).filter(b=>!empty(b));
+  if(!blocks.length){e.preventDefault();alert("حداقل یک سؤال بسازید.");return;}
+  for(const b of blocks){const m=problem(b); if(m){e.preventDefault(); warn(b,m); alert("سؤال "+b.querySelector(".qn").textContent+": "+m); return;}}
+});
+renum();})();
+</script>{% endblock %}

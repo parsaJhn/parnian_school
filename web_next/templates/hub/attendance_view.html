@@ -1,0 +1,23 @@
+{% extends "app_base.html" %}
+{% block content %}
+{% if children %}{% include "hub/_child_switch.html" %}{% endif %}
+<div class="page-head"><div><h1>🙋 حضور و غیاب{% if child %} {{ child.first_name }}{% endif %}</h1></div></div>
+<div class="cal-nav"><a class="btn sm ghost" href="?m={{ prev }}{% if child %}&child={{ child.pk }}{% endif %}">› ماه قبل</a>
+<b>{{ month_title|fa }}</b>
+{% if not is_current %}<a class="btn sm ghost" href="?m={{ next }}{% if child %}&child={{ child.pk }}{% endif %}">ماه بعد ‹</a>{% else %}<span style="width:84px"></span>{% endif %}</div>
+<div class="cal-legend"><span class="lg present">حاضر</span><span class="lg absent">غایب</span><span class="lg late">تأخیر</span><span class="lg excused">غیبت موجه</span><span class="lg off">تعطیل</span></div>
+<div class="cal">
+  <div class="cal-h">شنبه</div><div class="cal-h">یک</div><div class="cal-h">دو</div><div class="cal-h">سه</div><div class="cal-h">چهار</div><div class="cal-h">پنج</div><div class="cal-h">جمعه</div>
+  {% for week in cal %}{% for c in week %}{% if c %}<button type="button" class="cal-day st-{{ c.state }}{% if c.today %} is-today{% endif %}{% if c.note %} has-note{% endif %}" data-date="{{ c.date|fa }}" data-label="{{ c.label }}" data-note="{{ c.note }}" data-off="{{ c.off }}">
+    <span class="cd-num">{{ c.day|fa }}</span>{% if c.note %}<span class="cd-note">{{ c.note|truncatechars:16 }}</span>{% elif c.state == 'off' and c.label != 'جمعه' %}<span class="cd-note">{{ c.label|truncatechars:16 }}</span>{% endif %}
+  </button>{% else %}<div class="cal-day empty"></div>{% endif %}{% endfor %}{% endfor %}
+</div>
+<div class="grid g4" style="margin-top:14px">{% for code, label, n in counts %}<div class="card"><div class="kpi cnt-{{ code }}">{{ n|fa }}</div><div class="kpi-label">{{ label }} در این ماه</div></div>{% endfor %}</div>
+<dialog id="day-dlg"><div class="dialog-head"><h3 style="margin:0" id="dd-date"></h3><button type="button" class="icon-btn" data-close>✕</button></div>
+<div class="dialog-body"><p><b id="dd-label"></b></p><p id="dd-note" class="task-body"></p></div></dialog>
+{% endblock %}
+{% block scripts %}<script>
+(function(){const d=document.getElementById("day-dlg");document.querySelectorAll(".cal-day[data-date]").forEach(b=>b.addEventListener("click",()=>{
+document.getElementById("dd-date").textContent=b.dataset.date;document.getElementById("dd-label").textContent=b.dataset.label||"—";
+const n=document.getElementById("dd-note");n.textContent=b.dataset.note||"";n.hidden=!b.dataset.note;d.showModal();}));})();
+</script>{% endblock %}

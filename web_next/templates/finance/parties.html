@@ -1,0 +1,18 @@
+{% extends "finance/_base.html" %}
+{% block title %}طرف حساب‌ها{% endblock %}
+{% block finance %}
+<div class="page-head"><div><h1>طرف حساب‌ها</h1><p class="sub">تأمین‌کنندگان، پیمانکاران، موجر و سرویس · جمع بدهی ما: {{ total|money }} ریال</p></div>
+<div class="row">{% if form %}<button class="btn" data-open="dlg-party">{% icon "plus" 16 %} طرف حساب جدید</button>{% endif %}{% include "_export.html" %}</div></div>
+<div class="card table-wrap"><table><thead><tr><th>نام</th><th>نوع</th><th class="hide-sm">تلفن</th><th>مانده (بدهی ما)</th><th></th></tr></thead><tbody>
+{% for p, r in rows %}<tr><td><a href="{% url 'finance:reports' %}?r=ledger&account=2101&party={{ p.pk }}"><b>{{ p.name }}</b></a></td><td>{{ p.kind }}</td><td class="hide-sm">{{ p.phone|fa }}</td><td><b>{{ r.3|money }}</b></td>
+<td>{% if form %}<button class="btn sm ghost" data-open="pay-{{ p.pk }}">پرداخت</button>
+<dialog id="pay-{{ p.pk }}"><form method="post">{% csrf_token %}<input type="hidden" name="pay" value="{{ p.pk }}"><div class="dialog-head"><h3 style="margin:0">پرداخت به {{ p.name }}</h3><button type="button" class="icon-btn" data-close>{% icon "x" 20 %}</button></div>
+<div class="dialog-body"><div class="field"><label>مبلغ (ریال)</label><input name="amount" inputmode="numeric" data-money required></div>
+<div class="field"><label>تاریخ</label><input name="date" value="{{ f.to_text }}" data-jdate></div>
+<div class="field"><label>روش</label><select name="method"><option value="transfer">واریز بانکی</option><option value="cash">نقد</option><option value="cheque">چک</option></select></div>
+<div class="field"><label>از حساب</label><select name="money">{% for m in moneys %}<option value="{{ m.pk }}">{{ m }}</option>{% endfor %}</select></div>
+<div class="field"><label>شماره چک (اگر چک است)</label><input name="cheque_no"></div><div class="field"><label>سررسید چک</label><input name="cheque_due" data-jdate placeholder="۱۴۰۵/۱۰/۰۱"></div>
+<div class="field"><label>توضیح</label><input name="note"></div><button class="btn block">ثبت پرداخت</button></div></form></dialog>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5" class="empty">طرف حسابی تعریف نشده.</td></tr>{% endfor %}</tbody></table></div>
+{% if form %}<dialog id="dlg-party"><form method="post" novalidate>{% csrf_token %}<div class="dialog-head"><h3 style="margin:0">طرف حساب جدید</h3><button type="button" class="icon-btn" data-close>{% icon "x" 20 %}</button></div><div class="dialog-body">{% include "_form.html" with one_col=1 %}<button class="btn block">ثبت</button></div></form></dialog>{% endif %}
+{% endblock %}

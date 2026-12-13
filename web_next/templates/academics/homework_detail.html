@@ -1,0 +1,13 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>{{ hw.title }}</h1><p class="sub">{{ hw.school_class }} · {{ hw.subject }} · {{ hw.get_category_display }} · مهلت {{ hw.due_date|jdate }}{% if hw.max_score %} · نمره‌ها به کارنامه می‌رود{% endif %}</p></div><a class="btn ghost" href="{% url 'academics:homework_manage' %}">بازگشت</a></div>
+{% if hw.description or hw.attachments.all or hw.link %}<div class="card"><p>{{ hw.description|linebreaksbr }}</p>{% include "academics/_attachments.html" %}</div>{% endif %}
+<div class="card row" style="gap:10px;flex-wrap:wrap;align-items:center"><span class="chip green">✉️ {{ n_answered|fa }} جواب داده‌اند</span><span class="chip {% if n_waiting %}orange{% endif %}">⏳ {{ n_waiting|fa }} هنوز جواب نداده‌اند</span>
+{% if n_waiting %}<form method="post" class="row" style="gap:8px;margin-inline-start:auto">{% csrf_token %}<input type="hidden" name="remind" value="1"><label class="small"><input type="checkbox" name="parents" value="1"> به والدین هم</label><button class="btn sm">🔔 یادآوری به کسانی که جواب نداده‌اند</button></form>{% endif %}</div>
+<form method="post" class="card">{% csrf_token %}<div class="table-wrap"><table><thead><tr><th>دانش‌آموز</th><th>وضعیت</th>{% if hw.max_score %}<th>نمره (از {{ hw.max_score|floatformat:"-2"|fa }})</th>{% endif %}<th>بازخورد</th></tr></thead><tbody>
+{% for s in subs %}<tr><td>{{ s.student }}{% if s.answered_at %}<div class="tiny muted">جواب: {{ s.answered_at|jdate }} {{ s.answered_at|jtime }}</div>{% endif %}
+{% if s.note %}<div class="answer-box small" style="margin-top:4px">{{ s.note|linebreaksbr }}</div>{% endif %}
+{% if s.files.all %}<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:4px">{% for f in s.files.all %}<a href="{{ f.file.url }}" target="_blank">{% if f.is_image %}<img src="{{ f.file.url }}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px">{% else %}📄 {{ f.name }}{% endif %}</a>{% endfor %}</div>{% endif %}</td><td><select name="s{{ s.pk }}">{% for v, l in statuses %}<option value="{{ v }}" {% if s.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></td>
+{% if hw.max_score %}<td><input name="g{{ s.pk }}" value="{{ s.score|default_if_none:''|floatformat:'-2' }}" inputmode="decimal" style="max-width:90px"></td>{% endif %}<td><input name="f{{ s.pk }}" value="{{ s.teacher_feedback }}" placeholder="مثلاً: آفرین!"></td></tr>{% endfor %}</tbody></table></div>
+<button class="btn" style="margin-top:12px">ذخیره</button></form>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>{{ case.student }} — {{ case.title }}</h1><p class="sub">{{ case.student.grade }} · {{ case.student.branch }} · مشاور: {{ case.counselor.display_name }}</p></div>
+<form method="post">{% csrf_token %}<button class="btn ghost" name="close" value="1">{% if case.is_open %}بستن پرونده{% else %}باز کردن دوباره{% endif %}</button></form></div>
+<div class="grid g2">
+<form method="post" class="card" novalidate>{% csrf_token %}<h3>ثبت جلسه</h3>{% include "_form.html" with one_col=1 %}<button class="btn">ثبت جلسه</button></form>
+<div class="card"><h3>جلسات</h3><ul class="list">{% for s in sessions %}<li><div><b>{{ s.date|jdate }}</b> <span class="chip">{{ s.get_with_whom_display }}</span><div class="small">{{ s.notes|linebreaksbr }}</div>{% if s.next_step %}<div class="meta">اقدام بعدی: {{ s.next_step }}</div>{% endif %}</div></li>{% empty %}<li class="muted">هنوز جلسه‌ای ثبت نشده.</li>{% endfor %}</ul></div>
+</div>
+{% endblock %}

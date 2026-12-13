@@ -1,0 +1,5 @@
+<div class="ring-card{% if small %} sm{% endif %}"><svg class="ring" viewBox="0 0 100 100" role="img" aria-label="{{ label }}">
+<circle cx="50" cy="50" r="42" class="ring-bg"/>
+{% if pct %}<circle cx="50" cy="50" r="42" class="ring-fg" style="stroke:{{ color|default:'var(--accent)' }};stroke-dasharray:{% widthratio pct 100 264 %} 264"/>{% endif %}
+<text x="50" y="57" text-anchor="middle" class="ring-txt">{% if pct is None %}—{% else %}{{ pct|fa }}٪{% endif %}</text></svg>
+<div class="ring-label">{{ label }}</div>{% if sub %}<div class="ring-sub">{{ sub }}</div>{% endif %}</div>

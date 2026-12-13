@@ -1,0 +1,29 @@
+{% load static %}<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3c40a8">
+<link rel="icon" type="image/png" href="{% static 'img/favicon-parnian.png' %}">
+<title>{% block title %}{{ site.school_name }}{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'css/app.css' %}?v={{ asset_v }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    {% block brand %}<a class="brand" href="{% if user.is_authenticated %}{% url 'core:home' %}{% else %}{% url 'public:index' %}{% endif %}">
+      <span class="brand-mark"><img src="{% static 'img/logo-header.png' %}" alt="{{ site.school_name }}" style="height:40px;width:auto"></span>
+    </a>{% endblock %}
+    {% block nav %}{% endblock %}
+  </div>
+</header>
+{% block backbar %}{% endblock %}
+<div class="{% block layout_class %}{% endblock %}">{% block side %}{% endblock %}
+<main class="{% block main_class %}wrap{% endblock %}">
+  {% if messages %}<ul class="flash">{% for m in messages %}<li class="{{ m.tags }}">{{ m|fa }}</li>{% endfor %}</ul>{% endif %}
+  {% block content %}{% endblock %}
+</main></div>{% block bottom %}{% endblock %}
+<script src="{% static 'js/app.js' %}?v={{ asset_v }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,17 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>🖥️ سرور کلاس آنلاین</h1></div></div>
+{% if not st.enabled %}<div class="card warn-card">سرور کلاس آنلاین هنوز تنظیم نشده است. تا آن زمان معلم‌ها می‌توانند لینک کلاس (مثلاً اسکای‌روم) وارد کنند.</div>
+{% elif not st.ok %}<div class="card warn-card">🔴 سرور در دسترس نیست: {{ st.error }}</div>
+{% else %}<div class="grid g4">
+<div class="card"><div class="kpi" style="color:var(--ok)">● {{ st.ms|fa }}ms</div><div class="kpi-label">سرور در دسترس است</div></div>
+<div class="card"><div class="kpi">{{ st.meetings|length|fa }}</div><div class="kpi-label">کلاس در حال برگزاری</div></div>
+<div class="card"><div class="kpi">{{ st.people|fa }}</div><div class="kpi-label">نفر آنلاین از ظرفیت {{ st.capacity|fa }}</div></div>
+<div class="card"><div class="kpi" style="color:{% if st.pct >= 85 %}var(--bad){% elif st.pct >= 60 %}#c97a00{% else %}var(--ok){% endif %}">{{ st.pct|fa }}٪</div><div class="kpi-label">بار سرور</div></div></div>
+<div class="card"><div class="bar"><span style="width:{{ st.pct }}%"></span></div></div>
+<div class="card"><h3>کلاس‌های الان</h3><ul class="list">{% for m in st.meetings %}<li><b style="flex:1">{% if m.oc %}{{ m.oc.title }}{% else %}{{ m.name }}{% endif %}</b><span class="meta">👥 {{ m.people|fa }} · 🎤 {{ m.voice|fa }} · 🎧 {{ m.listeners|fa }} · 📷 {{ m.video|fa }}</span></li>
+{% empty %}<li class="empty">الان کلاسی برگزار نمی‌شود.</li>{% endfor %}</ul></div>{% endif %}
+<div class="card"><h3>پیش‌بینی شلوغی امروز</h3>{% if hours %}<ul class="list">{% for x in hours %}<li><b style="width:70px">{{ x.h|fa }}:۰۰</b><div class="bar" style="flex:1"><span style="width:{% widthratio x.n cap 100 %}%"></span></div><span class="{% if x.n > cap %}chip red{% else %}meta{% endif %}">{{ x.n|fa }} نفر</span></li>{% endfor %}</ul>
+{% if peak > cap %}<p class="warn-card card small">⚠️ در شلوغ‌ترین ساعت حدود {{ peak|fa }} نفر انتظار می‌رود که از ظرفیت {{ cap|fa }} نفر بیشتر است: یا ساعت چند کلاس را جابه‌جا کنید یا سرور دوم اضافه شود.</p>{% endif %}
+{% else %}<p class="muted">امروز کلاس آنلاینی برنامه‌ریزی نشده.</p>{% endif %}</div>
+{% endblock %}

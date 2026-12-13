@@ -1,0 +1,9 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>درخواست</h1><p class="sub">از {{ r.sender.display_name }} به {{ r.recipient.display_name }} · {{ r.created_at|jdate }} {{ r.created_at|jtime }}</p></div>
+<a class="btn ghost" href="{% url 'core:requests' %}">بازگشت</a></div>
+<div class="card"><p>{{ r.body|linebreaksbr }}</p></div>
+<div class="card"><h3>پاسخ</h3>{% if r.reply %}<p>{{ r.reply|linebreaksbr }}</p><div class="meta small">{{ r.replied_at|jdate }} {{ r.replied_at|jtime }}</div>
+{% elif user == r.recipient %}<form method="post">{% csrf_token %}<textarea name="reply" rows="4" placeholder="پاسخ شما…"></textarea><button class="btn" style="margin-top:8px">ارسال پاسخ</button></form>
+{% else %}<p class="muted">هنوز پاسخی داده نشده است.</p>{% endif %}</div>
+{% endblock %}

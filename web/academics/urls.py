@@ -1,0 +1,56 @@
+from django.urls import path
+
+from core import legacy
+
+from . import views, views_catalog, views_file, views_quiz, views_dossier, views_years
+
+app_name = "academics"
+urlpatterns = [
+    path("api/structure/", views.api_structure, name="api_structure"),
+    path("courses/", views_catalog.courses, name="courses"),
+    path("courses/new/", views_catalog.course_edit, name="course_new"),
+    path("courses/<int:pk>/", views_catalog.course_edit, name="course_edit"),
+    path("staff/<int:pk>/courses/", views_catalog.staff_courses, name="staff_courses"),
+    path("timetable/master/", views_catalog.master_timetable, name="master_timetable"),
+    path("years/", views_years.years, name="years"),
+    path("years/switch/", views_years.year_switch, name="year_switch"),
+    path("years/assign/", views_years.year_assign, name="year_assign"),
+    path("students/", views.students, name="students"),
+    path("students/new/", views.student_edit, name="student_new"),
+    path("students/<int:pk>/", views.student_detail, name="student_detail"),
+    path("students/<int:pk>/edit/", views.student_edit, name="student_edit"),
+    path("students/<int:pk>/file/", views_file.file_edit, name="student_file_edit"),
+    path("students/<int:pk>/dossier/", views_dossier.student_dossier, name="student_dossier"),
+    path("students/<int:pk>/pickups/", views_file.pickups, name="student_pickups"),
+    path("students/<int:pk>/documents/", views_file.documents, name="student_documents"),
+    path("students/<int:pk>/status/", views_file.change_status, name="student_status"),
+    path("classes/", views.classes, name="classes"),
+    path("classes/new/", views.class_edit, name="class_new"),
+    path("classes/<int:pk>/", views.class_detail, name="class_detail"),
+    path("classes/<int:pk>/edit/", views.class_edit, name="class_edit"),
+    path("my-classes/", views.my_classes, name="my_classes"),
+    path("attendance/", views.attendance_pick, name="attendance_pick"),
+    path("attendance/<int:pk>/", views.attendance_take, name="attendance_take"),
+    path("homework/", views.homework_manage, name="homework_manage"),
+    path("homework/<int:pk>/", views.homework_detail, name="homework_detail"),
+    path("grades/", views.grades_manage, name="grades_manage"),
+    path("grades/entry/", views.grade_entry, name="grade_entry"),
+    path("grades/delete/", views.grade_batch_delete, name="grade_batch_delete"),
+    path("online/", views.online_manage, name="online_manage"),
+    # the first counselling pages → the counsellor's app (hub/views_counsel.py)
+    path("counseling/", views.counseling_moved, name="counseling"),
+    path("counseling/new/<int:student_pk>/", views.counseling_moved, name="counseling_new"),
+    path("counseling/<int:pk>/", views.counseling_moved, name="counseling_case"),
+    path("my/schedule/", views.my_schedule, name="my_schedule"),
+    path("my/grades/", legacy.my_grades, name="my_grades"),
+    path("my/homework/", legacy.my_homework, name="my_homework"),
+    path("my/online/", legacy.my_online, name="my_online"),
+    path("quizzes/", views_quiz.quiz_manage, name="quiz_manage"),
+    path("quizzes/new/", views_quiz.quiz_edit, name="quiz_new"),
+    path("quizzes/<int:pk>/edit/", views_quiz.quiz_edit, name="quiz_edit"),
+    path("quizzes/<int:pk>/results/", views_quiz.quiz_results, name="quiz_results"),
+    path("quizzes/<int:pk>/delete/", views_quiz.quiz_delete, name="quiz_delete"),
+    path("quizzes/<int:pk>/grade/<int:att_pk>/", views_quiz.quiz_grade, name="quiz_grade"),
+    path("my/quizzes/", views_quiz.my_quizzes, name="my_quizzes"),
+    path("my/quizzes/<int:pk>/", views_quiz.quiz_take, name="quiz_take"),
+]

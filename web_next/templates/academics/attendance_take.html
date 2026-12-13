@@ -1,0 +1,27 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>🙋 {{ c.grade }} {{ c.name }}</h1></div>
+{% if can_save %}<div class="row"><button type="button" class="btn sm ghost" data-all-status="present">همه حاضر</button></div>{% endif %}</div>
+<div class="day-nav"><a class="btn sm ghost" href="?d={{ prev }}">› روز قبل</a>
+<form method="get" class="row" style="gap:6px"><input name="d" data-jdate value="{{ jd }}"><button class="btn sm">برو</button></form>
+{% if next %}<a class="btn sm ghost" href="?d={{ next }}">روز بعد ‹</a>{% else %}<span></span>{% endif %}</div>
+<div class="day-title"><b>{{ date|jdate:"long" }}</b>{% if is_today %} <span class="chip blue">امروز</span>{% endif %}{% if session.submitted_at %} <span class="chip green">ثبت شده {{ session.submitted_at|jtime }}</span>{% endif %}</div>
+{% if off %}<div class="card warn-card">🏖️ این روز تعطیل است: {{ off }}</div>{% endif %}
+{% if not can_save %}<div class="card warn-card">🔒 {{ why }}</div>{% endif %}
+<form method="post" class="card att-form">{% csrf_token %}<input type="hidden" name="d" value="{{ jd }}">
+<ul class="list">{% for row in rows %}{% with s=row.s r=row.r %}<li class="att-row">
+<b class="att-name">{{ s.full_name }}</b>
+<div class="att-opts">{% for v, l in statuses %}<label class="att-opt st-{{ v }}"><input type="radio" name="s{{ s.pk }}" value="{{ v }}" {% if r.status == v %}checked{% elif not r and v == 'present' %}checked{% endif %} {% if not can_save %}disabled{% endif %}> {{ l }}</label>{% endfor %}</div>
+<input class="att-note" name="n{{ s.pk }}" value="{{ r.note|default:'' }}" placeholder="دلیل / توضیح (مثلاً: بیماری با گواهی پزشک)" maxlength="200" {% if not can_save %}disabled{% endif %}>
+</li>{% endwith %}{% empty %}<li class="empty">دانش‌آموزی در این کلاس نیست.</li>{% endfor %}</ul>
+{% if rows %}<div class="att-bar">{% if can_save %}<button class="btn block att-save">✅ {% if session.submitted_at %}ذخیره‌ی تغییرات{% else %}ثبت حضور و غیاب{% endif %}</button>
+{% if session.submitted_at %}<span class="tiny">هر تغییر بعد از ثبت، به مدیران گزارش می‌شود.</span>{% endif %}
+{% else %}<div class="att-locked">🔒 {{ why }}</div>{% endif %}</div>{% endif %}</form>
+{% if edits %}<div class="card"><h3 style="margin-top:0">✏️ ویرایش‌ها</h3><ul class="list">{% for e in edits %}<li><div><b>{{ e.user.display_name }}</b> <span class="meta">{{ e.created_at|jdate }} {{ e.created_at|jtime }}</span><div class="small">{{ e.changes }}</div></div></li>{% endfor %}</ul></div>{% endif %}
+{% endblock %}
+{% block scripts %}<script>
+(function(){function sync(li){const v=(li.querySelector("input[type=radio]:checked")||{}).value;const n=li.querySelector(".att-note");
+n.hidden=!(v==="excused"||v==="late"||v==="absent"||n.value);n.required=v==="excused";}
+document.querySelectorAll(".att-row").forEach(li=>{sync(li);li.addEventListener("change",()=>sync(li));});
+document.querySelectorAll("[data-all-status]").forEach(b=>b.addEventListener("click",()=>document.querySelectorAll(".att-row").forEach(sync)));})();
+</script>{% endblock %}

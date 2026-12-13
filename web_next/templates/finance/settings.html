@@ -1,0 +1,18 @@
+{% extends "finance/_base.html" %}
+{% block title %}تنظیمات مالی{% endblock %}
+{% block finance %}
+<div class="page-head"><div><h1>تنظیمات مالی</h1></div></div>
+<div class="grid g2">
+<div class="card"><h3>صندوق‌ها و حساب‌های بانکی</h3><ul class="list">{% for m in moneys %}<li><span class="chip">{{ m.get_kind_display }}</span><b>{{ m.name }}</b><span class="meta">{{ m.bank }} {{ m.number|fa }} {{ m.branch|default:"" }}</span></li>{% endfor %}</ul>
+{% if 'finance.edit' in perms %}<form method="post" class="grid g2" style="margin-top:10px">{% csrf_token %}<input type="hidden" name="act" value="money">
+<input name="name" placeholder="نام (مثلاً بانک ملت شعبه مرکز)" required><select name="kind">{% for v, l in kinds %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+<input name="bank" placeholder="بانک"><input name="number" placeholder="شماره حساب / شبا">
+<select name="branch"><option value="">همه‌ی شعبه‌ها</option>{% for b in branches %}<option value="{{ b.pk }}">{{ b }}</option>{% endfor %}</select><button class="btn sm">افزودن</button></form>{% endif %}</div>
+<div class="card"><h3>انواع تخفیف</h3><div class="row">{% for d in discounts %}<span class="chip green">{{ d.name }}</span>{% empty %}<span class="muted small">مثلاً: فرزند دوم، فرزند پرسنل، ممتاز، پرداخت نقدی</span>{% endfor %}</div>
+{% if 'finance.edit' in perms %}<form method="post" class="row" style="margin-top:10px">{% csrf_token %}<input type="hidden" name="act" value="discount"><input name="name" placeholder="نام تخفیف" required style="max-width:240px"><button class="btn sm">افزودن</button></form>{% endif %}
+<h3 style="margin-top:18px">سال‌های مالی</h3><ul class="list">{% for y in years %}<li><b>{{ y.name|fa }}</b><span class="meta">{{ y.start|jdate }} تا {{ y.end|jdate }}</span><span class="spacer"></span><span class="chip {% if y.is_closed %}red{% else %}green{% endif %}">{% if y.is_closed %}بسته{% else %}باز{% endif %}</span>
+{% if 'finance.edit' in perms %}<form method="post" onsubmit="return confirm('وضعیت سال مالی تغییر کند؟')">{% csrf_token %}<input type="hidden" name="act" value="fy"><button class="btn sm ghost" name="fy" value="{{ y.pk }}">{% if y.is_closed %}باز کردن{% else %}بستن{% endif %}</button></form>{% endif %}</li>{% endfor %}</ul></div></div>
+<div class="card" style="margin-top:14px"><h3>سرفصل حساب‌ها (کل ← معین)</h3>
+<div class="coa">{% for g in groups %}<div class="coa-group"><b>{{ g.code|fa }} · {{ g.name }}</b><ul>{% for a in g.children.all %}<li>{{ a.code|fa }} · {{ a.name }}</li>{% endfor %}</ul>
+{% if 'finance.edit' in perms %}<form method="post" class="row">{% csrf_token %}<input type="hidden" name="act" value="account"><input type="hidden" name="parent" value="{{ g.pk }}"><input name="name" placeholder="حساب معین جدید" style="max-width:220px"><button class="btn sm ghost">افزودن</button></form>{% endif %}</div>{% endfor %}</div></div>
+{% endblock %}

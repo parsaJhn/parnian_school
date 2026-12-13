@@ -1,0 +1,25 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><h1>{% if s %}ویرایش {{ s.full_name }}{% else %}پرسنل جدید{% endif %}</h1><a class="btn ghost" href="{% if s %}{% url 'core:staff_detail' s.pk %}{% else %}{% url 'core:staff' %}{% endif %}">انصراف</a></div>
+<form method="post" novalidate>{% csrf_token %}
+<div class="card"><h3>نقش و محل کار</h3>
+  <p class="muted small">یک نفر می‌تواند چند نقش یا چند شعبه داشته باشد (مثلاً معلم در دو شعبه). عنوان معلم (آموزگار/دبیر/مدرس/مربی) از مقطع شعبه خودکار تعیین می‌شود.</p>
+  {{ formset.management_form }}{% if formset.non_form_errors %}<ul class="errorlist">{% for e in formset.non_form_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  <div id="role-rows">{% for f in formset %}<div class="grid g4 role-row{% if not f.instance.pk %} empty-row{% endif %}" style="align-items:end">{% for h in f.hidden_fields %}{{ h }}{% endfor %}
+    {% include "_field.html" with field=f.role %}{% include "_field.html" with field=f.branch %}{% include "_field.html" with field=f.subject %}
+    {% if f.instance.pk %}<label class="row small" style="margin-bottom:22px">{{ f.DELETE }} حذف این نقش/شعبه</label>{% endif %}
+    {% if f.non_field_errors %}<ul class="errorlist">{% for e in f.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}</div>{% endfor %}</div>
+  <button type="button" class="btn ghost sm" id="add-role">{% icon "plus" 14 %} نقش یا شعبه‌ی دیگر</button>
+</div>
+<div class="card"><h3>مشخصات</h3>{% include "_form.html" %}</div>
+<button class="btn" style="margin-top:14px">ذخیره</button>
+</form>
+{% endblock %}
+{% block scripts %}<script>
+(function(){const rows=[...document.querySelectorAll("#role-rows .empty-row")];
+ const hasData=r=>[...r.querySelectorAll("select,input[type=text]")].some(i=>i.value);
+ const anySaved=document.querySelectorAll("#role-rows .role-row:not(.empty-row)").length>0;
+ rows.forEach((r,i)=>{if((anySaved||i>0)&&!hasData(r))r.hidden=true;});
+ const btn=document.getElementById("add-role");
+ btn.onclick=()=>{const next=rows.find(r=>r.hidden);if(next)next.hidden=false;if(!rows.some(r=>r.hidden))btn.hidden=true;};})();
+</script>{% endblock %}

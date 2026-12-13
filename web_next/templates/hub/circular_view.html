@@ -1,0 +1,12 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="card circular"><div class="row"><span class="chip purple">بخشنامه‌ی شماره‌ی {{ c.number|fa }}</span><span class="spacer"></span><span class="meta">{{ c.created_at|jdate:"long" }}</span></div>
+{% if editing %}<form method="post" style="margin-top:12px">{% csrf_token %}<div class="field"><label>عنوان</label><input name="title" value="{{ c.title }}" maxlength="200"></div>
+<div class="field"><label>متن</label><textarea name="body" rows="10">{{ c.body }}</textarea></div><div class="row" style="gap:8px"><button class="btn">ذخیره</button><a class="btn ghost" href="?">انصراف</a></div></form>
+{% else %}<h1 style="margin:12px 0 4px">{{ c.title }}</h1><div class="meta">از {{ c.sender.display_name }} · به {{ c.audience }}</div>
+<div class="task-body" style="margin-top:14px">{{ c.body|linebreaksbr }}</div>{% endif %}
+{% if files %}<div class="files">{% for f in files %}<a class="file" href="{{ f.file.url }}" target="_blank">{% if f.is_image %}<img src="{{ f.file.url }}" alt="">{% else %}📎{% endif %}<span>{{ f.name }}</span></a>{% endfor %}</div>{% endif %}
+<div class="row no-print" style="margin-top:14px;gap:8px"><button class="btn ghost sm" onclick="window.print()">چاپ</button>{% if owner and not editing %}<a class="btn ghost sm" href="?edit=1">ویرایش (فقط سازنده)</a>{% endif %}</div></div>
+{% if recs %}<div class="card"><h3>گیرندگان · ✓✓ {{ n_read|fa }} از {{ recs|length|fa }} نفر خوانده‌اند</h3><ul class="list">{% for r in recs %}
+<li><b>{{ r.user.display_name }}</b><span class="spacer"></span>{% if r.read_at %}<span class="ticks read">✓✓ {{ r.read_at|jdate }} {{ r.read_at|jtime }}</span>{% else %}<span class="ticks">✓ هنوز نخوانده</span>{% endif %}</li>{% endfor %}</ul></div>{% endif %}
+{% endblock %}

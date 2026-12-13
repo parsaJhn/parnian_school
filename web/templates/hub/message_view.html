@@ -1,0 +1,15 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="card">
+<div class="meta">از <b>{{ m.sender.display_name|default:"سامانه" }}</b> · {{ m.created_at|jdate:"long" }} · {{ m.created_at|jtime }}</div>
+<h1 style="margin:8px 0">{% if poll %}📊 {% endif %}{{ m.subject }}</h1>
+{% if m.body and not poll %}<div class="task-body">{{ m.body|linebreaksbr }}</div>{% elif poll and poll.description %}<p>{{ poll.description|linebreaksbr }}</p>{% endif %}
+{% if files %}<div class="hw-gallery" style="margin-top:12px">{% for f in files %}{% if f.is_image %}<a href="{{ f.file.url }}" target="_blank"><img src="{{ f.file.url }}" alt="{{ f.name }}" loading="lazy"></a>{% endif %}{% endfor %}</div>
+<div class="files">{% for f in files %}{% if not f.is_image %}<a class="file" href="{{ f.file.url }}" target="_blank">📎<span>{{ f.name }}</span></a>{% endif %}{% endfor %}</div>{% endif %}
+{% if poll %}<div style="margin-top:14px">{% if voted %}<p class="chip green">✓ رأی شما ثبت شده است</p>
+{% elif not poll.is_open %}<p class="chip">این نظرسنجی بسته شده است</p>
+{% else %}<form method="post">{% csrf_token %}{% for o in question.options %}<label class="opt"><input type="{% if question.kind == 'multi' %}checkbox{% else %}radio{% endif %}" name="opt" value="{{ o }}"> {{ o }}</label>{% endfor %}
+<button class="btn block ok" style="margin-top:12px">ثبت رأی</button>{% if poll.anonymous %}<p class="tiny muted">رأی شما بی‌نام است.</p>{% endif %}</form>{% endif %}</div>{% endif %}
+</div>
+{% if can_reply %}<a class="btn block" href="{% url 'hub:compose' %}?kind=text&to={{ m.sender_id }}&subject={{ "پاسخ: "|add:m.subject|urlencode }}">↩️ پاسخ به {{ m.sender.display_name }}</a>{% endif %}
+{% endblock %}

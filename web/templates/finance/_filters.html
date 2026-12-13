@@ -1,0 +1,8 @@
+<form class="filters fin-filters">
+  {% for k, v in keep %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+  {% if not no_dates %}<label class="mini-field"><span>از</span><input name="from" value="{{ f.from_text }}" placeholder="۱۴۰۵/۰۷/۰۱" data-jdate size="10"></label>
+  <label class="mini-field"><span>تا</span><input name="to" value="{{ f.to_text }}" placeholder="۱۴۰۵/۰۹/۰۶" data-jdate size="10"></label>{% endif %}
+  {% if branches and branches|length > 1 %}<select name="branch"><option value="">همه‌ی شعبه‌ها</option>{% for b in branches %}<option value="{{ b.pk }}" {% if f.branch.pk == b.pk %}selected{% endif %}>{{ b }}</option>{% endfor %}</select>{% endif %}
+  {{ extra|default:"" }}
+  <button class="btn sm">نمایش</button>
+</form>

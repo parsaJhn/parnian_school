@@ -1,0 +1,11 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>✍️ بخشنامه‌ی جدید</h1></div></div>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+<div class="card">{% include "_recipients.html" %}</div>
+<div class="card"><div class="grid g3"><div class="field"><label>شماره</label><input name="number" value="{{ number }}" dir="ltr"></div>
+<div class="field" style="grid-column:span 2"><label>عنوان *</label><input name="title" required maxlength="200" value="{{ request.POST.title }}"></div></div>
+<div class="field"><label>متن بخشنامه *</label><textarea name="body" rows="8" required>{{ request.POST.body }}</textarea></div>
+<div class="field"><label>فایل پیوست (PDF، تصویر، Word…)</label><input type="file" name="files" multiple></div></div>
+<button class="btn block" style="margin-top:12px">ارسال بخشنامه</button></form>
+{% endblock %}

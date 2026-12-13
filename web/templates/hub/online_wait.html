@@ -1,0 +1,16 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="card wait-room">
+<div class="wait-ic">⏳</div>
+<h2 style="margin:6px 0">{{ oc.title }}</h2>
+{% if early %}<p>کلاس هنوز باز نشده است.</p><div class="cdown" data-start="{{ oc.starts_at|date:'c' }}" data-min="{{ oc.duration_minutes }}"></div>
+<p class="small muted">از ۱۵ دقیقه قبل از شروع می‌توانید وارد شوید.</p>
+{% else %}<p><b>منتظر معلم هستیم…</b></p><p class="small muted">همین صفحه را باز نگه دارید؛ به‌محض اینکه معلم کلاس را شروع کند، خودکار وارد می‌شوید.</p>
+<div class="dots"><span></span><span></span><span></span></div>{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}{% include "hub/_cdown.html" %}{% if not early %}<script>
+(function(){let n=0;async function poll(){n++;try{const r=await fetch("{% url 'hub:online_status' oc.pk %}",{cache:"no-store"});const j=await r.json();
+if(j.running){location.href="{% url 'hub:online_join' oc.pk %}";return;}if(j.ended){location.href="{% url 'hub:my_online' %}";return;}}catch(_){}
+setTimeout(poll,n<30?6000:12000);}setTimeout(poll,4000);})();
+</script>{% endif %}{% endblock %}

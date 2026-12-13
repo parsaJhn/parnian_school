@@ -1,0 +1,26 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>{{ s.full_name }}</h1><p class="sub">{% for r in s.roles.all %}{{ r.teacher_type|default:r.role.name }}{% if r.subject %} {{ r.subject }}{% endif %}{% if r.branch %} — {{ r.branch }}{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}</p></div>
+<div class="row">{% if edit_level == "full" %}<a class="btn" href="{% url 'core:staff_edit' s.pk %}">{% icon "edit" 18 %} ویرایش</a>{% elif edit_level %}<a class="btn" href="{% url 'core:staff_info' s.pk %}">{% icon "edit" 18 %} ویرایش اطلاعات</a>{% endif %}<a class="btn ghost" href="{% url 'core:staff' %}">بازگشت</a></div></div>
+<div class="grid g2">
+<div class="card"><h3>مشخصات</h3><ul class="list">
+<li>شماره پرونده<span class="spacer"></span><b>{{ s.person_no|fa }}</b></li><li>کد ملی<span class="spacer"></span>{{ s.national_code|fa }}</li><li>نام پدر<span class="spacer"></span>{{ s.father_name|default:"—" }}</li>
+<li>تاریخ تولد<span class="spacer"></span>{{ s.birth_date|jdate|default:"—" }}</li><li>موبایل<span class="spacer"></span>{{ s.mobile|fa|default:"—" }}</li>
+<li>تحصیلات<span class="spacer"></span>{{ s.education|default:"—" }} {{ s.field_of_study }}</li><li>سابقه<span class="spacer"></span>{% if s.experience_years %}{{ s.experience_years|fa }} سال{% else %}—{% endif %}</li>
+<li>آدرس<span class="spacer"></span><span class="small">{{ s.address|default:"—" }}</span></li>
+{% if 'finance.view_all' in perms %}<li>شبا<span class="spacer"></span><span dir="ltr" class="small">{{ s.iban|default:"—" }}</span></li>{% endif %}
+</ul></div>
+<div class="stack">
+<div class="card"><h3>به چه کسانی گزارش می‌دهد</h3><ul class="list">{% for l in managers %}
+<li><span class="chip">{{ l.role }}</span><b>{% if l.staff %}<a href="{% url 'core:staff_detail' l.staff.pk %}">{{ l.staff.full_name }}</a>{% else %}<span class="muted">تعریف نشده</span>{% endif %}</b><span class="spacer"></span><span class="meta">{{ l.source }}</span></li>
+{% empty %}<li class="muted">بالادستی ندارد.</li>{% endfor %}</ul></div>
+{% if subs %}<div class="card"><h3>زیرمجموعه‌ها ({{ subs|length|fa }})</h3>
+  {% for x in subs %}{% if x.n_students %}<details class="sub-t"><summary><a href="{% url 'core:staff_detail' x.pk %}">{{ x.full_name }}</a><span class="meta">{{ x.n_students|fa }} دانش‌آموز</span></summary>
+    {% include "core/_class_students.html" with groups=x.class_students %}</details>{% endif %}{% endfor %}
+  <div class="row" style="gap:6px;margin-top:8px">{% for x in subs %}{% if not x.n_students %}<a class="chip" href="{% url 'core:staff_detail' x.pk %}">{{ x.full_name }}</a>{% endif %}{% endfor %}</div></div>{% endif %}
+{% if own_students %}<div class="card"><h3>دانش‌آموزان ({{ own_students|length|fa }} کلاس)</h3>{% include "core/_class_students.html" with groups=own_students %}</div>{% endif %}
+{% with cs=s.courses.all %}{% if cs or is_teacher %}<div class="card"><div class="card-head"><h3 style="margin:0">📘 درس‌های این همکار</h3>{% if 'classes.manage' in perms or 'branches.manage' in perms %}<a class="small" href="{% url 'academics:staff_courses' s.pk %}">تعیین درس‌ها</a>{% endif %}</div>
+<div class="row" style="gap:5px;flex-wrap:wrap;margin-top:8px">{% for c in cs %}<span class="chip blue" title="{{ c.code }}">{{ c.name }}{% if c.grade %} · {{ c.grade.name }}{% endif %}</span>{% empty %}<span class="tiny" style="color:var(--bad)">هنوز درسی برای این معلم ثبت نشده؛ منوهای کشویی او از روی همین فهرست ساخته می‌شوند.</span>{% endfor %}</div></div>{% endif %}{% endwith %}
+{% if teaching %}<div class="card"><h3>کلاس‌ها</h3><ul class="list">{% for t in teaching %}<li><a href="{% url 'academics:class_detail' t.school_class.pk %}">{{ t.school_class }}</a><span class="spacer"></span><span class="meta">{{ t.school_class.branch }}{% if t.subject %} · {{ t.subject }}{% endif %}</span></li>{% endfor %}</ul></div>{% endif %}
+</div></div>
+{% endblock %}

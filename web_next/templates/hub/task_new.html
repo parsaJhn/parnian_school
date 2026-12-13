@@ -1,0 +1,12 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>{{ form_title|default:"سپردن کار" }}</h1>{% if form_sub %}<p class="sub">{{ form_sub }}</p>{% endif %}</div></div>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+<div class="card">{% include "_recipients.html" %}</div>
+<div class="card"><div class="field"><label>{{ title_label|default:"عنوان کار" }} *</label><input name="title" required maxlength="160" value="{{ request.POST.title }}"></div>
+<div class="field"><label>توضیح</label><textarea name="description" rows="4">{{ request.POST.description }}</textarea></div>
+<div class="grid g2"><div class="field"><label>مهلت</label><input name="due" data-jdate value="{{ request.POST.due }}"></div>
+<div class="field"><label>اولویت</label><select name="priority"><option value="low">عادی</option><option value="high">مهم</option><option value="urgent">فوری</option></select></div></div>
+<div class="field"><label>فایل پیوست (عکس، PDF، صدا، ورد…)</label><input type="file" name="files" multiple></div></div>
+<button class="btn block" style="margin-top:12px">ارسال کار</button></form>
+{% endblock %}

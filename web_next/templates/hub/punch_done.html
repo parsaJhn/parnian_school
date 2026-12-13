@@ -1,0 +1,9 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="auth"><div class="card" style="text-align:center">
+{% if error %}<div style="font-size:54px">❌</div><h2>{{ error }}</h2>
+{% else %}<div style="font-size:64px">{% if p.kind == 'in' %}✅{% else %}👋{% endif %}</div>
+<h2>{{ p.get_kind_display }} شما ثبت شد</h2><p class="kpi">{{ p.at|jtime }}</p><p class="muted">{{ p.at|jdate:"long" }} · {{ branch }}</p>
+{% if p.kind == 'in' %}<p>روز خوبی داشته باشید 🌱</p>{% else %}<p>خسته نباشید 🌙</p>{% endif %}{% endif %}
+<a class="btn block" href="{% url 'core:home' %}">صفحه‌ی اصلی</a></div></div>
+{% endblock %}

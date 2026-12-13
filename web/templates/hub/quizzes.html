@@ -1,0 +1,20 @@
+{% extends "app_base.html" %}
+{% block content %}
+{% if folder %}
+<div class="page-head"><div><h1>📁 {{ folder_name }}</h1><p class="sub">آزمون‌های گذشته · از جدیدترین به قدیمی‌ترین</p></div>
+<a class="btn ghost" href="?{{ base_q }}">بازگشت به آزمون‌ها</a></div>
+{% if months|length > 1 or month %}<form method="get" class="fbar" data-autosubmit>{% for k, v in request.GET.items %}{% if k != "month" %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
+<label><span>ماه</span><select name="month"><option value="">همه‌ی ماه‌ها</option>{% for k, l in months %}<option value="{{ k }}" {% if month == k %}selected{% endif %}>{{ l|fa }}</option>{% endfor %}</select></label>
+<noscript><button class="btn sm">نمایش</button></noscript></form>{% endif %}
+{% include "hub/_mosaic.html" with tiles=folder_tiles empty="در این ماه آزمونی نیست." %}
+{% else %}
+<div class="page-head"><div><h1>📝 آزمون‌ها</h1></div></div>
+{% include "hub/_cats.html" %}
+{% include "hub/_picker.html" %}
+<h2 class="sec-h" style="margin-top:14px">در حال برگزاری و پیش‌رو</h2>
+{% include "hub/_mosaic.html" with empty="آزمون جاری یا پیش‌رویی نیست." %}
+{% if folders %}<h2 class="sec-h" style="margin-top:18px">آزمون‌های گذشته <span class="chip">{{ n_past|fa }}</span></h2>
+<p class="tiny muted" style="margin:-4px 2px 8px">پوشه‌بندی بر اساس درس و فصل / مبحث</p>
+{% include "hub/_mosaic.html" with tiles=folders %}{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>📘 فهرست درس‌های پایه‌ها</h1><p class="sub">{% if level %}{{ level.name }}{% if grade %} · {{ grade.name }}{% endif %}{% elif searching %}نتیجه‌ی جستجو برای «{{ q }}»{% else %}{{ total|fa }} درس فعال · هر درس یک کد یکتا دارد و در همه‌ی منوها از همین‌جا انتخاب می‌شود{% endif %}</p></div>
+{% if can_edit %}<a class="btn" href="{% url 'academics:course_new' %}{% if level %}?level={{ level.pk }}{% if grade %}&grade={{ grade.pk }}{% endif %}{% endif %}">+ درس جدید</a>{% endif %}</div>
+<form class="fbar" method="get"><input type="search" name="q" value="{{ q }}" placeholder="جستجوی نام یا کد درس (مثلاً E1-03)"><button class="btn ghost">جستجو</button></form>
+{% if tiles %}{% include "hub/_mosaic.html" with tiles=tiles %}
+{% else %}
+{% if grades %}<div class="seg cr-grades">{% for g in grades %}<a href="?level={{ level.pk }}&grade={{ g.pk }}" class="{% if g.pk == grade.pk %}on{% endif %}">{{ g.name }} <small>{{ g.n|fa }}</small></a>{% endfor %}</div>{% endif %}
+<div class="cr-grid">{% for c in items %}<div class="cr-card{% if not c.is_active %} off{% endif %}">
+  <div class="cr-top"><span class="cr-code" dir="ltr">{{ c.code }}</span>{% if not c.is_active %}<span class="chip">غیرفعال</span>{% endif %}{% if c.weekly_hours %}<span class="tiny muted">{{ c.weekly_hours|fa }} ساعت در هفته</span>{% endif %}</div>
+  <b class="cr-name">{{ c.name }}</b>
+  <div class="tiny muted">{% if searching %}{{ c.level.name }} · {% endif %}{% if c.grade %}{{ c.grade.name }}{% else %}همه‌ی پایه‌های {{ c.level.name }}{% endif %}</div>
+  <div class="cr-teachers">{% for t in c.teachers.all %}<span class="chip blue">{{ t.full_name }}</span>{% empty %}<span class="tiny" style="color:var(--bad)">معلمی تعیین نشده</span>{% endfor %}</div>
+  {% if can_edit %}<a class="cr-edit" href="{% url 'academics:course_edit' c.pk %}">ویرایش</a>{% endif %}
+</div>{% empty %}<div class="card empty">درسی نیست.</div>{% endfor %}</div>
+{% endif %}
+{% endblock %}

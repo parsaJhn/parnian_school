@@ -1,0 +1,8 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><h1>کلاس‌های من</h1></div>
+<div class="grid g3">{% for c in items %}<div class="card"><div class="muted small">{{ c.branch }}</div><h3>{{ c }}</h3><p class="small">{{ c.n|fa }} دانش‌آموز</p>
+<div class="row"><a class="btn sm" href="{% url 'academics:class_detail' c.pk %}">دانش‌آموزان</a>{% if 'attendance.manage' in perms %}<a class="btn sm ghost" href="{% url 'academics:attendance_take' c.pk %}">حضور و غیاب</a>{% endif %}
+{% if 'grades.manage' in perms %}<a class="btn sm ghost" href="{% url 'academics:grades_manage' %}?class={{ c.pk }}">ثبت نمره</a>{% endif %}</div></div>
+{% empty %}<div class="card empty">هنوز کلاسی به شما اختصاص داده نشده. از مدیر شعبه بخواهید شما را به کلاس اضافه کند.</div>{% endfor %}</div>
+{% endblock %}

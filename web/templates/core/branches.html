@@ -1,0 +1,30 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>شعبه‌ها</h1></div><a class="btn" href="{% url 'core:branch_new' %}">{% icon "plus" 18 %} شعبه‌ی جدید</a></div>
+<div class="grid g3">{% for x in items %}
+<a class="card" style="color:inherit;cursor:pointer" data-open="b{{ x.b.pk }}">
+  <div class="row"><span class="tile-icon" style="width:48px;height:48px;border-radius:14px;--c1:#8e8e93;--c2:#48484a">{% icon "branch" 24 %}</span>
+  <div><h3 style="margin:0">{{ x.b.name }}</h3><div class="meta small">{% for l in x.b.levels.all %}{{ l }}{% if not forloop.last %}، {% endif %}{% endfor %}{% if not x.b.is_active %} · <span class="chip red">غیرفعال</span>{% endif %}</div></div></div>
+  <div class="grid g3" style="margin-top:14px;text-align:center">
+    <div><div class="kpi">{{ x.students|fa }}</div><div class="kpi-label">دانش‌آموز</div></div>
+    <div><div class="kpi">{{ x.staff|fa }}</div><div class="kpi-label">پرسنل</div></div>
+    <div><div class="kpi">{{ x.classes|fa }}</div><div class="kpi-label">کلاس</div></div></div>
+</a>
+<dialog id="b{{ x.b.pk }}"><div class="dialog-head"><h3 style="margin:0">{{ x.b.name }}</h3><button type="button" class="icon-btn" data-close>{% icon "x" 20 %}</button></div>
+<div class="dialog-body">
+  <ul class="list">
+    <li>نوع<span class="spacer"></span>{{ x.b.get_kind_display }} {{ x.b.gender }}</li>
+    <li>مقاطع<span class="spacer"></span>{% for l in x.b.levels.all %}<span class="chip">{{ l }}</span> {% endfor %}</li>
+    <li>آدرس<span class="spacer"></span><span class="small">{{ x.b.address|default:"—" }}</span></li>
+    <li>تلفن<span class="spacer"></span>{{ x.b.phone|default:"—" }}</li>
+    <li>تعداد کل پرسنل / دانش‌آموزان<span class="spacer"></span>{{ x.staff|fa }} / {{ x.students|fa }}</li>
+  </ul>
+  <h3 style="margin-top:14px">مدیران و معاونان</h3><div class="row">{% for sr in x.managers %}<a class="chip blue" href="{% url 'core:staff_detail' sr.staff.pk %}">{{ sr.role.name }}: {{ sr.staff.full_name }}</a>{% empty %}<span class="muted small">تعریف نشده</span>{% endfor %}</div>
+  <h3 style="margin-top:14px">معلمان ({{ x.teachers|length|fa }})</h3><div class="row">{% for sr in x.teachers %}<a class="chip" href="{% url 'core:staff_detail' sr.staff.pk %}">{{ sr.staff.full_name }}{% if sr.subject %} · {{ sr.subject }}{% endif %}</a>{% empty %}<span class="muted small">—</span>{% endfor %}</div>
+  <h3 style="margin-top:14px">کلاس‌ها</h3><div class="row">{% for c in x.class_list %}<a class="chip green" href="{% url 'academics:class_detail' c.pk %}">{{ c }} ({{ c.n|fa }})</a>{% empty %}<span class="muted small">کلاسی تعریف نشده</span>{% endfor %}</div>
+  <div class="row" style="margin-top:16px"><a class="btn" href="{% url 'core:branch_edit' x.b.pk %}">{% icon "edit" 16 %} ویرایش</a>
+    <a class="btn ghost" href="{% url 'academics:students' %}?branch={{ x.b.pk }}">لیست دانش‌آموزان</a><a class="btn ghost" href="{% url 'core:staff' %}?branch={{ x.b.pk }}">لیست پرسنل</a></div>
+  {% if x.b.notes %}<p class="muted small" style="margin-top:12px">{{ x.b.notes|linebreaksbr }}</p>{% endif %}
+</div></dialog>
+{% endfor %}</div>
+{% endblock %}

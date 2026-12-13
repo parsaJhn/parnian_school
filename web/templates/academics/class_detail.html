@@ -1,0 +1,14 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>{{ c }}</h1><p class="sub">{{ c.branch }} · {{ students|length|fa }} دانش‌آموز{% if c.homeroom_teacher %} · معلم: {{ c.homeroom_teacher }}{% endif %}</p></div>
+<div class="row">{% if can_manage %}<a class="btn ghost" href="{% url 'academics:class_edit' c.pk %}">{% icon "edit" 16 %} ویرایش</a>{% endif %}
+{% if 'attendance.manage' in perms %}<a class="btn" href="{% url 'academics:attendance_take' c.pk %}">{% icon "check" 18 %} حضور و غیاب امروز</a>{% endif %}</div></div>
+<div class="grid g2">
+<div class="card"><h3>دانش‌آموزان</h3><ul class="list">{% for s in students %}<li><a href="{% url 'academics:student_detail' s.pk %}">{{ s.full_name }}</a><span class="spacer"></span><span class="meta">{{ s.father_name }}</span></li>{% empty %}<li class="muted">—</li>{% endfor %}</ul></div>
+<div class="stack">
+<div class="card"><h3>معلمان کلاس</h3><ul class="list">{% for t in teachers %}<li>{{ t.teacher }}<span class="meta">{{ t.subject }}</span><span class="spacer"></span>{% if can_manage %}<form method="post">{% csrf_token %}<button class="btn sm ghost" name="del_ta" value="{{ t.pk }}">حذف</button></form>{% endif %}</li>{% empty %}<li class="muted">—</li>{% endfor %}</ul>
+{% if can_manage %}<form method="post" class="row" style="margin-top:8px">{% csrf_token %}<select name="teacher" style="max-width:220px"><option value="">انتخاب معلم…</option>{% for t in all_teachers %}<option value="{{ t.pk }}">{{ t }}</option>{% endfor %}</select><input name="subject" placeholder="درس (اختیاری)" style="max-width:160px"><button class="btn sm">افزودن</button></form>{% endif %}</div>
+<div class="card"><h3>برنامه‌ی هفتگی</h3><ul class="list">{% for s in slots %}<li><span class="chip">{{ s.get_weekday_display }}</span>{{ s.start|time:"H:i"|fa }}–{{ s.end|time:"H:i"|fa }} <b>{{ s.subject }}</b><span class="meta">{{ s.teacher|default:"" }}</span><span class="spacer"></span>{% if can_manage %}<form method="post">{% csrf_token %}<button class="btn sm ghost" name="del_slot" value="{{ s.pk }}">حذف</button></form>{% endif %}</li>{% empty %}<li class="muted">برنامه‌ای ثبت نشده.</li>{% endfor %}</ul>
+{% if slot_form %}<form method="post" class="grid g3" style="margin-top:10px;align-items:end" novalidate>{% csrf_token %}{% for f in slot_form %}{% include "_field.html" with field=f %}{% endfor %}<button class="btn" style="margin-bottom:14px">افزودن زنگ</button></form>{% endif %}</div>
+</div></div>
+{% endblock %}

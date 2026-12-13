@@ -1,0 +1,22 @@
+{% extends "finance/_base.html" %}
+{% block title %}{{ rep.title }}{% endblock %}
+{% block finance %}
+<div class="page-head"><div><h1>{{ rep.title }}</h1><p class="sub">{% if 'd' in flt %}از {{ f.from_text|fa }} تا {{ f.to_text|fa }}{% endif %}{% if f.branch %} · {{ f.branch }}{% endif %}</p></div>
+<div class="row no-print"><a class="btn ghost sm" href="{% url 'finance:reports' %}">همه‌ی گزارش‌ها</a><button class="btn ghost sm" onclick="window.print()">چاپ</button>{% include "_export.html" %}</div></div>
+<form class="filters no-print"><input type="hidden" name="r" value="{{ slug }}">
+{% if 'd' in flt %}<label class="mini-field"><span>از</span><input name="from" value="{{ f.from_text }}" data-jdate size="10"></label>
+<label class="mini-field"><span>تا</span><input name="to" value="{{ f.to_text }}" data-jdate size="10"></label>{% endif %}
+{% if 'b' in flt and branches|length > 1 %}<select name="branch"><option value="">همه‌ی شعبه‌ها</option>{% for b in branches %}<option value="{{ b.pk }}" {% if f.branch.pk == b.pk %}selected{% endif %}>{{ b }}</option>{% endfor %}</select>{% endif %}
+{% if 'a' in flt %}<select name="account" style="max-width:280px">{% for a in accounts %}<option value="{{ a.code }}" {% if rep.account.code == a.code %}selected{% endif %}>{% if a.level == 2 %}— {% elif a.level == 3 %}—— {% endif %}{{ a.code }} · {{ a.name }}</option>{% endfor %}</select>
+{% if request.GET.student %}<input type="hidden" name="student" value="{{ request.GET.student }}">{% endif %}{% if request.GET.party %}<input type="hidden" name="party" value="{{ request.GET.party }}">{% endif %}{% if request.GET.money %}<input type="hidden" name="money" value="{{ request.GET.money }}">{% endif %}{% endif %}
+{% if 'l' in flt %}<select name="level"><option value="1" {% if rep.level == 1 %}selected{% endif %}>سطح گروه</option><option value="2" {% if rep.level == 2 %}selected{% endif %}>سطح کل</option><option value="3" {% if rep.level == 3 %}selected{% endif %}>سطح معین</option></select>{% endif %}
+{% if slug == 'collection' %}<select name="by"><option value="grade">به تفکیک پایه</option><option value="class" {% if request.GET.by == 'class' %}selected{% endif %}>به تفکیک کلاس</option></select>{% endif %}
+{% if slug == 'student_list' %}<select name="only"><option value="">همه</option><option value="debtors" {% if request.GET.only == 'debtors' %}selected{% endif %}>فقط بدهکاران</option></select>{% endif %}
+{% if slug == 'cheques' %}<select name="status"><option value="">همه‌ی وضعیت‌ها</option>{% for v, l in statuses %}<option value="{{ v }}" {% if request.GET.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>{% endif %}
+<button class="btn sm">نمایش</button></form>
+<div class="card table-wrap"><table class="report"><thead><tr>{% for h in rep.headers %}<th>{{ h }}</th>{% endfor %}</tr></thead><tbody>
+{% for r in rep.rows %}<tr>{% for v in r %}<td>{% if forloop.first and rep.links %}{% with link=rep.links|slice:forloop.parentloop.counter|last %}<a href="{{ link }}">{{ v|cell }}</a>{% endwith %}{% else %}{{ v|cell }}{% endif %}</td>{% endfor %}</tr>
+{% empty %}<tr><td colspan="{{ rep.headers|length }}" class="empty">در این بازه داده‌ای نیست.</td></tr>{% endfor %}</tbody>
+{% if rep.totals %}<tfoot><tr>{% for v in rep.totals %}<th>{{ v|cell }}</th>{% endfor %}</tr></tfoot>{% endif %}</table></div>
+{% if rep.note %}<p class="small muted">{{ rep.note }}</p>{% endif %}
+{% endblock %}

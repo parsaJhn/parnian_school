@@ -1,0 +1,23 @@
+{% extends "app_base.html" %}
+{% block title %}{{ quiz.title }}{% endblock %}
+{% block scripts %}<script>try{localStorage.removeItem("quiz-draft-{{ quiz.pk }}-{{ request.user.pk }}");}catch(e){}</script>{% endblock %}
+{% block content %}
+<div class="auth" style="max-width:720px"><div class="card" style="text-align:center">
+<span class="tile-icon" style="margin:0 auto 12px;--c1:#30d158;--c2:#248a3d">{% icon "check" 36 %}</span>
+<h2>آزمون «{{ quiz.title }}» تحویل شد</h2>
+{% if late %}<p class="muted">وقت تمام شده بود؛ پاسخ‌های دیرتر حساب نشد.</p>{% endif %}
+{% if review and att.score20 is not None %}<p class="kpi">{{ att.score20|floatformat:"-2"|fa }} <span class="muted small">از {{ quiz.max_score|floatformat:"-2"|fa }}</span></p>
+{% if quiz.kind == 'mcq' %}<p class="muted">{{ att.correct|fa }} جواب درست از {{ att.total|fa }} سؤال</p>{% endif %}
+{% if att.teacher_comment %}<p class="chip blue">یادداشت معلم: {{ att.teacher_comment }}</p>{% endif %}
+{% elif quiz.kind == 'essay' %}<p class="muted">برگه‌ات برای معلم فرستاده شد. بعد از تصحیح، نمره در «نمرات من» و همین‌جا اعلام می‌شود.</p>
+{% else %}<p class="muted">نمره بعداً توسط معلم اعلام می‌شود.</p>{% endif %}
+<a class="btn" href="{% url 'academics:my_quizzes' %}">بازگشت به آزمون‌ها</a></div>
+{% if review %}<h3 style="margin-top:18px">مرور جواب‌ها</h3>
+{% for r in review %}<div class="card"><b>{{ forloop.counter|fa }}. {{ r.q.text|linebreaksbr }}</b>
+{% if quiz.kind == 'mcq' %}{% for c in r.choices %}<div class="opt review {% if c.is_correct %}right{% elif r.a.choice_id == c.pk %}wrong{% endif %}">{% if c.is_correct %}✓{% elif r.a.choice_id == c.pk %}✗{% else %}○{% endif %} {{ c.text }}{% if r.a.choice_id == c.pk %} <span class="muted small">(جواب تو)</span>{% endif %}</div>{% endfor %}
+{% if not r.a.choice_id %}<p class="muted small">به این سؤال جواب ندادی.</p>{% endif %}
+{% else %}<div class="answer-box">{% if r.a.text_answer %}{{ r.a.text_answer|linebreaksbr }}{% else %}<span class="muted">جواب نوشتاری نداری</span>{% endif %}{% if r.a.image %}<img src="{{ r.a.image.url }}" class="answer-img" alt="">{% endif %}</div>
+<p class="small"><b>نمره: {% if r.a.score is not None %}{{ r.a.score|floatformat:"-2"|fa }}{% else %}—{% endif %} از {{ r.q.points|floatformat:"-2"|fa }}</b></p>{% endif %}
+</div>{% endfor %}{% endif %}
+</div>
+{% endblock %}

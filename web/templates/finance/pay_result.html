@@ -1,0 +1,17 @@
+{% extends "app_base.html" %}
+{% block content %}
+{% if op.status == 'paid' %}
+<div class="card pay-result ok"><div class="pr-ic">✅</div><h2>پرداخت با موفقیت انجام شد</h2>
+<div class="pw-grid"><span>دانش‌آموز</span><b>{{ op.student.full_name }}</b><span>مبلغ</span><b>{{ op.amount|money }} ریال</b>
+<span>شماره‌ی رسید</span><b>{{ op.payment.receipt_no|fa }}</b><span>کد پیگیری بانک</span><b dir="ltr" class="mono">{{ op.ref_id }}</b>
+<span>تاریخ</span><b>{{ op.paid_at|jdate }} {{ op.paid_at|jtime }}</b></div>
+<p class="small muted">این پرداخت در حساب فرزندتان ثبت شد.</p></div>
+{% elif op.status == 'pending' or op.status == 'verifying' %}
+<div class="card pay-result wait"><div class="pr-ic">⏳</div><h2>در حال بررسی با بانک</h2>
+<p>اگر مبلغ از حسابتان کم شده، نگران نباشید: چند دقیقه‌ی دیگر خودکار بررسی و ثبت می‌شود.</p>{% if op.error %}<p class="tiny muted">{{ op.error }}</p>{% endif %}</div>
+{% else %}
+<div class="card pay-result bad"><div class="pr-ic">❌</div><h2>{% if op.status == 'cancelled' %}پرداخت انجام نشد{% else %}پرداخت تأیید نشد{% endif %}</h2>
+<p>{{ op.error|default:"پرداخت انجام نشد." }}</p><p class="small muted">اگر مبلغی از حسابتان کم شده، بانک حداکثر تا ۷۲ ساعت آن را برمی‌گرداند.</p></div>
+{% endif %}
+<a class="btn block" href="{% url 'hub:parent_finance' %}?child={{ op.student_id }}">بازگشت به شهریه</a>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>{% if entry %}درخواست‌ها{% else %}{{ bar_title }}{% endif %}</h1>{% if entry %}<p class="sub">کارهایی که به شما سپرده شده یا شما سپرده‌اید</p>{% endif %}</div>
+<div class="row" style="gap:6px;flex-wrap:wrap"><a class="btn" href="{% url 'hub:request_new' %}">+ درخواست جدید</a>
+{% if can_assign %}<a class="btn ghost" href="{% url 'hub:task_new' %}">سپردن کار به گروه</a>{% endif %}</div></div>
+{% if entry %}
+{% include "hub/_mosaic.html" with tiles=cats %}
+{% else %}
+<div class="seg rq-tabs"><a href="?box=to" class="{% if box == 'to' %}on{% endif %}">سپرده‌شده به من{% if n_to %} <i class="apps-dot">{{ n_to|fa }}</i>{% endif %}</a>
+<a href="?box=by" class="{% if box == 'by' %}on{% endif %}">سپرده‌شده توسط من{% if n_by %} <b class="chip">{{ n_by|fa }} باز</b>{% endif %}</a></div>
+{% include "hub/_today.html" %}
+{% include "hub/_archive.html" %}
+{% endif %}
+{% endblock %}

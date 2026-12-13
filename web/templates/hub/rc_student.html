@@ -1,0 +1,9 @@
+{% extends "app_base.html" %}
+{% block content %}
+{% if children %}{% include "hub/_child_switch.html" %}{% endif %}
+<div class="page-head"><div><h1>{{ s.full_name }}</h1><p class="sub">{% if c %}{{ c.grade.name }} · {{ c.name }} · {% endif %}شماره دانش‌آموزی {{ s.person_no|fa }}{% if year %} · سال تحصیلی {{ year|fa }}{% endif %}</p></div>
+<a class="btn ghost" href="?t={{ tab }}&print=1" target="_blank">🖨️ چاپ کارنامه</a></div>
+<nav class="rc-cats">{% for k, t in tabs %}<a href="?t={{ k }}{% if child %}&child={{ child.pk }}{% endif %}" class="{% if k == tab %}on{% endif %}">{{ t }}</a>{% endfor %}</nav>
+<div class="card rc-wrap">{% include "hub/_rc_table.html" %}</div>
+{% if middle and tab != "all" %}<p class="tiny muted">کارنامه‌ی جامع، نمره‌های همه‌ی دبیرها را یک‌جا نشان می‌دهد.</p>{% endif %}
+{% endblock %}

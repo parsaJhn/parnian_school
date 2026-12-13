@@ -1,0 +1,19 @@
+[Unit]
+Description=Parnian backups (database hourly, files nightly, encrypted, off-server copy)
+After=network-online.target
+
+[Service]
+User=parnian
+EnvironmentFile=/etc/parnian.env
+WorkingDirectory=@APP@/web
+ExecStart=@APP@/venv/bin/python manage.py backup_run --loop
+Restart=always
+RestartSec=60
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=@APP@/data @APP@/backups
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,11 @@
+{% extends "public/public_base.html" %}
+{% load static %}
+{% block title %}ورود به سامانه{% endblock %}
+{% block main_class %}{% endblock %}
+{% block content %}
+<div class="scene" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="orb o1"></i><i class="orb o3"></i></div>
+<section class="login-page">
+  <a class="login-back" href="{% url 'public:index' %}">› صفحه‌ی اول</a>
+  {% include "auth/_login_card.html" %}
+</section>
+{% endblock %}

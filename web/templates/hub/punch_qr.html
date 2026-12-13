@@ -1,0 +1,10 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>🔳 QR ورود و خروج شعبه‌ها</h1></div></div>
+<div class="grid g3">{% for b in branches %}<div class="card qr-card">
+<h3>{{ b.name }}</h3><img src="{% url 'hub:punch_qr_svg' b.pk %}" alt="QR {{ b.name }}" class="qr-img">
+<div class="row no-print" style="justify-content:center;flex-wrap:wrap"><button class="btn sm" onclick="window.open('{% url 'hub:punch_qr_svg' b.pk %}').print()">چاپ</button>
+<a class="btn sm ghost" href="{% url 'hub:punch_kiosk' b.pk %}" target="_blank">QR متحرک (تبلت)</a>
+<form method="post" onsubmit="return confirm('کد این شعبه عوض شود؟ QR چاپ‌شده‌ی قبلی دیگر کار نمی‌کند.')">{% csrf_token %}<button class="btn sm ghost" name="rotate" value="{{ b.pk }}">تعویض کد</button></form></div></div>
+{% endfor %}</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}ثبت {{ label }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% if kind == 'in' %}✅{% else %}👋{% endif %} ثبت {{ label }}</h1>
+<p class="sub">{% if branch %}{{ branch }} · {% endif %}{{ now_time|fa }}</p></div></div>
+{% include "hub/_punch_status.html" with punch_today=today %}
+{% if warn %}<div class="card warn-card">⚠️ {{ warn }}</div>{% endif %}
+
+<div class="scan-box" id="scanbox" hidden>
+  <video id="cam" playsinline muted></video><div class="scan-frame"></div>
+  <p class="small" id="scanmsg">کد QR نصب‌شده در مدرسه را جلوی دوربین بگیرید…</p>
+  <button type="button" class="btn ghost sm" id="stopscan">✕ بستن دوربین</button>
+</div>
+
+<div class="big-actions">
+  <button type="button" class="big-action" id="scanbtn" style="--c1:#60a5fa;--c2:#2563eb"><span class="emoji">📷</span>اسکن کد QR</button>
+  <button type="button" class="big-action" data-open="dlg-manual" style="--c1:#fbbf24;--c2:#d97706"><span class="emoji">✍️</span>ثبت دستی</button>
+</div>
+<div class="card small" id="nocam" hidden>📱 روی این گوشی اسکن داخل سایت ممکن نیست. <b>دوربین معمولی گوشی</b> را باز کنید و آن را روی کد QR مدرسه بگیرید؛ لینکی که ظاهر می‌شود را بزنید تا {{ label }} شما ثبت شود.</div>
+
+<div class="card"><h3>آخرین ثبت‌های من</h3><ul class="list">{% for p in history %}
+<li><span class="chip {% if p.status == 'pending' %}orange{% elif p.status == 'rejected' %}red{% else %}green{% endif %}">{{ p.get_kind_display }}</span>
+<span>{{ p.at|jdate }} · <b>{{ p.at|jtime }}</b></span><span class="meta">{{ p.get_method_display }}</span><span class="spacer"></span><span class="meta">{{ p.get_status_display }}</span></li>
+{% empty %}<li class="muted">هنوز ثبتی ندارید.</li>{% endfor %}</ul></div>
+
+<dialog id="dlg-manual"><form method="post" id="manualform">{% csrf_token %}<input type="hidden" name="confirm" value="0">
+<div class="dialog-head"><h3 style="margin:0">ثبت دستی {{ label }}</h3><button type="button" class="icon-btn" data-close>{% icon "x" 20 %}</button></div>
+<div class="dialog-body">
+<p class="small muted">ثبت دستی پس از تأیید مدیر نهایی می‌شود.</p>
+<div class="field"><label>تاریخ</label><input name="date" data-jdate placeholder="امروز" value=""></div>
+<div class="field"><label>ساعت {{ label }}</label><input name="time" type="time" value="{{ now_time }}" required style="font-size:22px;text-align:center"></div>
+<div class="field"><label>توضیح (اختیاری)</label><input name="note" placeholder="مثلاً: گوشی همراهم نبود"></div>
+<button class="btn block">ثبت {{ label }}</button></div></form></dialog>
+{% endblock %}
+{% block scripts %}<script>
+(function(){
+const WARN="{{ warn|escapejs }}", STEPS={{ steps }};
+document.getElementById("manualform").addEventListener("submit",e=>{
+  if(!STEPS)return; if(!confirm(WARN)){e.preventDefault();return;}
+  if(STEPS>1&&!confirm("تأیید نهایی: آیا واقعاً می‌خواهید دوباره {{ label }} ثبت کنید؟")){e.preventDefault();return;}
+  e.target.confirm.value=STEPS;});
+const box=document.getElementById("scanbox"),video=document.getElementById("cam"),msg=document.getElementById("scanmsg"),nocam=document.getElementById("nocam");
+const JSQR="{% static 'vendor/jsQR.js' %}";
+let stream=null,run=false,det=null,canvas=null,ctx=null,last=0;
+function loadJsQR(){return window.jsQR?Promise.resolve():new Promise((ok,bad)=>{const sc=document.createElement("script");sc.src=JSQR;sc.onload=ok;sc.onerror=bad;document.head.appendChild(sc);});}
+function show(t){nocam.innerHTML=t;nocam.hidden=false;}
+// the school QR holds /p/<branch>/<signature>/ — accept it from any address and open it on this site
+function handle(raw){const m=String(raw||"").match(/\/p\/\d+\/[^/?#\s]+\/?(\?[^#\s]*)?/);
+  if(!m){msg.textContent="این کد مربوط به ورود و خروج مدرسه نیست.";return false;}
+  run=false;msg.textContent="✓ کد خوانده شد…";if(navigator.vibrate)navigator.vibrate(80);stop();
+  location.href=location.origin+m[0];return true;}
+async function readFrame(){
+  if(det){const c=await det.detect(video);return c.length?c[0].rawValue:null;}
+  const w=video.videoWidth,h=video.videoHeight;if(!w)return null;
+  const k=Math.min(1,640/Math.max(w,h)),cw=Math.round(w*k),ch=Math.round(h*k);
+  if(canvas.width!==cw){canvas.width=cw;canvas.height=ch;}
+  ctx.drawImage(video,0,0,cw,ch);const img=ctx.getImageData(0,0,cw,ch);
+  const r=window.jsQR(img.data,cw,ch,{inversionAttempts:"dontInvert"});return r?r.data:null;}
+async function start(){
+  nocam.hidden=true;
+  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    show("📱 دوربین فقط روی نشانی امن (https) کار می‌کند. می‌توانید با <b>دوربین معمولی گوشی</b> کد QR مدرسه را اسکن کنید یا «ثبت دستی» را بزنید.");return;}
+  try{
+    if("BarcodeDetector" in window){try{const f=await BarcodeDetector.getSupportedFormats();if(f.includes("qr_code"))det=new BarcodeDetector({formats:["qr_code"]});}catch(_){}}
+    if(!det){await loadJsQR();canvas=document.createElement("canvas");ctx=canvas.getContext("2d",{willReadFrequently:true});}
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});
+    video.setAttribute("playsinline","");video.muted=true;video.srcObject=stream;await video.play();
+    box.hidden=false;run=true;msg.textContent="کد QR نصب‌شده در مدرسه را جلوی دوربین بگیرید…";
+    const tick=async(t)=>{if(!run)return;
+      if(t-last>140){last=t;try{const raw=await readFrame();if(raw&&handle(raw))return;}catch(_){}}
+      requestAnimationFrame(tick);};
+    requestAnimationFrame(tick);
+  }catch(err){box.hidden=true;
+    if(err&&(err.name==="NotAllowedError"||err.name==="SecurityError"))
+      show("🔒 اجازه‌ی دوربین داده نشد. روی 🔒 کنار نشانی سایت بزنید، <b>دوربین</b> را «مجاز» کنید و دوباره «اسکن کد QR» را بزنید. (در آیفون: تنظیمات ← Safari ← دوربین ← اجازه)");
+    else if(err&&err.name==="NotFoundError") show("📷 دوربینی روی این دستگاه پیدا نشد. «ثبت دستی» را بزنید.");
+    else show("📱 دوربین باز نشد. دوباره «اسکن کد QR» را بزنید، یا با <b>دوربین معمولی گوشی</b> کد مدرسه را اسکن کنید.");}}
+function stop(){run=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;box.hidden=true;}
+document.getElementById("scanbtn").onclick=start;document.getElementById("stopscan").onclick=stop;
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
+})();
+</script>{% endblock %}

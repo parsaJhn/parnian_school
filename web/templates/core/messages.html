@@ -1,0 +1,20 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>پیام‌ها</h1><p class="sub">پیام‌های داخل سامانه{% if form %} و پیامک{% endif %}</p></div>
+{% if form %}<button class="btn" data-open="dlg-msg">{% icon "send" 18 %} پیام جدید</button>{% endif %}</div>
+<div class="grid {% if form %}g2{% endif %}">
+<div class="card"><h3>صندوق دریافت</h3><ul class="list">{% for r in inbox %}
+<li><span class="chip {% if not r.read_at %}blue{% endif %}">{% if r.read_at %}خوانده{% else %}جدید{% endif %}</span>
+<div style="flex:1"><a href="{% url 'core:message_detail' r.pk %}"><b>{{ r.message.subject }}</b></a><div class="meta">از {{ r.message.sender.display_name|default:"سامانه" }}</div></div>
+<span class="meta">{{ r.message.created_at|jdate }}</span></li>{% empty %}<li class="empty">پیامی ندارید.</li>{% endfor %}</ul></div>
+{% if form %}<div class="card"><h3>ارسال‌شده‌ها</h3><ul class="list">{% for m in sent %}
+<li><div style="flex:1"><b>{{ m.subject }}</b><div class="meta">{{ m.audience }} · {{ m.n|fa }} نفر{% if m.via_sms %} · با پیامک{% endif %}</div></div><span class="meta">{{ m.created_at|jdate }}</span></li>
+{% empty %}<li class="empty">هنوز پیامی نفرستاده‌اید.</li>{% endfor %}</ul></div>{% endif %}
+</div>
+{% if form %}<dialog id="dlg-msg"><form method="post" novalidate>{% csrf_token %}
+<div class="dialog-head"><h3 style="margin:0">پیام جدید</h3><button type="button" class="icon-btn" data-close>{% icon "x" 20 %}</button></div>
+<div class="dialog-body">{% include "_recipients.html" %}{% include "_form.html" with one_col=1 %}
+<p class="help small">پیام دانش‌آموزان برای خودشان (و پیامکش برای موبایل والدین) فرستاده می‌شود.</p>
+<button class="btn block">ارسال</button></div></form></dialog>
+{% if open_dialog %}<script>document.addEventListener("DOMContentLoaded",()=>document.getElementById("dlg-msg").showModal())</script>{% endif %}{% endif %}
+{% endblock %}

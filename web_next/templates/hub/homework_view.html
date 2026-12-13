@@ -1,0 +1,28 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="hw-head" style="--c1:{{ c1 }};--c2:{{ c2 }}"><span class="hw-emoji big">{{ emoji }}</span>
+<div><div class="hw-subject">{{ hw.subject }} · {{ hw.get_category_display }}</div><h1>{{ hw.title }}</h1>
+<div class="hw-due {{ state }}">⏳ {{ due }} · {{ hw.due_date|jdate:"long" }}</div></div></div>
+
+{% if images %}<div class="hw-gallery">{% for a in images %}<a href="{{ a.file.url }}" target="_blank"><img src="{{ a.file.url }}" alt="{{ a.original_name }}" loading="lazy"></a>{% endfor %}</div>{% endif %}
+{% for a in audios %}<div class="card"><b>🎧 {{ a.original_name }}</b><audio controls preload="none" src="{{ a.file.url }}" style="width:100%;margin-top:8px"></audio></div>{% endfor %}
+{% if docs or hw.link %}<div class="files">{% for a in docs %}<a class="file" href="{{ a.file.url }}" target="_blank">📄<span>{{ a.original_name }}</span></a>{% endfor %}
+{% if hw.link %}<a class="file" href="{{ hw.link }}" target="_blank" rel="noopener">🔗<span>لینک تکلیف</span></a>{% endif %}</div>{% endif %}
+{% if hw.description %}<div class="card task-body" style="font-size:16px">{{ hw.description|linebreaksbr }}</div>{% endif %}
+
+{% if s.status == 'checked' %}<div class="card" style="border-inline-start:4px solid var(--ok)"><b>✅ معلم بررسی کرد</b>{% if s.score is not None %} · نمره: <b>{{ s.score|floatformat:"-2"|fa }}</b>{% endif %}
+{% if s.teacher_feedback %}<div style="margin-top:6px">💬 {{ s.teacher_feedback }}</div>{% endif %}</div>
+{% elif s.status == 'done' %}<div class="card" style="border-inline-start:4px solid var(--ok)"><b>✅ معلم این تکلیف را «انجام شد» زد</b></div>{% endif %}
+
+<div class="card"><h3 style="margin-top:0">✏️ جواب من</h3>
+{% if s.note %}<div class="answer-box">{{ s.note|linebreaksbr }}</div>{% endif %}
+{% if answer_files %}<div class="hw-gallery small">{% for f in answer_files %}<div class="ans-file">{% if f.is_image %}<a href="{{ f.file.url }}" target="_blank"><img src="{{ f.file.url }}" alt=""></a>{% else %}<a class="file" href="{{ f.file.url }}" target="_blank">📄<span>{{ f.name }}</span></a>{% endif %}
+{% if not locked %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="remove"><button class="link-btn tiny" name="file" value="{{ f.pk }}">حذف</button></form>{% endif %}</div>{% endfor %}</div>{% endif %}
+{% if s.answered_at %}<div class="meta">فرستاده شد: {{ s.answered_at|jdate }} {{ s.answered_at|jtime }}</div>{% endif %}
+{% if not locked %}<form method="post" enctype="multipart/form-data" style="margin-top:10px">{% csrf_token %}<input type="hidden" name="action" value="answer">
+<textarea name="note" rows="4" placeholder="اگر تکلیف جواب نوشتنی دارد، اینجا بنویس…">{{ s.note }}</textarea>
+{% if can_add_files %}<label class="photo-pick">📷 عکس یا فایل جواب (اختیاری)<input type="file" name="files" multiple accept="image/*,.pdf,audio/*"></label>{% endif %}
+<button class="btn block" style="margin-top:10px">ارسال جواب برای معلم</button></form>{% endif %}
+</div>
+<div class="meta" style="text-align:center">معلم: {{ hw.created_by.display_name }}</div>
+{% endblock %}

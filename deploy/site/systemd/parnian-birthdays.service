@@ -1,0 +1,9 @@
+[Unit]
+Description=Parnian birthday greetings
+
+[Service]
+Type=oneshot
+User=parnian
+EnvironmentFile=/etc/parnian.env
+WorkingDirectory=@APP@/web
+ExecStart=@APP@/venv/bin/python manage.py send_birthdays

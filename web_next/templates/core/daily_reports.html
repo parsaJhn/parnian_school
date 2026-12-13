@@ -1,0 +1,16 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>{% if viewer %}فهرست گزارش‌های روزانه{% else %}گزارش روزانه{% endif %}</h1>{% if viewer %}<p class="sub">گزارش خودتان هم کنار گزارش همکاران دیده می‌شود</p>{% endif %}</div></div>
+{% if form %}<form method="post" enctype="multipart/form-data" class="card dr-box">{% csrf_token %}
+  <h3>گزارش امروز</h3>
+  {% include "_form.html" with one_col=1 %}
+  <label class="dr-files"><span>پیوست فایل (عکس، PDF، Word، Excel، صدا · حداکثر ۱۰ فایل)</span><input type="file" name="files" multiple></label>
+  <p class="tiny muted">بعد از ثبت، گزارش قابل ویرایش یا حذف نیست؛ فقط مدیران بالادستی می‌توانند آن را اصلاح کنند.</p>
+  <button class="btn">ثبت گزارش امروز</button>
+</form>
+{% elif mine %}<a class="card dr-done" href="{% url 'core:daily_report_view' mine.pk %}"><b>گزارش امروز ثبت شده است ✓</b><span class="meta">{{ mine.created_at|jtime }} · برای دیدن بزنید</span><span class="cat-chev">‹</span></a>{% endif %}
+
+{% if fbar %}{% include "hub/_fbar.html" %}{% endif %}
+{% include "hub/_today.html" %}
+{% include "hub/_archive.html" %}
+{% endblock %}

@@ -1,0 +1,6 @@
+{# groups = [(branch, [(grade, [classes])])]; link_name = url name taking class pk #}
+<div class="drill">{% for b, grades in groups %}
+<details class="card" {% if groups|length == 1 %}open{% endif %}><summary class="row" style="cursor:pointer;list-style:none"><span class="tile-icon" style="width:40px;height:40px;border-radius:12px;--c1:#8e8e93;--c2:#48484a">{% icon "branch" 20 %}</span><h3 style="margin:0">{{ b }}</h3><span class="spacer"></span>{% icon "down" 18 %}</summary>
+{% for g, classes in grades %}<div style="margin-top:12px"><div class="muted small" style="margin-bottom:6px">{{ g }}</div>
+<div class="row">{% for c in classes %}<a class="btn ghost sm" href="{% url link_name c.pk %}">{{ c.name }}{% if counts %} <span class="chip">{{ counts|get_item:c.pk|default:0|fa }}</span>{% endif %}</a>{% endfor %}</div></div>{% endfor %}
+</details>{% empty %}<div class="card empty">کلاسی برای شما نیست.</div>{% endfor %}</div>

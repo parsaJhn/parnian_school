@@ -1,0 +1,11 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>گزارش‌های معلمان درباره‌ی دانش‌آموزان</h1></div>
+<a class="btn ghost" href="{% url 'core:daily_reports' %}">گزارش‌های روزانه</a></div>
+{% include "hub/_fbar.html" %}
+<div class="card"><ul class="list">{% for n in notes %}
+<li><span class="chip {% if n.category == 'praise' %}green{% elif n.category == 'warning' %}red{% else %}blue{% endif %}">{{ n.get_category_display }}</span>
+<div style="flex:1"><a href="{% url 'academics:student_detail' n.student_id %}"><b>{{ n.student }}</b></a> <span class="meta">{{ n.student.branch }} · از {{ n.author.display_name }} · {{ n.created_at|jdate }}</span><div>{{ n.body|linebreaksbr }}</div></div></li>
+{% empty %}<li class="empty">گزارشی ثبت نشده است.</li>{% endfor %}</ul></div>
+{% include "hub/_pager.html" %}
+{% endblock %}

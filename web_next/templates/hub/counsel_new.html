@@ -1,0 +1,25 @@
+{% extends "hub/counsel_base.html" %}
+{% block panel %}
+<div class="cp-title"><h2>پرونده‌ی جدید — دانش‌آموز را انتخاب کنید</h2></div>
+<div class="card cd-search"><span class="cd-search-ic">{% icon "search" 20 %}</span>
+<input type="search" id="cp-filter" placeholder="نام، نام خانوادگی، کلاس یا کد ملی را تایپ کنید…" autofocus autocomplete="off"></div>
+<p class="muted small" id="cp-count">{{ n|fa }} دانش‌آموز</p>
+<div class="cp-pick">{% for g, studs in groups %}<section class="card cp-grp"><h3>{{ g }}</h3>
+{% for x in studs %}<a class="cp-st" href="{% url 'hub:counsel_student' x.pk %}{% if not x.n_open %}?start=1{% endif %}" data-k="{{ x.full_name }} {{ x.national_code }} {{ g }}"><span>{{ x.full_name }}</span>{% if x.n_open %}<span class="chip green">پرونده‌ی باز</span>{% endif %}</a>{% endfor %}
+</section>{% endfor %}</div>
+<script>
+(function(){
+  var f=document.getElementById('cp-filter'), out=document.getElementById('cp-count');
+  function norm(s){return (s||'').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[‌\s]+/g,' ').toLowerCase()}
+  f.addEventListener('input',function(){
+    var ws=norm(f.value).trim().split(' ').filter(Boolean), n=0;
+    document.querySelectorAll('.cp-grp').forEach(function(g){
+      var any=0; g.querySelectorAll('.cp-st').forEach(function(a){
+        var k=norm(a.dataset.k), ok=ws.every(function(w){return k.indexOf(w)>=0});
+        a.hidden=!ok; if(ok){any++;n++}});
+      g.hidden=!any;});
+    out.textContent=(n).toLocaleString('fa-IR')+' دانش‌آموز';
+  });
+})();
+</script>
+{% endblock %}

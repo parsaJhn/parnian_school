@@ -1,0 +1,31 @@
+{% extends "app_base.html" %}
+{% block title %}{{ bar_title }}{% endblock %}
+{% block content %}
+<h1>{{ bar_title }}</h1>
+{% if errors %}<div class="card" style="border-color:var(--bad)">{% for e in errors %}<div style="color:var(--bad)">{{ e }}</div>{% endfor %}</div>{% endif %}
+<form method="post" enctype="multipart/form-data" class="card">{% csrf_token %}
+<div class="arc-row">
+  <label class="grow2"><span>عنوان مدرک *</span><input name="title" value="{{ init.title|default:'' }}" required maxlength="200" placeholder="مثلاً: فرم ثبت‌نام سال ۱۴۰۴"></label>
+  <label><span>تاریخ مدرک *</span><input name="doc_date" data-jdate value="{{ jd }}" required></label>
+  <label><span>دسته *</span><select name="category" required><option value="">انتخاب…</option>{% for v, l in cats %}<option value="{{ v }}" {% if init.category == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+  <label><span>نوع مدرک *</span><select name="doc_type" required><option value="">انتخاب…</option>{% for v, l in types %}<option value="{{ v }}" {% if init.doc_type == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+</div>
+<div class="arc-sub">مربوط به دانش‌آموز (اختیاری)</div>
+{% include "docarchive/_student_pick.html" with sel=init.student %}
+<div class="arc-row">
+  <label><span>مربوط به همکار (اختیاری)</span><select name="staff"><option value="">—</option>{% for s in staff_list %}<option value="{{ s.pk }}" {% if init.staff == s.pk|stringformat:'d' %}selected{% endif %}>{{ s.user.display_name }}</option>{% endfor %}</select></label>
+  <label><span>شعبه{% if branches|length > 1 %} (اگر دانش‌آموز انتخاب شود، شعبه‌ی او){% endif %}</span><select name="branch"><option value="">{% if branches|length > 1 %}—{% endif %}</option>{% for b in branches %}<option value="{{ b.pk }}" {% if init.branch == b.pk|stringformat:'d' or branches|length == 1 %}selected{% endif %}>{{ b.name }}</option>{% endfor %}</select></label>
+  <label><span>شماره‌ی روی مدرک</span><input name="ref_number" value="{{ init.ref_number|default:'' }}" maxlength="60"></label>
+  <label><span>فرستنده / گیرنده</span><input name="party" value="{{ init.party|default:'' }}" maxlength="120" placeholder="مثلاً: آموزش‌وپرورش منطقه"></label>
+</div>
+<div class="arc-row">
+  <label class="grow2"><span>کلمه‌های کلیدی</span><input name="keywords" value="{{ init.keywords|default:'' }}" maxlength="200" placeholder="برای پیدا کردن راحت‌تر در سال‌های بعد"></label>
+  <label class="grow"><span>محل نگهداری اصل</span><input name="location" value="{{ init.location|default:'' }}" maxlength="120" placeholder="مثلاً: زونکن ۳، قفسه‌ی دفتر"></label>
+</div>
+<label class="field"><span>توضیح</span><textarea name="note" rows="2">{{ init.note|default:'' }}</textarea></label>
+<label class="field"><span>فایل‌ها{% if not d %} *{% endif %} (اسکن، عکس با گوشی یا PDF؛ چند فایل با هم؛ هر فایل تا {{ max_mb|fa }} مگابایت)</span>
+  <input type="file" name="files" multiple accept="{{ allowed }}" {% if not d %}required{% endif %}></label>
+<label class="row" style="gap:6px;margin:8px 0"><input type="checkbox" name="confidential" value="1" {% if init.confidential == "1" %}checked{% endif %}> محرمانه (فقط ثبت‌کننده، مدیر شعبه و مدیریت کل)</label>
+<button class="btn">ثبت در بایگانی</button>
+</form>
+{% endblock %}

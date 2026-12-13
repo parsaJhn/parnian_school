@@ -1,0 +1,10 @@
+{% extends "app_base.html" %}
+{% block title %}نظارت{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>نظارت</h1></div></div>
+<div class="tiles" style="max-width:none">{% for t in tiles %}
+<a class="tile" href="{% url 'core:monitor_list' t.code %}"><span class="tile-icon" style="--c1:{{ t.color }};--c2:#1c1c1e">{% icon t.icon 34 %}{% if t.today %}<span class="dot">{{ t.today|fa }}</span>{% endif %}</span>
+<span class="tile-name">{{ t.title }}<br><span class="muted tiny">{{ t.total|fa }} مورد</span></span></a>{% endfor %}
+<a class="tile" href="{% url 'core:site_inbox' %}"><span class="tile-icon" style="--c1:#a2845e;--c2:#1c1c1e">{% icon "inbox" 34 %}</span><span class="tile-name">فرم‌های سایت</span></a>
+</div>
+{% endblock %}

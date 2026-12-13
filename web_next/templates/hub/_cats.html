@@ -1,0 +1,5 @@
+<div class="mosaic menu">{% for c in cats %}
+<a class="mt" href="{{ c.url }}" style="--c1:{{ c.c1|default:'#818cf8' }};--c2:{{ c.c2|default:'#4338ca' }}">
+  <div class="mt-top"><span class="mt-emoji">{{ c.emoji }}</span>{% if c.count %}<span class="mt-count">{{ c.count|fa }}</span>{% endif %}</div>
+  <div class="mt-title">{{ c.title }}</div>{% if c.sub %}<div class="mt-sub">{{ c.sub }}</div>{% endif %}
+</a>{% endfor %}</div>

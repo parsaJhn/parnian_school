@@ -1,0 +1,14 @@
+<section class="arc">
+  <div class="arc-head"><h2 class="sec-h">{{ arc.title }}</h2><span class="arc-count">{% if arc.total %}{{ arc.shown|fa }} از {{ arc.total|fa }}{% else %}۰{% endif %}</span></div>
+  <form method="get" class="arc-bar" data-norange data-autosubmit>{% for k, v in arc.keep %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}<input type="hidden" name="{{ arc.prefix }}n" value="{{ arc.n }}">
+    <div class="arc-range" title="بازه‌ی تاریخ — برای یک روز، شروع و پایان را یکی بگذارید">
+      <label><span>از</span><input name="{{ arc.prefix }}from" value="{{ arc.from }}" data-jdate autocomplete="off"></label>
+      <span class="arc-dash">تا</span>
+      <label><span>تا</span><input name="{{ arc.prefix }}to" value="{{ arc.to }}" data-jdate autocomplete="off"></label>
+    </div>
+    <div class="arc-quick">{% for lbl, url, on in arc.quick %}<a href="{{ url }}" class="{% if on %}on{% endif %}">{{ lbl }}</a>{% endfor %}</div>
+    <div class="seg arc-seg" aria-label="تعداد">{% for x, url in arc.limits %}<a href="{{ url }}" class="{% if arc.n == x %}on{% endif %}">{{ x|fa }}</a>{% endfor %}</div>
+  </form>
+  {% include "hub/_mosaic.html" with tiles=arc.tiles empty=arc.empty %}
+  {% if arc.more %}<p class="arc-more tiny muted">{{ arc.total|fa }} مورد در این بازه هست؛ برای دیدن بیشتر، «{% if arc.n == 10 %}۵۰{% else %}۱۰۰{% endif %}» را بزنید یا بازه را کوتاه‌تر کنید.</p>{% endif %}
+</section>

@@ -1,0 +1,4 @@
+<section class="today-sec">
+  <div class="arc-head"><h2 class="sec-h">{{ top.title }}{% if top.total %} <span class="chip">{{ top.total|fa }}</span>{% endif %}</h2>{% if top.more %}<a class="today-more" href="{{ top.more_url }}">{{ top.more_label }} ←</a>{% elif top.less_url %}<a class="today-more" href="{{ top.less_url }}">کمتر</a>{% endif %}</div>
+  {% if top.tiles %}{% include "hub/_mosaic.html" with tiles=top.tiles %}{% else %}<div class="card empty today-empty">{{ top.empty|default:"امروز چیز تازه‌ای نیست." }}</div>{% endif %}
+</section>

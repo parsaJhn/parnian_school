@@ -1,0 +1,50 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>{{ c.grade.name }} · {{ c.name }}</h1><p class="sub">{{ c.branch.name }} · سال تحصیلی {{ c.academic_year|fa }}</p></div></div>
+<nav class="rc-cats">{% for k, t in cats %}<a href="?cat={{ k }}&subject={% if view_all %}*{% else %}{{ subject|urlencode }}{% endif %}" class="{% if k == cat %}on{% endif %}">{{ t }}</a>{% endfor %}</nav>
+<div class="rc-subjects">{% if subjects|length > 1 %}<a href="?cat={{ cat }}&subject=*" class="rc-all{% if view_all %} on{% endif %}">▦ همه‌ی درس‌ها (جدول کل کلاس)</a>{% endif %}
+{% for x in subjects %}<a href="?cat={{ cat }}&subject={{ x|urlencode }}" class="{% if x == subject and not view_all %}on{% endif %}">{{ x }}</a>{% endfor %}</div>
+
+{% if view_all %}
+<form method="post" class="card rc-wrap">{% csrf_token %}<input type="hidden" name="col" value="{{ col }}">
+<div class="rc-tools">
+{% if cat == "classwork" %}<span class="small">هر خانه = <b>یک نمره‌ی تازه</b> برای آن درس</span><label>تاریخ <input name="date" value="" data-jdate autocomplete="off" placeholder="امروز"></label>
+{% else %}<span class="small">ثبت در خانه‌ی شماره</span><div class="seg rc-colpick">{% for i in col_choices %}<a href="?cat={{ cat }}&subject=*&col={{ i }}" class="{% if i == col %}on{% endif %}">{% if i > ncol %}+ {% endif %}{{ i|fa }}</a>{% endfor %}</div>{% endif %}
+<button class="btn">ذخیره‌ی نمره‌ها</button></div>
+<div class="rc-mscroll"><table class="rc-matrix rc-edit"><thead><tr><th class="rc-st">دانش‌آموز</th>{% for x in subjects %}<th><a href="?cat={{ cat }}&subject={{ x|urlencode }}" title="جدول کامل این درس">{{ x }}</a></th>{% endfor %}<th>میانگین</th></tr></thead>
+<tbody>{% for m in matrix %}<tr><td class="rc-st"><a href="{% url 'hub:report_student' m.s.pk %}?t={{ cat }}">{{ m.s.full_name }}</a></td>
+{% for x in m.row %}<td>{% if x.items %}<div class="rc-mini">{% for e in x.items %}{% if e != x.cur %}<span title="{{ e.title }}{% if e.col %} · خانه‌ی {{ e.col }}{% endif %}">{% if e.score is not None %}{{ e.score|floatformat:"-2"|fa }}{% else %}{{ e.descriptive }}{% endif %}</span>{% endif %}{% endfor %}</div>{% endif %}
+<input class="rc-in{% if x.cur.quiz_id %} q{% endif %}" name="m-{{ x.i }}-{{ m.s.pk }}" value="{% if x.cur %}{% if x.cur.score is not None %}{{ x.cur.score|floatformat:'-2' }}{% else %}{{ x.cur.descriptive }}{% endif %}{% endif %}" inputmode="decimal" list="rc-desc" autocomplete="off"{% if x.locked %} readonly title="فقط مدیر می‌تواند تغییر دهد"{% endif %}></td>{% endfor %}
+<td><b>{% if m.avg is not None %}{{ m.avg|floatformat:"-2"|fa }}{% else %}—{% endif %}</b></td></tr>{% empty %}<tr><td class="empty" colspan="99">دانش‌آموزی نیست.</td></tr>{% endfor %}</tbody>
+<tfoot><tr><td class="rc-st">میانگین کلاس</td>{% for a in col_avg %}<td>{% if a is not None %}{{ a|floatformat:"-2"|fa }}{% else %}—{% endif %}</td>{% endfor %}<td></td></tr></tfoot></table></div>
+{% if descriptive %}<datalist id="rc-desc">{% for d in descriptive %}<option value="{{ d }}">{% endfor %}</datalist>{% endif %}
+<p class="tiny muted">کل کلاس و همه‌ی درس‌ها در یک جدول: در هر خانه نمره (۰ تا ۲۰){% if elementary %} یا نمره‌ی توصیفی (خیلی خوب، خوب، قابل قبول، نیاز به تلاش){% endif %} را بنویسید و «ذخیره» را بزنید. با Enter به خانه‌ی پایینی می‌روید. نمره‌های دیگرِ همان درس کوچک بالای خانه دیده می‌شوند؛ برای جدول کامل یک درس روی نام آن بزنید.</p>
+</form>
+<script>
+/* Enter → the same subject, next student (like a spreadsheet) */
+document.querySelectorAll('.rc-edit .rc-in').forEach(function(inp){inp.addEventListener('keydown',function(e){
+  if(e.key!=='Enter')return;e.preventDefault();var td=inp.closest('td'),i=[...td.parentNode.children].indexOf(td),
+  nx=td.parentNode.nextElementSibling;var n=nx&&nx.children[i]&&nx.children[i].querySelector('input');if(n){n.focus();n.select();}});});
+</script>
+
+{% elif subject %}
+<form method="post" class="card rc-wrap">{% csrf_token %}
+  <div class="rc-tools">
+    {% if cat == "classwork" %}<label>تاریخ نمره‌های جدید <input name="date" value="" data-jdate autocomplete="off" placeholder="امروز"></label>
+    <label class="grow">عنوان (اختیاری) <input name="title" placeholder="مثلاً تمرین صفحه‌ی ۲۴"></label>
+    {% else %}<button class="btn sm rc-addcol" name="add_col" value="1" formnovalidate>+ افزودن ستون برای همه</button>
+    {% if locked %}<span class="tiny muted">🔒 نمره‌ی نیم‌سال بعد از ثبت فقط با مدیر قابل تغییر است.</span>{% endif %}{% endif %}
+    <button class="btn">ذخیره‌ی نمره‌ها</button>
+  </div>
+  <table class="rc-grid"><thead><tr><th class="rc-num">#</th><th class="rc-st">دانش‌آموز</th>
+    {% if cat == "classwork" %}<th>نمره‌ها (تاریخ زیر هر نمره)</th>{% else %}{% for i in ncols %}<th class="rc-c">{{ i|fa }}</th>{% endfor %}{% endif %}<th>میانگین</th></tr></thead>
+  <tbody>{% for r in rows %}<tr><td class="rc-num">{{ forloop.counter|fa }}</td><td class="rc-st"><a href="{% url 'hub:report_student' r.s.pk %}?t={{ cat }}">{{ r.s.full_name }}</a></td>
+    {% if cat == "classwork" %}<td><div class="rc-cw">{% for e in r.cells %}<label class="rc-cell{% if e.quiz_id %} q{% endif %}" title="{{ e.title }}"><input name="v-{{ r.s.pk }}-e{{ e.pk }}" value="{% if e.score is not None %}{{ e.score|floatformat:'-2' }}{% else %}{{ e.descriptive }}{% endif %}" inputmode="decimal" list="rc-desc"><small>{{ e.date|jdate:"short"|default:"" }}</small></label>{% endfor %}
+      <label class="rc-cell new"><input name="v-{{ r.s.pk }}-new" value="" inputmode="decimal" list="rc-desc" placeholder="+"><small>جدید</small></label></div></td>
+    {% else %}{% for x in r.cells %}<td class="rc-c{% if x.locked %} lk{% endif %}"><input name="v-{{ r.s.pk }}-{{ forloop.counter }}" value="{% if x.e %}{% if x.e.score is not None %}{{ x.e.score|floatformat:'-2' }}{% else %}{{ x.e.descriptive }}{% endif %}{% endif %}" inputmode="decimal" list="rc-desc"{% if x.e.quiz_id %} title="{{ x.e.title }}" class="q"{% endif %}{% if x.locked %} readonly title="فقط مدیر می‌تواند تغییر دهد"{% endif %}></td>{% endfor %}{% endif %}
+    <td><b>{% if r.avg is not None %}{{ r.avg|floatformat:"-2"|fa }}{% else %}—{% endif %}</b></td></tr>{% empty %}<tr><td class="empty" colspan="99">دانش‌آموزی نیست.</td></tr>{% endfor %}</tbody></table>
+  {% if descriptive %}<datalist id="rc-desc">{% for d in descriptive %}<option value="{{ d }}">{% endfor %}</datalist>{% endif %}
+  <p class="tiny muted">نمره از ۲۰ است{% if elementary %}؛ نمره‌ی توصیفی (خیلی خوب، خوب، قابل قبول، نیاز به تلاش) هم پذیرفته می‌شود{% endif %}. خالی کردن یک خانه، آن نمره را پاک می‌کند. نمره‌ی آزمون‌ها و تکالیف خودکار در خانه‌ی خودش می‌نشیند (رنگ بنفش).</p>
+</form>
+{% else %}<div class="card empty">درسی برای شما در این کلاس تعریف نشده است؛ از «فهرست درس‌های پایه‌ها» درس‌های خود را تعیین کنید.</div>{% endif %}
+{% endblock %}

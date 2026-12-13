@@ -1,0 +1,27 @@
+{% extends "finance/_base.html" %}
+{% block title %}حساب {{ s.full_name }}{% endblock %}
+{% block finance %}
+<div class="page-head"><div><h1>حساب {{ s.full_name }}</h1><p class="sub">{{ s.branch }} · {{ s.grade }}{% if s.school_class %} · {{ s.school_class.name }}{% endif %} · کد ملی {{ s.national_code|default:"—"|fa }} · ولی {{ s.father_mobile|default:s.mother_mobile|fa }}</p></div>
+<div class="row no-print">{% if pay_form %}<button class="btn ok" data-open="dlg-pay">{% icon "plus" 16 %} ثبت دریافت</button><button class="btn ghost" data-open="dlg-ch">{% icon "plus" 16 %} ثبت بدهی / شهریه</button>{% endif %}
+<button class="btn ghost" onclick="window.print()">چاپ صورت‌حساب</button>{% include "_export.html" %}<a class="btn ghost" href="{% url 'finance:students' %}">بازگشت</a></div></div>
+<div class="grid g4"><div class="card"><div class="kpi-label">بدهی (پس از تخفیف)</div><div class="kpi">{{ bal.charged|money }}</div></div>
+<div class="card"><div class="kpi-label">پرداختی</div><div class="kpi" style="color:#1f9d45">{{ bal.paid|money }}</div></div>
+<div class="card"><div class="kpi-label">مانده</div><div class="kpi" style="color:{% if bal.balance > 0 %}var(--bad){% else %}var(--ok){% endif %}">{{ bal.balance|money }}</div></div>
+<div class="card"><div class="kpi-label">چک برگشتی</div><div class="kpi">{{ bal.bounced|money }}</div></div></div>
+<div class="grid g2" style="margin-top:14px">
+<div class="card"><h3>بدهی‌ها و اقساط</h3><ul class="list">{% for c in charges %}<li style="flex-wrap:wrap"><span class="chip">{{ c.kind }}</span><div style="flex:1"><b>{{ c.title }}</b> <span class="meta">{{ c.academic_year }}</span>
+{% if c.installments.all %}<div class="tiny muted">{% for i in c.installments.all %}قسط {{ forloop.counter|fa }}: {{ i.amount|money }} ({{ i.due_date|jdate }}){% if not forloop.last %} · {% endif %}{% endfor %}</div>{% endif %}</div>
+<span>{{ c.amount|money }}{% if c.discount %} <span class="chip green">تخفیف {{ c.discount|money }}{% if c.discount_type %} · {{ c.discount_type }}{% endif %}</span>{% endif %}</span>
+{% if pay_form %}<form method="post" class="no-print" onsubmit="return confirm('این بدهی و سند آن حذف شود؟')">{% csrf_token %}<button class="icon-btn" name="delete_charge" value="{{ c.pk }}" title="حذف">{% icon "x" 14 %}</button></form>{% endif %}</li>{% empty %}<li class="muted">بدهی ثبت نشده.</li>{% endfor %}</ul></div>
+<div class="card"><h3>دریافت‌ها</h3><ul class="list">{% for p in payments %}<li><span class="chip">{{ p.get_method_display }}</span><div style="flex:1">{{ p.date|jdate }} · رسید {{ p.receipt_no|default:"—"|fa }}<div class="tiny muted">{{ p.money_account|default:"" }} {{ p.reference }}</div></div><b>{{ p.amount|money }}</b>
+<a class="icon-btn no-print" href="{% url 'finance:receipt_print' p.pk %}" title="چاپ رسید">{% icon "report" 14 %}</a>
+{% if pay_form %}<form method="post" class="no-print" onsubmit="return confirm('این دریافت و سند آن حذف شود؟')">{% csrf_token %}<button class="icon-btn" name="delete_payment" value="{{ p.pk }}" title="حذف">{% icon "x" 14 %}</button></form>{% endif %}</li>{% empty %}<li class="muted">دریافتی ثبت نشده.</li>{% endfor %}</ul>
+{% if cheques %}<h3 style="margin-top:12px">چک‌ها</h3><ul class="list">{% for c in cheques %}<li><span class="chip {% if c.status == 'bounced' %}red{% elif c.status == 'cleared' %}green{% else %}orange{% endif %}">{{ c.get_status_display }}</span>{{ c.number|fa }} · {{ c.bank }}<span class="meta">سررسید {{ c.due_date|jdate }}</span><span class="spacer"></span><b>{{ c.amount|money }}</b></li>{% endfor %}</ul>{% endif %}</div></div>
+<div class="card table-wrap" style="margin-top:14px"><h3>صورت‌حساب</h3><table><thead><tr><th>تاریخ</th><th>سند</th><th>شرح</th><th>بدهکار</th><th>بستانکار</th><th>مانده</th></tr></thead><tbody>
+{% for r in stmt %}<tr>{% for v in r %}<td>{% if forloop.counter == 2 %}{{ v|fa }}{% else %}{{ v|cell }}{% endif %}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="6" class="empty">گردشی ثبت نشده.</td></tr>{% endfor %}</tbody></table></div>
+{% if pay_form %}
+<dialog id="dlg-pay"><form method="post" novalidate>{% csrf_token %}<div class="dialog-head"><h3 style="margin:0">ثبت دریافت از {{ s.full_name }}</h3><button type="button" class="icon-btn" data-close>{% icon "x" 20 %}</button></div><div class="dialog-body">{% include "_form.html" with form=pay_form one_col=1 %}<p class="help small">برای «چک»، شماره، بانک و سررسید چک را وارد کنید؛ چک به فهرست «چک‌ها» اضافه می‌شود.</p><button class="btn block ok">ثبت و چاپ رسید</button></div></form></dialog>
+<dialog id="dlg-ch"><form method="post" novalidate>{% csrf_token %}<div class="dialog-head"><h3 style="margin:0">ثبت بدهی</h3><button type="button" class="icon-btn" data-close>{% icon "x" 20 %}</button></div><div class="dialog-body">{% include "_form.html" with form=charge_form one_col=1 %}<p class="help small">برای قسطی کردن، «تعداد قسط» و «سررسید قسط اول» را وارد کنید.</p><button class="btn block">ثبت</button></div></form></dialog>
+{% if pay_form.errors %}<script>document.addEventListener("DOMContentLoaded",()=>document.getElementById("dlg-pay").showModal())</script>{% elif charge_form.errors %}<script>document.addEventListener("DOMContentLoaded",()=>document.getElementById("dlg-ch").showModal())</script>{% endif %}
+{% endif %}
+{% endblock %}

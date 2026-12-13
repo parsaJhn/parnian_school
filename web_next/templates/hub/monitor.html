@@ -1,0 +1,7 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>👁️ نظارت</h1><p class="sub">فعالیت {{ team_n|fa }} نفر زیرمجموعه‌ی شما</p></div>
+<div class="seg"><a href="?d=1" class="{% if days == 1 %}on{% endif %}">امروز</a><a href="?d=7" class="{% if days == 7 %}on{% endif %}">۷ روز</a><a href="?d=30" class="{% if days == 30 %}on{% endif %}">۳۰ روز</a><a href="?d=90" class="{% if days == 90 %}on{% endif %}">۹۰ روز</a></div></div>
+{% include "hub/_cats.html" %}
+<p class="tiny muted" style="margin-top:12px">طبق سلسله‌مراتب، تعامل‌هایی که مدیران بالاتر از شما در آن هستند اینجا نمایش داده نمی‌شود.</p>
+{% endblock %}

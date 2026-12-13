@@ -1,0 +1,18 @@
+{% extends "finance/_base.html" %}
+{% block title %}شهریه‌ی گروهی{% endblock %}
+{% block finance %}
+<div class="page-head"><div><h1>ثبت شهریه‌ی گروهی</h1></div>
+<a class="btn ghost" href="{% url 'finance:students' %}">انصراف</a></div>
+<form method="post" class="card" novalidate>{% csrf_token %}
+<h3>۱. برای چه کسانی</h3>
+<div class="grid g3">
+<div class="field"><label>شعبه</label><select name="branch" data-chain="branch"><option value="">انتخاب…</option>{% for b in branches %}<option value="{{ b.pk }}" {% if pick.branch == b.pk|stringformat:"s" %}selected{% endif %}>{{ b }}</option>{% endfor %}</select></div>
+<div class="field"><label>پایه (اختیاری)</label><select name="grade" data-chain="grade"><option value="">همه‌ی پایه‌ها</option>{% for g in grades %}<option value="{{ g.pk }}" {% if pick.grade == g.pk|stringformat:"s" %}selected{% endif %}>{{ g }}</option>{% endfor %}</select></div>
+<div class="field"><label>کلاس (اختیاری)</label><select name="school_class" data-chain="class"><option value="">همه‌ی کلاس‌ها</option>{% for c in classes %}<option value="{{ c.pk }}" {% if pick.school_class == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.grade }} — {{ c.name }}</option>{% endfor %}</select></div></div>
+<h3 style="margin-top:14px">۲. مبلغ و اقساط (برای هر نفر)</h3>
+{% include "_form.html" %}
+{% if preview %}<div class="card announce" style="margin-top:12px;background:var(--line2)"><div style="flex:1"><b>{{ preview.n|fa }} دانش‌آموز</b> · جمع خالص {{ preview.total|money }} ریال{% if preview.skip %} · {{ preview.skip|fa }} نفر از قبل همین عنوان را دارند{% endif %}</div>
+<button class="btn ok" name="confirm" value="1">تأیید و ثبت</button></div>
+{% else %}<button class="btn" style="margin-top:12px">پیش‌نمایش</button>{% endif %}
+</form>
+{% endblock %}

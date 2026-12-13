@@ -1,0 +1,30 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>{% if kind == 'poll' %}📊 نظرسنجی جدید{% else %}💬 پیام جدید{% endif %}</h1></div></div>
+<form method="post" enctype="multipart/form-data" id="composeform">{% csrf_token %}<input type="hidden" name="kind" value="{{ kind }}">
+<div class="card">{% include "_recipients.html" %}</div>
+<div class="card">
+{% if kind == 'poll' %}
+<div class="field"><label>سؤال نظرسنجی *</label><input name="subject" required maxlength="160" value="{{ request.POST.subject }}" placeholder="مثلاً: اردوی پایان ترم کجا برویم؟"></div>
+<div class="field"><label>توضیح (اختیاری)</label><textarea name="body" rows="2">{{ request.POST.body }}</textarea></div>
+<label class="rc-label">گزینه‌ها</label><div id="opts">
+<div class="row sv-opt"><span class="muted">۱</span><input name="opt" placeholder="گزینه"><button type="button" class="icon-btn opt-del" title="حذف گزینه">✕</button></div>
+<div class="row sv-opt"><span class="muted">۲</span><input name="opt" placeholder="گزینه"><button type="button" class="icon-btn opt-del" title="حذف گزینه">✕</button></div></div>
+<button type="button" class="btn sm ghost" id="addopt">＋ گزینه‌ی دیگر</button>
+<div class="row" style="margin-top:10px;gap:18px"><label><input type="checkbox" name="multi"> انتخاب چند گزینه مجاز باشد</label><label><input type="checkbox" name="anonymous"> بی‌نام</label></div>
+{% else %}
+<div class="field"><label>عنوان *</label><input name="subject" required maxlength="160" value="{{ pre_subject }}"></div>
+<div class="field"><label>متن پیام</label><textarea name="body" rows="6">{{ request.POST.body }}</textarea></div>
+<div class="field"><label>فایل پیوست</label><input type="file" name="files" multiple></div>
+{% endif %}
+{% if can_sms %}<label style="display:block;margin-top:8px"><input type="checkbox" name="via_sms"> به‌صورت پیامک هم فرستاده شود</label>{% endif %}
+</div>
+<button class="btn block" style="margin-top:12px">ارسال</button></form>
+{% endblock %}
+{% block scripts %}<script>
+(function(){const b=document.getElementById("addopt");if(!b)return;const box=document.getElementById("opts");
+const renum=()=>[...box.children].forEach((d,i)=>d.querySelector("span").textContent=Parnian.FA(i+1));
+b.onclick=()=>{box.insertAdjacentHTML("beforeend",`<div class="row sv-opt"><span class="muted"></span><input name="opt" placeholder="گزینه"><button type="button" class="icon-btn opt-del" title="حذف گزینه">✕</button></div>`);renum();box.lastElementChild.querySelector("input").focus();};
+box.addEventListener("click",e=>{const d=e.target.closest(".opt-del");if(!d)return;const row=d.closest(".sv-opt");
+if(box.children.length<=2){row.querySelector("input").value="";return;}row.remove();renum();});})();
+</script>{% endblock %}

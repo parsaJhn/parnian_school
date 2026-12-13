@@ -1,0 +1,13 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>🎒 امانت‌های من</h1></div><div class="seg"><a href="?s=open" class="{% if st == 'open' %}on{% endif %}">فعلی</a><a href="?s=old" class="{% if st != 'open' %}on{% endif %}">قبلی‌ها</a></div></div>
+<ul class="list card">{% for r in loans %}<li class="lib-row">
+<span class="lib-emoji">{% if r.item.category %}{{ r.item.category.emoji }}{% else %}{{ m.emoji }}{% endif %}</span>
+<div style="flex:1;min-width:160px"><a href="{% url ns|add:':item' r.item.pk %}"><b>{{ r.item.title }}</b></a>
+<div class="meta">{% if r.status == 'out' %}مهلت: <b>{{ r.due_date|jdate:"long" }}</b> {% if r.overdue_days %}<span class="chip red">{{ r.overdue_days|fa }} روز گذشته</span>{% endif %}{% if r.renewals %} · {{ r.renewals|fa }} بار تمدید{% endif %}{% elif r.need_from %}{{ r.need_from|jdate }} تا {{ r.need_to|jdate }} · {{ r.get_status_display }}{% else %}{{ r.get_status_display }} · {{ r.requested_at|jdate }}{% endif %}{% if r.staff_note and r.status == 'rejected' %} · {{ r.staff_note }}{% endif %}</div></div>
+{% if st == 'open' %}<form method="post" class="row" style="gap:6px">{% csrf_token %}<input type="hidden" name="loan" value="{{ r.pk }}">
+{% if r.status == 'out' and kind == 'book' and r.renewals < cfg.max_renewals %}<button class="btn sm ghost" name="act" value="renew">🔁 تمدید</button>{% endif %}
+{% if r.status != 'out' %}<button class="btn sm ghost" name="act" value="cancel">لغو</button>{% endif %}</form>{% endif %}
+</li>{% empty %}<li class="empty">{% if st == 'open' %}امانتی ندارید.{% else %}هنوز چیزی امانت نگرفته‌اید.{% endif %}</li>{% endfor %}</ul>
+<a class="btn block ghost" href="{% url ns|add:':catalog' %}">🔎 جست‌وجو و درخواست</a>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>⏱️ تأیید ورود و خروج دستی</h1></div>
+<a class="btn ghost" href="{% url 'hub:punch_report' %}">گزارش ورود و خروج</a></div>
+{% include "hub/_fbar.html" %}
+<div class="card"><ul class="list">{% for p in items %}<li style="flex-wrap:wrap">
+<span class="chip orange">{{ p.get_kind_display }}</span><div style="flex:1"><b>{{ p.user.display_name }}</b><div class="meta">{{ p.at|jdate }} · ثبت در {{ p.created_at|jtime }}{% if p.note %} · «{{ p.note }}»{% endif %}</div></div>
+<form method="post" class="row" style="gap:6px">{% csrf_token %}<input type="hidden" name="punch" value="{{ p.pk }}">
+<input type="time" name="time" value="{{ p.at|date:'H:i' }}" style="max-width:120px">
+<button class="btn sm ok" name="decision" value="approve">تأیید</button><button class="btn sm ghost" name="decision" value="reject" style="color:var(--bad)">رد</button></form></li>
+{% empty %}<li class="empty">مورد منتظر تأییدی نیست ✓</li>{% endfor %}</ul></div>
+{% if recent %}<div class="card"><h3>آخرین تصمیم‌ها</h3><ul class="list">{% for p in recent %}<li><span class="chip {% if p.status == 'approved' %}green{% else %}red{% endif %}">{{ p.get_status_display }}</span>{{ p.user.display_name }} · {{ p.get_kind_display }} {{ p.at|jdate }} {{ p.at|jtime }}<span class="spacer"></span><span class="meta">{{ p.decided_by.display_name|default:"" }}</span></li>{% endfor %}</ul></div>{% endif %}
+{% endblock %}

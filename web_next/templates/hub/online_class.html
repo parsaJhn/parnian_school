@@ -1,0 +1,19 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>🎥 {{ oc.title }}</h1><p class="sub">{{ oc.school_class.grade }} {{ oc.school_class.name }} · {{ oc.starts_at|jdate:"long" }} ساعت {{ oc.starts_at|jtime }} · {{ oc.duration_minutes|fa }} دقیقه · {{ oc.get_mode_display|truncatewords:3 }}</p></div></div>
+{% if oc.ended_at %}<div class="card"><b>✅ کلاس پایان یافته</b> <span class="meta">{{ oc.ended_at|jdate }} {{ oc.ended_at|jtime }}</span></div>
+{% elif can_start %}<div class="big-actions"><a class="big-action" href="{% url 'hub:online_start' oc.pk %}" style="--c1:#34d399;--c2:#059669"><span class="emoji">▶️</span>{% if oc.started_at %}ورود دوباره به کلاس{% else %}شروع کلاس{% endif %}</a>
+{% if oc.started_at %}<form method="post" action="{% url 'hub:online_end' oc.pk %}" onsubmit="return confirm('کلاس برای همه تمام شود؟')" style="display:contents">{% csrf_token %}<button class="big-action" style="--c1:#f87171;--c2:#dc2626"><span class="emoji">⏹️</span>پایان کلاس</button></form>{% endif %}</div>
+{% else %}<div class="card"><div class="cdown" data-start="{{ oc.starts_at|date:'c' }}" data-min="{{ oc.duration_minutes }}"></div><p class="small muted">دکمه‌ی «شروع کلاس» از ۱۵ دقیقه قبل از شروع فعال می‌شود.</p></div>{% endif %}
+{% if error %}<div class="card warn-card">⚠️ {{ error }}</div>{% endif %}
+{% if info %}<div class="card"><b>🔴 الان {{ info.count|fa }} نفر در کلاس هستند</b></div>{% endif %}
+<div class="card"><div class="card-head"><h3 style="margin:0">حضور در کلاس · {{ n_present|fa }} از {{ rows|length|fa }} نفر</h3>{% if bbb_on %}<span class="meta">خودکار از سرور کلاس</span>{% endif %}</div>
+<ul class="list">{% for r in rows %}<li><b style="flex:1">{{ r.s.full_name }}</b>
+{% if r.now %}<span class="chip red">● الان در کلاس</span>{% endif %}
+{% if r.a %}<span class="chip green">حاضر{% if r.a.minutes %} · {{ r.a.minutes|fa }} دقیقه{% endif %}</span><span class="meta">ورود {{ r.a.first_join|jtime }}</span>{% elif oc.started_at %}<span class="chip">غایب</span>{% endif %}</li>
+{% empty %}<li class="empty">دانش‌آموزی در این کلاس نیست.</li>{% endfor %}</ul></div>
+{% if recs %}<div class="card"><h3>🎬 فیلم ضبط‌شده</h3><ul class="list">{% for r in recs %}<li><a href="{{ r.url }}" target="_blank" rel="noopener">▶️ پخش ضبط</a>{% if r.minutes %}<span class="meta">{{ r.minutes|fa }} دقیقه</span>{% endif %}</li>{% endfor %}</ul></div>
+{% elif oc.record and oc.ended_at %}<div class="card small muted">فیلم ضبط‌شده چند دقیقه بعد از پایان کلاس آماده می‌شود.</div>{% endif %}
+{% if not oc.started_at %}<form method="post" action="{% url 'hub:online_delete' oc.pk %}" onsubmit="return confirm('این کلاس حذف شود؟')">{% csrf_token %}<button class="btn ghost sm">حذف این کلاس</button></form>{% endif %}
+{% endblock %}
+{% block scripts %}{% include "hub/_cdown.html" %}{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><h1>فرم‌های سایت</h1></div>
+<div class="grid g3">
+<div class="card"><h3>درخواست‌های ثبت‌نام</h3><ul class="list">{% for x in inquiries %}<li><div style="flex:1"><b>{{ x.student_name }}</b> <span class="chip">{{ x.get_kind_display|default:x.level|default:"" }}</span><div class="meta">{{ x.parent_name }} · <a href="tel:{{ x.mobile }}">{{ x.mobile|fa }}</a> · {{ x.created_at|jdate }}</div>{% if x.note %}<div class="small">{{ x.note }}</div>{% endif %}</div>
+{% if not x.is_handled %}<form method="post">{% csrf_token %}<input type="hidden" name="kind" value="r"><button class="btn sm" name="pk" value="{{ x.pk }}">پیگیری شد</button></form>{% else %}<span class="chip green">انجام شد</span>{% endif %}</li>{% empty %}<li class="empty">—</li>{% endfor %}</ul></div>
+<div class="card"><h3>کمک برای ورود</h3><ul class="list">{% for x in help %}<li><div style="flex:1"><b>{{ x.name }}</b> <span class="meta">{{ x.national_code|fa }}</span><div class="meta"><a href="tel:{{ x.mobile }}">{{ x.mobile|fa }}</a> · {{ x.created_at|jdate }}</div><div class="small">{{ x.body }}</div></div>
+{% if not x.is_handled %}<form method="post">{% csrf_token %}<input type="hidden" name="kind" value="h"><button class="btn sm" name="pk" value="{{ x.pk }}">حل شد</button></form>{% else %}<span class="chip green">حل شد</span>{% endif %}</li>{% empty %}<li class="empty">—</li>{% endfor %}</ul></div>
+<div class="card"><h3>پیشنهادها و نظرها</h3><ul class="list">{% for x in suggestions %}<li><div style="flex:1"><b>{{ x.name }}</b> <span class="meta">{{ x.created_at|jdate }}</span><div class="small">{{ x.body|linebreaksbr }}</div></div>
+{% if not x.is_read %}<form method="post">{% csrf_token %}<input type="hidden" name="kind" value="s"><button class="btn sm" name="pk" value="{{ x.pk }}">خواندم</button></form>{% endif %}</li>{% empty %}<li class="empty">—</li>{% endfor %}</ul></div>
+</div>
+{% endblock %}

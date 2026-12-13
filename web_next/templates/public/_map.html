@@ -1,0 +1,5 @@
+{% if m.lat %}<div class="map-box"><iframe loading="lazy" title="نقشه" src="https://www.openstreetmap.org/export/embed.html?bbox={{ m.bbox }}&amp;layer=mapnik&amp;marker={{ m.lat }}%2C{{ m.lng }}"></iframe></div>
+<div class="map-links"><a class="btn sm ghost" href="https://neshan.org/maps/@{{ m.lat }},{{ m.lng }},16z,0p" target="_blank" rel="noopener">🧭 نشان</a>
+<a class="btn sm ghost" href="https://balad.ir/location?latitude={{ m.lat }}&longitude={{ m.lng }}&zoom=16" target="_blank" rel="noopener">🗺️ بلد</a>
+<a class="btn sm ghost" href="https://www.google.com/maps?q={{ m.lat }},{{ m.lng }}" target="_blank" rel="noopener">📍 گوگل</a></div>
+{% elif m.url %}<a class="btn ghost" href="{{ m.url }}" target="_blank" rel="noopener">📍 نمایش روی نقشه</a>{% endif %}

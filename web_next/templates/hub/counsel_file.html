@@ -1,0 +1,20 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>{{ s.full_name }}</h1><p class="sub">{{ s.grade }}{% if s.school_class %} · کلاس {{ s.school_class.name }}{% endif %} · {{ s.branch }}</p></div>
+<a class="btn ghost" href="{% url 'hub:compose' %}?kind=text{% if counselor_id %}&to={{ counselor_id }}{% endif %}&subject={{ s.full_name|urlencode }}">پیام به مشاور</a></div>
+<form method="post" action="{% url 'hub:refer_student' s.pk %}" class="card refer-box">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+<h3 style="margin-top:0">ارجاع به مشاور</h3>
+{% for r in my_refs %}<p class="meta" style="margin:0 0 6px">ارجاع {{ r.t.created_at|jdate }}: <span class="chip {{ r.color }}">{{ r.label }}</span></p>{% endfor %}
+<div class="field"><textarea name="note" rows="3" required placeholder="دلیل ارجاع — مثلاً: چند روز است در کلاس گوشه‌گیر است"></textarea></div>
+<div class="row"><label class="chip"><input type="radio" name="priority" value="normal" checked> عادی</label><label class="chip red"><input type="radio" name="priority" value="urgent"> فوری</label>
+<button class="btn" onclick="return confirm('{{ s.full_name }} به مشاور شعبه ارجاع داده شود؟')">ارجاع به مشاور</button></div>
+<p class="tiny muted" style="margin:6px 0 0">مشاور فوراً باخبر می‌شود. وضعیت ارجاع را در «ارجاع به مشاور ← ارجاع‌های من» می‌بینید.</p></form>
+<div class="card{% if s.has_special %} warn-card{% endif %} sp-card"><h3>شرایط ویژه</h3>{% for ic, t, v in s.special_lines %}<div class="sp-line"><b>{{ t }}:</b> <span style="white-space:pre-line">{{ v }}</span></div>{% empty %}<p class="muted">مورد خاصی ثبت نشده.</p>{% endfor %}</div>
+{% if tips %}<div class="card"><h3>نکته‌های مشاور برای معلم</h3>{% for se in tips %}<div class="cp-box b-t"><small>{{ se.date|jdate }} · {{ se.counselor.display_name }}</small><div>{{ se.teacher_note|linebreaksbr }}</div></div>{% endfor %}</div>{% endif %}
+<div class="card"><h3>پرونده‌ی مشاوره</h3><ul class="list">{% for c in cases %}<li style="flex-wrap:wrap">
+<span class="chip {% if c.priority == 'urgent' %}red{% elif c.priority == 'watch' %}orange{% else %}green{% endif %}">{{ c.get_priority_display }}</span>
+<div style="flex:1"><b>{{ c.title }}</b> {% if not c.is_open %}<span class="chip">بسته</span>{% endif %}<div class="meta">مشاور: {{ c.counselor.display_name }} · از {{ c.created_at|jdate }}</div>
+{% if c.summary %}<div style="margin-top:6px;white-space:pre-line">{{ c.summary }}</div>{% endif %}</div></li>
+{% empty %}<li class="empty">پرونده‌ی مشاوره ندارد.</li>{% endfor %}</ul>
+<p class="tiny muted">جزئیات جلسات مشاوره محرمانه است و فقط مشاور آن را می‌بیند.</p></div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "app_base.html" %}
+{% block title %}ثبت نمره{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% if batch %}اصلاح نمره‌ها{% else %}نمره‌ی جدید{% endif %}</h1><p class="sub">{{ c.branch }} · {{ c.grade }} {{ c.name }} · خانه‌ی خالی یعنی بدون نمره</p></div>
+<a class="btn ghost" href="{% url 'academics:grades_manage' %}?class={{ c.pk }}">انصراف</a></div>
+{% if errors %}<ul class="errorlist">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+<form method="post" class="card">{% csrf_token %}<input type="hidden" name="class" value="{{ c.pk }}"><input type="hidden" name="batch" value="{{ batch }}">
+<div class="grid g3"><div class="field"><label>درس</label><input name="subject" value="{{ form.subject }}" required placeholder="مثلاً ریاضی"></div>
+<div class="field"><label>عنوان</label><input name="title" value="{{ form.title }}" required placeholder="امتحان، پرسش کلاسی، فعالیت…"></div>
+<div class="field"><label>نمره از</label><input name="max_score" value="{{ form.max_score }}" inputmode="decimal"></div>
+<div class="field"><label>در کدام کارنامه؟ *</label><select name="category" required><option value="">انتخاب کنید…</option>{% for v, l in categories %}<option value="{{ v }}" {% if form.category == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div></div>
+<div class="table-wrap"><table><thead><tr><th>دانش‌آموز</th><th>نمره (عدد)</th>{% if descriptive %}<th>یا توصیفی</th>{% endif %}</tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.s.full_name }}</td><td><input name="g{{ r.s.pk }}" value="{{ r.val }}" inputmode="decimal" style="max-width:110px"></td>
+{% if descriptive %}<td><select name="d{{ r.s.pk }}" style="max-width:170px"><option value="">—</option>{% for d in descriptive %}<option {% if r.desc == d %}selected{% endif %}>{{ d }}</option>{% endfor %}</select></td>{% endif %}</tr>
+{% empty %}<tr><td colspan="3" class="empty">این کلاس دانش‌آموز فعال ندارد.</td></tr>{% endfor %}</tbody></table></div>
+<button class="btn" style="margin-top:12px">ذخیره و اطلاع به دانش‌آموزان</button></form>
+{% endblock %}

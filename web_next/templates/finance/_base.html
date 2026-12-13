@@ -1,0 +1,18 @@
+{% extends "app_base.html" %}
+{% block content %}
+<nav class="subnav" aria-label="امور مالی">
+  <a href="{% url 'finance:dashboard' %}" class="{% if tab == 'dashboard' %}on{% endif %}">داشبورد مالی</a>
+  <a href="{% url 'finance:students' %}" class="{% if tab == 'students' %}on{% endif %}">شهریه و دانش‌آموزان</a>
+  <a href="{% url 'finance:receipts' %}" class="{% if tab == 'receipts' %}on{% endif %}">دریافت‌ها</a>
+  <a href="{% url 'finance:cheques' %}" class="{% if tab == 'cheques' %}on{% endif %}">چک‌ها</a>
+  <a href="{% url 'finance:expenses' %}" class="{% if tab == 'expenses' %}on{% endif %}">هزینه‌ها</a>
+  <a href="{% url 'finance:parties' %}" class="{% if tab == 'parties' %}on{% endif %}">طرف حساب‌ها</a>
+  <a href="{% url 'finance:payroll' %}" class="{% if tab == 'payroll' %}on{% endif %}">حقوق</a>
+  <a href="{% url 'finance:vouchers' %}" class="{% if tab == 'vouchers' %}on{% endif %}">اسناد حسابداری</a>
+  <a href="{% url 'finance:reports' %}" class="{% if tab == 'reports' %}on{% endif %}">گزارش‌ها</a>
+  <a href="{% url 'finance:legacy' %}" class="{% if tab == 'legacy' %}on{% endif %}">معوقات قبلی (LIMS)</a>
+  <a href="{% url 'finance:archive' %}" class="{% if tab == 'archive' %}on{% endif %}">بایگانی LIMS</a>
+  <a href="{% url 'finance:settings' %}" class="{% if tab == 'settings' %}on{% endif %}">تنظیمات</a>
+</nav>
+{% block finance %}{% endblock %}
+{% endblock %}

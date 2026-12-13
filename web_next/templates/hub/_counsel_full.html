@@ -1,0 +1,6 @@
+{% if se.kind == "session" %}<div class="meta">{{ se.minutes|fa }} دقیقه{% if se.place %} · {{ se.place }}{% endif %}{% if se.counselor and se.counselor != request.user %} · {{ se.counselor.display_name }}{% endif %}</div>{% endif %}
+{% if se.notes %}<div class="cp-box"><small>{% if se.kind == "message" %}پیام به {{ se.recipients }}{% elif se.kind == "note" %}یادداشت (محرمانه){% else %}شرح جلسه (محرمانه){% endif %}</small><div>{{ se.notes|linebreaksbr }}</div></div>
+{% elif se.kind == "session" and se.status == "done" %}<div class="cp-box muted"><small>شرح جلسه</small>شرحی ثبت نشده.</div>{% endif %}
+{% if se.teacher_note %}<div class="cp-box b-t"><small>نکته برای معلم — فرستاده شد به: {{ se.teacher_to }}</small><div>{{ se.teacher_note|linebreaksbr }}</div></div>{% endif %}
+{% if se.parent_note %}<div class="cp-box b-p"><small>نکته برای والدین — فرستاده شد به: {{ se.parent_to }}</small><div>{{ se.parent_note|linebreaksbr }}</div></div>{% endif %}
+{% if se.next_step %}<div class="meta">اقدام بعدی: <b>{{ se.next_step }}</b></div>{% endif %}

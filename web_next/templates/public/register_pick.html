@@ -1,0 +1,6 @@
+{% extends "public/public_base.html" %}
+{% block title %}درخواست ثبت‌نام{% endblock %}
+{% block content %}
+<div class="page-head"><h1>درخواست ثبت‌نام</h1></div>
+<div class="mosaic menu">{% for c in tiles %}<a class="mt" href="{{ c.url }}" style="--c1:{{ c.c1 }};--c2:{{ c.c2 }}"><div class="mt-top"><span class="mt-emoji">{{ c.emoji }}</span></div><div class="mt-title">{{ c.title }}</div></a>{% endfor %}</div>
+{% endblock %}

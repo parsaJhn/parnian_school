@@ -1,0 +1,14 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>🔎 {% if kind == 'book' %}کتاب‌ها{% else %}وسایل{% endif %}</h1></div>{% if manager %}<a class="btn sm" href="{% url ns|add:':add' %}">➕ افزودن {{ m.one }}</a>{% endif %}</div>
+{% include "hub/_fbar.html" %}
+<form method="get" class="card lib-filter"><input name="q" value="{{ q }}" placeholder="جست‌وجو… (بخشی از نام هم کافی است)">
+<select name="c"><option value="">همه‌ی دسته‌ها</option>{% for c in categories %}<option value="{{ c.pk }}" {% if cat == c.pk|stringformat:'d' %}selected{% endif %}>{{ c.emoji }} {{ c.name }}</option>{% endfor %}</select>
+<select name="g"><option value="">همه‌ی پایه‌ها</option>{% for v, l in grades %}<option value="{{ v }}" {% if grade == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+<button class="btn">جست‌وجو</button></form>
+{% if fuzzy %}<p class="muted small">دقیقاً همین پیدا نشد؛ شاید منظورتان یکی از این‌ها باشد:</p>{% elif q %}<p class="muted small">{{ total|fa }} نتیجه</p>{% endif %}
+{% if not total and not q and not cat and not grade %}<div class="card empty" style="text-align:center;padding:30px">
+<div style="font-size:44px">{{ m.emoji }}</div><p><b>هنوز {% if kind == 'book' %}کتابی{% else %}وسیله‌ای{% endif %} در فهرست ثبت نشده است.</b></p>
+{% if manager %}<p class="muted small">اولین مورد را اضافه کنید؛ بعد همه‌ی همکاران می‌توانند جست‌وجو و درخواست کنند.</p><a class="btn" href="{% url ns|add:':add' %}">➕ افزودن {{ m.one }}</a>{% else %}<p class="muted small">مسئول {{ m.title }} به‌زودی فهرست را کامل می‌کند.</p>{% endif %}</div>
+{% else %}{% include "hub/_mosaic.html" with empty="چیزی پیدا نشد." %}{% endif %}
+{% endblock %}

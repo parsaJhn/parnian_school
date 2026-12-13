@@ -1,0 +1,7 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>🗃️ بانک آزمون</h1></div></div>
+<form class="card row" method="get" style="gap:10px;flex-wrap:wrap"><input name="q" value="{{ request.GET.q }}" placeholder="جست‌وجو در عنوان یا درس" style="flex:1;min-width:180px">
+<label><input type="checkbox" name="mine" value="1" {% if request.GET.mine %}checked{% endif %}> فقط آزمون‌های من</label><button class="btn ghost">جست‌وجو</button></form>
+{% include "hub/_mosaic.html" with empty="هنوز آزمونی ساخته نشده." %}
+{% endblock %}

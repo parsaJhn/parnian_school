@@ -1,0 +1,46 @@
+{% extends "app_base.html" %}
+{% block title %}نظرسنجی جدید{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>نظرسنجی جدید</h1></div><a class="btn ghost" href="{% url 'core:surveys' %}">انصراف</a></div>
+<form method="post" novalidate id="sv-form">{% csrf_token %}
+<div class="card"><h3>۱. مشخصات</h3>{% include "_form.html" %}</div>
+<div class="card"><h3>۲. مخاطبان</h3>{% include "_recipients.html" %}</div>
+<div class="card"><h3>۳. سؤال‌ها</h3>
+{% if q_errors %}<ul class="errorlist">{% for e in q_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+<div id="sq">{% for q in draft %}{% with n=forloop.counter0 %}
+<div class="q-block" data-n="{{ n }}"><div class="row"><b>سؤال <span class="qn">{{ forloop.counter|fa }}</span></b><span class="spacer"></span>
+<select name="s-{{ n }}-kind" class="sv-kind" style="max-width:170px">{% for v, l in kinds %}<option value="{{ v }}" {% if q.kind == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+<button type="button" class="btn sm ghost" data-del>حذف</button></div>
+<input name="s-{{ n }}-text" value="{{ q.text }}" placeholder="متن سؤال" style="margin-top:8px">
+<div class="sv-opts">{% for o in q.opts %}<div class="row sv-opt"><span class="muted">○</span><input name="s-{{ n }}-opt" value="{{ o }}" placeholder="گزینه"><button type="button" class="icon-btn" data-delopt>{% icon "x" 16 %}</button></div>{% endfor %}
+<button type="button" class="btn sm ghost" data-addopt>{% icon "plus" 14 %} گزینه</button></div>
+<div class="sv-hint small muted" hidden></div></div>{% endwith %}{% endfor %}</div>
+<button type="button" class="btn ghost" id="addsq">{% icon "plus" 16 %} سؤال بعدی</button></div>
+<button class="btn" style="margin-top:14px">فرستادن نظرسنجی</button>
+</form>
+{% endblock %}
+{% block scripts %}<script>
+(function(){
+const box=document.getElementById("sq");let n=box.children.length+100;const FA=Parnian.FA;
+const X='{% filter escapejs %}{% icon "x" 16 %}{% endfilter %}', P='{% filter escapejs %}{% icon "plus" 14 %}{% endfilter %}';
+const kinds='{% filter escapejs %}{% for v, l in kinds %}<option value="{{ v }}">{{ l }}</option>{% endfor %}{% endfilter %}';
+function opt(k){return `<div class="row sv-opt"><span class="muted">○</span><input name="s-${k}-opt" placeholder="گزینه"><button type="button" class="icon-btn" data-delopt>${X}</button></div>`;}
+function renum(){Array.from(box.children).forEach((b,i)=>b.querySelector(".qn").textContent=FA(i+1));}
+function sync(b){const k=b.querySelector(".sv-kind").value,o=b.querySelector(".sv-opts"),h=b.querySelector(".sv-hint");
+  o.hidden=!(k==="single"||k==="multi");h.hidden=!o.hidden;h.textContent=k==="scale"?"پاسخ‌دهنده از ۱ تا ۵ امتیاز می‌دهد.":"پاسخ‌دهنده جوابش را می‌نویسد.";}
+document.getElementById("addsq").onclick=()=>{const k=n++;const d=document.createElement("div");
+  d.innerHTML=`<div class="q-block"><div class="row"><b>سؤال <span class="qn"></span></b><span class="spacer"></span><select name="s-${k}-kind" class="sv-kind" style="max-width:170px">${kinds}</select><button type="button" class="btn sm ghost" data-del>حذف</button></div><input name="s-${k}-text" placeholder="متن سؤال" style="margin-top:8px"><div class="sv-opts">${opt(k)}${opt(k)}<button type="button" class="btn sm ghost" data-addopt>${P} گزینه</button></div><div class="sv-hint small muted" hidden></div></div>`;
+  box.appendChild(d.firstElementChild);renum();box.lastElementChild.querySelector("input").focus();};
+box.addEventListener("click",e=>{const b=e.target.closest(".q-block");if(!b)return;
+  if(e.target.closest("[data-del]")&&box.children.length>1){b.remove();renum();}
+  if(e.target.closest("[data-delopt]")&&b.querySelectorAll(".sv-opt").length>2)e.target.closest(".sv-opt").remove();
+  if(e.target.closest("[data-addopt]")){const k=b.querySelector(".sv-kind").name.split("-")[1];e.target.closest("[data-addopt]").insertAdjacentHTML("beforebegin",opt(k));}});
+box.addEventListener("change",e=>{if(e.target.classList.contains("sv-kind"))sync(e.target.closest(".q-block"));});
+Array.from(box.children).forEach(sync);
+document.getElementById("sv-form").addEventListener("submit",e=>{
+  if(!document.querySelector("[data-rc] input:checked")){e.preventDefault();alert("مخاطبان نظرسنجی را انتخاب کنید.");return;}
+  for(const b of box.children){const t=b.querySelector("input[name$=-text]").value.trim();const k=b.querySelector(".sv-kind").value;
+    const o=Array.from(b.querySelectorAll(".sv-opt input")).filter(i=>i.value.trim()).length;
+    if(t&&(k==="single"||k==="multi")&&o<2){e.preventDefault();alert("برای سؤال «"+t.slice(0,30)+"» حداقل دو گزینه بنویسید.");return;}}
+});})();
+</script>{% endblock %}

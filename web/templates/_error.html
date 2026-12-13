@@ -1,0 +1,8 @@
+{% load static %}<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title><link rel="stylesheet" href="{% static 'css/app.css' %}"></head>
+<body><main class="err-page"><div class="err-card">
+<div class="err-emoji">{{ emoji }}</div><h1>{{ title }}</h1><p>{{ text }}</p>
+<div class="err-actions"><a class="btn" href="/home/">🏠 صفحه‌ی اصلی</a><a class="btn ghost" href="javascript:history.back()">› بازگشت</a></div>
+{% if hint %}<p class="err-hint">{{ hint }}</p>{% endif %}
+</div></main></body></html>

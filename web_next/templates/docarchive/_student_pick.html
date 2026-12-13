@@ -1,0 +1,30 @@
+{# cascading «شعبه ← پایه ← کلاس ← دانش‌آموز» + name / national code search; writes the student id into input[name=student] #}
+{{ picker|json_script:"stu-data" }}
+<div class="spick" data-sel="{{ sel|default:'' }}" data-filter="{{ filter|default:'' }}">
+  <label><span>شعبه</span><select data-l="b"><option value="">همه</option></select></label>
+  <label><span>پایه</span><select data-l="g"><option value="">همه</option></select></label>
+  <label><span>کلاس</span><select data-l="c"><option value="">همه</option></select></label>
+  <label class="grow"><span>دانش‌آموز</span><select data-l="s" name="student"><option value="">{{ empty|default:"— انتخاب نشده —" }}</option></select></label>
+  <label class="grow"><span>جست‌وجو</span><input type="search" data-l="q" placeholder="نام یا کد ملی"></label>
+</div>
+<script>
+(function(){
+const all=JSON.parse(document.getElementById("stu-data").textContent), box=document.currentScript.previousElementSibling;
+const $=l=>box.querySelector('[data-l="'+l+'"]'), b=$("b"), g=$("g"), c=$("c"), s=$("s"), q=$("q");
+const norm=t=>(t||"").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/‌/g," ").toLowerCase();
+function fill(sel,items,keep){const v=keep??sel.value, first=sel.options[0];sel.innerHTML="";sel.appendChild(first);
+  items.forEach(([k,t])=>{const o=document.createElement("option");o.value=k;o.textContent=t;sel.appendChild(o);});
+  sel.value=[...sel.options].some(o=>o.value==v)?v:"";}
+function uniq(list,k,t){const m=new Map();list.forEach(x=>{if(!m.has(x[k]))m.set(x[k],x[t]);});return [...m];}
+function upd(keepS){let l=all;fill(b,uniq(l,"b","bn"));if(b.value)l=l.filter(x=>x.b==b.value);
+  fill(g,uniq(l,"g","gn"));if(g.value)l=l.filter(x=>x.g==g.value);
+  fill(c,uniq(l,"c","cn"));if(c.value)l=l.filter(x=>x.c==c.value);
+  const t=norm(q.value).trim();if(t)l=l.filter(x=>norm(x.n).includes(t)||x.x.includes(t));
+  fill(s,l.map(x=>[x.id,x.n+" · "+x.gn+(x.c?" "+x.cn:"")]),keepS);
+  [b,g,c].forEach(x=>x.closest("label").hidden=x.options.length<=2&&!x.value);}
+const pre=all.find(x=>x.id==box.dataset.sel);
+if(pre){upd();b.value=pre.b;upd();g.value=pre.g;upd();c.value=pre.c;upd(String(pre.id));}else upd();
+[b,g,c].forEach(x=>x.addEventListener("change",()=>upd()));q.addEventListener("input",()=>upd());
+if(box.dataset.filter)s.addEventListener("change",()=>s.form.submit());
+})();
+</script>

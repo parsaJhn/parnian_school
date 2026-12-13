@@ -1,0 +1,37 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>{{ quiz.title }}</h1><p class="sub">{{ quiz.subject }}{% if quiz.topic %} · {{ quiz.topic }}{% endif %} · {{ quiz.get_kind_display }} · کارنامه: {{ quiz.get_category_display }} · پایان {{ quiz.closes_at|jdate }} {{ quiz.closes_at|jtime }}</p></div>
+<div class="row" style="gap:6px;flex-wrap:wrap">
+{% if first %}<a class="btn" href="{% url 'academics:quiz_grade' quiz.pk first.a.pk %}">{% if n_wait %}شروع تصحیح ({{ n_wait|fa }} برگه){% else %}مرور برگه‌ها{% endif %}</a>{% endif %}
+<a class="btn ghost" href="{% url 'academics:quiz_results' quiz.pk %}">نتایج و اعلام نمره</a>
+{% if editable %}<a class="btn ghost" href="{% url 'academics:quiz_edit' quiz.pk %}">ویرایش</a>
+<form method="post" action="{% url 'academics:quiz_delete' quiz.pk %}" onsubmit="return confirm('این آزمون حذف شود؟')">{% csrf_token %}<button class="btn ghost" style="color:var(--bad)">حذف</button></form>{% endif %}</div></div>
+
+<div class="gq-stats">
+  <div class="gq-stat"><b>{{ n|fa }}</b><span>دانش‌آموز</span></div>
+  <div class="gq-stat ok"><b>{{ done|length|fa }}</b><span>انجام داده</span></div>
+  <div class="gq-stat bad"><b>{{ todo|length|fa }}</b><span>انجام نداده</span></div>
+  <div class="gq-stat warn"><b>{{ n_wait|fa }}</b><span>منتظر تصحیح</span></div>
+</div>
+
+<div class="card gq-card">
+  <div class="card-head"><h3 style="margin:0">انجام داده‌ها <span class="chip green">{{ done|length|fa }}</span></h3><span class="tiny muted">روی نام بزنید تا برگه باز شود</span></div>
+  <ul class="gq-list">{% for r in done %}<li class="gq-link"><a href="{% url 'academics:quiz_grade' quiz.pk r.a.pk %}">
+    <span class="gq-num">{{ forloop.counter|fa }}</span>
+    <div class="gq-name"><b>{{ r.s.full_name }}</b><span class="meta">تحویل {{ r.a.submitted_at|jdate }} {{ r.a.submitted_at|jtime }}{% if quiz.kind == 'mcq' %} · {{ r.a.correct|fa }} از {{ r.a.total|fa }} درست{% endif %}</span></div>
+    {% if r.score is not None and r.graded %}<b class="gq-score">{{ r.score|floatformat:"-2"|fa }}<small> / {{ quiz.max_score|floatformat:"-2"|fa }}</small></b>{% endif %}
+    <span class="chip {{ r.color }}">{{ r.status }}</span><span class="cat-chev">‹</span></a></li>
+  {% empty %}<li class="empty">هنوز کسی آزمون را تحویل نداده.</li>{% endfor %}</ul>
+</div>
+
+<div class="card gq-card">
+  <div class="card-head"><h3 style="margin:0">انجام نداده‌ها <span class="chip red">{{ todo|length|fa }}</span></h3>
+  {% if todo %}<form method="post" onsubmit="return confirm('برای هر دانش‌آموزِ انجام‌نداده یک پیام یادآوری جداگانه فرستاده شود؟')">{% csrf_token %}<button class="btn sm" name="remind_all" value="1">یادآوری به همه (پیام جداگانه)</button></form>{% endif %}</div>
+  <ul class="gq-list">{% for r in todo %}<li>
+    <span class="gq-num">{{ forloop.counter|fa }}</span>
+    <div class="gq-name"><b>{{ r.s.full_name }}</b><span class="meta">{{ r.s.school_class.grade }} {{ r.s.school_class.name }}</span></div>
+    <span class="chip {{ r.color }}">{{ r.status }}</span>
+    {% if r.s.user_id %}<form method="post">{% csrf_token %}<button class="btn sm ghost" name="remind" value="{{ r.s.pk }}">یادآوری</button></form>{% else %}<span class="tiny muted">بدون حساب</span>{% endif %}
+  </li>{% empty %}<li class="empty">همه انجام داده‌اند ✓</li>{% endfor %}</ul>
+</div>
+{% endblock %}

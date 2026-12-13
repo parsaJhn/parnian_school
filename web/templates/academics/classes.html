@@ -1,0 +1,6 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>کلاس‌ها</h1></div><div class="row">{% if n_archived %}<a class="btn ghost" href="?{% if not archived %}archived=1{% endif %}">{% if archived %}کلاس‌های فعال{% else %}کلاس‌های ترم‌های قبل ({{ n_archived|fa }}){% endif %}</a>{% endif %}<a class="btn" href="{% url 'academics:class_new' %}">{% icon "plus" 18 %} کلاس جدید</a></div></div>
+{% if archived %}<p class="small muted">کلاس‌های ترم‌های گذشته‌ی آموزشگاه زبان (از LIMS)؛ عدد کنار هر کلاس = تعداد ثبت‌نام.</p>{% endif %}
+{% include "academics/_drill.html" with link_name="academics:class_detail" %}
+{% endblock %}

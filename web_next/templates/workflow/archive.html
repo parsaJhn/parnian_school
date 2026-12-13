@@ -1,0 +1,13 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>🗄️ بایگانی فرم‌ها</h1><p class="sub">{{ n|fa }} فرم</p></div>
+<a class="btn sm ghost" href="?{{ request.GET.urlencode }}&export=xlsx">⬇️ اکسل</a></div>
+<form method="get" class="card lib-filter"><input name="q" value="{{ f.q }}" placeholder="جست‌وجو در شماره، نام، متن…">
+<select name="cat"><option value="">همه‌ی دسته‌ها</option>{% for v, l in cats %}<option value="{{ v }}" {% if f.cat == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+<select name="t"><option value="">همه‌ی فرم‌ها</option>{% for t in templates %}<option value="{{ t.pk }}" {% if f.t == t.pk|stringformat:'d' %}selected{% endif %}>{{ t.title }}</option>{% endfor %}</select>
+<select name="status"><option value="">همه‌ی وضعیت‌ها</option>{% for v, l in statuses %}<option value="{{ v }}" {% if f.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+<select name="year"><option value="">همه‌ی سال‌ها</option>{% for y in years %}<option value="{{ y }}" {% if f.year == y|stringformat:'d' %}selected{% endif %}>{{ y|fa }}</option>{% endfor %}</select>
+<button class="btn">جست‌وجو</button></form>
+{% include "hub/_fbar.html" %}
+{% include "hub/_mosaic.html" with empty="فرمی پیدا نشد." %}
+{% endblock %}

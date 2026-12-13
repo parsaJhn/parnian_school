@@ -1,0 +1,13 @@
+{% extends "app_base.html" %}
+{% block title %}{{ s.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ s.title }}</h1><p class="sub">{{ s.description }}{% if s.anonymous %} · پاسخ شما بی‌نام است{% endif %}{% if s.closes_on %} · مهلت {{ s.closes_on|jdate }}{% endif %}</p></div></div>
+{% if error %}<ul class="errorlist"><li>{{ error }}</li></ul>{% endif %}
+<form method="post">{% csrf_token %}
+{% for q in questions %}<div class="card"><b>{{ forloop.counter|fa }}. {{ q.text }}</b>{% if q.kind == "multi" %} <span class="muted small">(چند گزینه را می‌توانید انتخاب کنید)</span>{% endif %}
+{% if q.kind == "single" %}{% for o in q.options %}<label class="opt"><input type="radio" name="q{{ q.pk }}" value="{{ o }}"> {{ o }}</label>{% endfor %}
+{% elif q.kind == "multi" %}{% for o in q.options %}<label class="opt"><input type="checkbox" name="q{{ q.pk }}" value="{{ o }}"> {{ o }}</label>{% endfor %}
+{% elif q.kind == "scale" %}<div class="row" style="margin-top:8px">{% for i in "12345" %}<label class="opt" style="flex:1;justify-content:center"><input type="radio" name="q{{ q.pk }}" value="{{ i }}"> {{ i|fa }}</label>{% endfor %}</div><div class="row tiny muted"><span>خیلی کم</span><span class="spacer"></span><span>خیلی زیاد</span></div>
+{% else %}<textarea name="q{{ q.pk }}" rows="3" style="margin-top:8px"></textarea>{% endif %}</div>{% endfor %}
+<button class="btn block ok" style="margin-top:14px">ثبت رأی</button></form>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>🎓 سال تحصیلی</h1><p class="sub">سال جاری: <b>{{ cur|fa }}</b> · سال‌های قبل از بالای صفحه (کنار منو) فقط برای مشاهده باز می‌شوند.</p></div>
+{% if unplaced %}<a class="btn" href="{% url 'academics:year_assign' %}">🧩 کلاس‌بندی گروهی ({{ unplaced|fa }} نفر بدون کلاس)</a>{% endif %}</div>
+<div class="mosaic">{% for r in rows %}<a class="mt" href="{% url 'academics:year_switch' %}?y={{ r.code }}&next=/" style="--c1:{% if r.current %}#34d399{% else %}#cbd5e1{% endif %};--c2:{% if r.current %}#059669{% else %}#64748b{% endif %}">
+<div class="mt-top"><span class="mt-emoji">{% if r.current %}🟢{% else %}📦{% endif %}</span></div><div class="mt-label">{% if r.current %}سال جاری{% else %}بسته شده{% if r.obj.closed_at %} · {{ r.obj.closed_at|jdate }}{% endif %}{% endif %}</div>
+<div class="mt-title">{{ r.code|fa }}</div><div class="mt-sub">{{ r.classes|fa }} کلاس</div></a>{% endfor %}</div>
+
+<div class="card yr-wiz"><h3>🔚 بستن سال {{ pv.code|fa }} و شروع سال {{ pv.new_code|fa }}</h3>
+<p class="muted small">این کار را در پایان سال تحصیلی انجام دهید. همه‌ی اطلاعات سال {{ pv.code|fa }} (کارنامه‌ها، حضور و غیاب، برنامه‌ی هفتگی، پرونده‌ها) دست‌نخورده می‌ماند و از بالای صفحه قابل دیدن است.</p>
+<div class="yr-steps">
+<div class="yr-step"><span>①</span><div><b>دانش‌آموزان یک پایه بالاتر می‌روند</b><div class="small">{{ pv.n_students|fa }} دانش‌آموز؛ {{ pv.n_graduate|fa }} نفر (آخرین پایه‌ای که مدرسه دارد) فارغ‌التحصیل می‌شوند.</div>
+<table class="tbl yr-tbl"><thead><tr><th>پایه‌ی امسال</th><th>تعداد</th><th>سال بعد</th></tr></thead><tbody>{% for g in pv.grades %}<tr><td>{{ g.grade }}</td><td>{{ g.n|fa }}</td><td>{% if g.next %}{{ g.next }}{% else %}<span class="chip">🎓 فارغ‌التحصیل</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="yr-step"><span>②</span><div><b>کلاس‌های سال جدید ساخته می‌شوند</b><div class="small">{{ pv.n_classes|fa }} کلاس با همان شعبه، پایه و نام (خالی) برای سال {{ pv.new_code|fa }}؛ کلاس‌های امسال بایگانی می‌شوند. دانش‌آموزان بعد از این مرحله با «کلاس‌بندی گروهی» در کلاس‌ها قرار می‌گیرند (هر گروهِ کلاس قبلی با یک کلیک).</div></div></div>
+<div class="yr-step"><span>③</span><div><b>برنامه‌ی هفتگی از نو</b><div class="small">{{ pv.n_slots|fa }} زنگ امسال در بایگانی می‌ماند؛ کلاس‌های جدید برنامه‌ی خالی دارند.</div></div></div>
+<div class="yr-step"><span>④</span><div><b>بدهی‌ها منتقل می‌شوند</b><div class="small">{{ pv.debtors|fa }} دانش‌آموز در مجموع {{ pv.debt|money }} بدهی دارند؛ مانده‌ی حساب هر دانش‌آموز خودکار به سال بعد می‌آید و چیزی پاک نمی‌شود.</div></div></div>
+</div>
+<form method="post" class="yr-form">{% csrf_token %}<input type="hidden" name="do" value="rollover"><input type="hidden" name="new_code" value="{{ pv.new_code }}">
+<label class="chk"><input type="checkbox" name="copy_teachers" value="1" checked> معلم‌ها و دبیرهای هر کلاس به کلاس سال جدید هم منتقل شوند (بعداً قابل تغییر)</label>
+<div class="field"><label>برای تأیید، سال جدید را بنویسید: <b dir="ltr">{{ pv.new_code }}</b></label><input name="confirm" dir="ltr" autocomplete="off" placeholder="{{ pv.new_code }}"></div>
+<button class="btn danger" onclick="return confirm('سال {{ pv.code }} بسته شود و سال {{ pv.new_code }} شروع شود؟ این کار برگشت ندارد.')">بستن سال {{ pv.code|fa }} و شروع سال {{ pv.new_code|fa }}</button></form></div>
+{% endblock %}

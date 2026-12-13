@@ -1,0 +1,2 @@
+<div class="cls-st">{% for c, sts in groups %}<div class="cls-st-row"><span class="cls-st-h">{{ c.grade }} {{ c.name }} <small>{{ sts|length|fa }}</small></span>
+<div class="cls-st-names">{% for st in sts %}<a href="{% url 'academics:student_detail' st.pk %}">{{ st.full_name }}</a>{% endfor %}</div></div>{% endfor %}</div>

@@ -1,0 +1,6 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>📤 کارهایی که سپرده‌ام</h1></div>{% if group %}<a class="btn ghost" href="{% url 'hub:tasks_given' %}">همه</a>{% else %}<a class="btn" href="{% url 'hub:task_new' %}">＋ سپردن کار</a>{% endif %}</div>
+{% include "hub/_fbar.html" %}
+{% include "hub/_mosaic.html" with empty="هنوز کاری نسپرده‌اید." %}
+{% endblock %}

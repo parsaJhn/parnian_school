@@ -1,0 +1,20 @@
+{% extends "hub/counsel_base.html" %}
+{% block panel %}
+<div class="page-head"><div><h1>{% if se.kind == "note" %}یادداشت{% elif se.kind == "message" %}پیام{% else %}جلسه‌ی مشاوره{% endif %}</h1>
+<p class="sub">{% if s %}{{ s.full_name }} · {{ s.grade }}{% if s.school_class %} · {{ s.school_class.name }}{% endif %}{% else %}جلسه‌ی بدون دانش‌آموز{% endif %}</p></div></div>
+<form method="post" class="card">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+<div class="grid g4"><div class="field"><label>تاریخ</label><input name="date" data-jdate value="{{ se.date|jinput }}"></div>
+<div class="field"><label>ساعت</label><input type="time" name="time" value="{% if se.time %}{{ se.time|time:'H:i' }}{% endif %}"></div>
+{% if se.kind == "session" %}<div class="field"><label>مدت (دقیقه)</label><input type="number" name="minutes" min="5" max="240" value="{{ se.minutes }}"></div>
+<div class="field"><label>وضعیت</label><select name="status">{% for v, l in statuses %}<option value="{{ v }}" {% if se.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>{% endif %}</div>
+{% if se.kind == "session" %}<div class="grid g3"><div class="field"><label>جلسه با</label><select name="with_whom">{% for v, l in withs %}<option value="{{ v }}" {% if se.with_whom == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div class="field"><label>موضوع</label><input name="title" value="{{ se.title }}" maxlength="160"></div>
+<div class="field"><label>مکان</label><input name="place" value="{{ se.place }}" maxlength="80"></div></div>{% else %}<input type="hidden" name="title" value="{{ se.title }}">{% endif %}
+{% if se.kind == "message" %}<p class="meta">گیرنده‌ها: {{ se.recipients }} (پیام فرستاده شده است؛ تغییر این متن فقط سابقه‌ی پرونده را عوض می‌کند.)</p>{% endif %}
+<div class="field"><label>{% if se.kind == "session" %}شرح جلسه (محرمانه){% else %}متن{% endif %}</label><textarea name="notes" rows="7" autofocus>{{ se.notes }}</textarea></div>
+{% if se.teacher_note %}<div class="cp-box b-t"><small>نکته برای معلم — فرستاده شد به: {{ se.teacher_to }}</small><div>{{ se.teacher_note|linebreaksbr }}</div></div>{% endif %}
+{% if se.parent_note %}<div class="cp-box b-p"><small>نکته برای والدین — فرستاده شد به: {{ se.parent_to }}</small><div>{{ se.parent_note|linebreaksbr }}</div></div>{% endif %}
+{% if se.kind == "session" %}<div class="field"><label>اقدام بعدی</label><input name="next_step" value="{{ se.next_step }}" maxlength="200"></div>{% endif %}
+<div class="row"><button class="btn">ذخیره</button><a class="btn ghost" href="{{ back_url }}">انصراف</a>
+<button class="btn ghost" name="delete" value="1" style="margin-inline-start:auto;color:var(--bad)" onclick="return confirm('حذف شود؟ قابل برگشت نیست.')">حذف</button></div></form>
+{% endblock %}

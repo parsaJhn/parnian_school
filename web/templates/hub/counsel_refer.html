@@ -1,0 +1,19 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>ارجاع به مشاور</h1><p class="sub">دانش‌آموز را انتخاب کنید و در یکی دو جمله بنویسید چه دیده‌اید. مشاور شعبه فوراً باخبر می‌شود.</p></div></div>
+{% if s %}<div class="card"><div class="card-head"><h3 style="margin:0">{{ s.full_name }}</h3><a class="small" href="{% url 'hub:counsel_refer' %}">تغییر دانش‌آموز</a></div>
+<p class="meta" style="margin-top:0">{{ s.grade }}{% if s.school_class %} · کلاس {{ s.school_class.name }}{% endif %} · {{ s.branch }}{% if counselors %} · مشاور: {% for c in counselors %}{{ c.display_name }}{% if not forloop.last %}، {% endif %}{% endfor %}{% endif %}</p>
+{% if counselors %}<form method="post" action="{% url 'hub:refer_student' s.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'hub:counsel_refer' %}">
+<div class="field"><label>دلیل ارجاع</label><textarea name="note" rows="4" required placeholder="مثلاً: چند هفته است در کلاس ساکت و گوشه‌گیر شده و نمره‌هایش افت کرده."></textarea></div>
+<div class="row" style="margin-bottom:12px"><label class="chip"><input type="radio" name="priority" value="normal" checked> عادی</label><label class="chip red"><input type="radio" name="priority" value="urgent"> فوری</label></div>
+<button class="btn">ارسال به مشاور</button></form>
+{% else %}<p class="muted">برای شعبه‌ی این دانش‌آموز مشاوری تعریف نشده است.</p>{% endif %}</div>
+{% else %}<form method="get" class="cd-search card"><span class="cd-search-ic">{% icon "search" 20 %}</span><input type="search" name="q" value="{{ q }}" placeholder="نام یا کد ملی دانش‌آموز" autofocus enterkeyhint="search"><button class="btn">جستجو</button></form>
+{% if groups %}<div class="card">{% for g, studs in groups %}<div class="rf-grp"><h4>{{ g }}</h4><div class="rf-list">{% for x in studs %}<a class="chip" href="?student={{ x.pk }}">{{ x.full_name }}</a>{% endfor %}</div></div>{% endfor %}</div>
+{% elif q %}<div class="card empty">دانش‌آموزی با این مشخصات در کلاس‌های شما پیدا نشد.</div>{% endif %}{% endif %}
+
+<div class="card"><h3>ارجاع‌های من</h3><p class="tiny muted" style="margin-top:-4px">جزئیات جلسات مشاوره محرمانه است؛ اینجا فقط وضعیت ارجاع را می‌بینید.</p>
+<div class="table-wrap"><table class="cd-table"><thead><tr><th>دانش‌آموز</th><th>تاریخ</th><th>دلیل</th><th>وضعیت</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><b>{{ r.t.student.full_name }}</b><div class="meta">{{ r.t.student.grade }}{% if r.t.student.school_class %} · {{ r.t.student.school_class.name }}{% endif %}</div></td><td>{{ r.t.created_at|jdate }}</td><td class="small">{{ r.t.description|truncatechars:90 }}</td><td><span class="chip {{ r.color }}">{{ r.label }}</span></td></tr>
+{% empty %}<tr><td colspan="4" class="muted" style="text-align:center;padding:20px">هنوز ارجاعی نداده‌اید.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

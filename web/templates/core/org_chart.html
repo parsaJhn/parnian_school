@@ -1,0 +1,18 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>چارت سازمانی</h1></div>
+{% if can_edit %}<div class="row"><button class="btn ghost" data-open="dlg-role">{% icon "plus" 16 %} نقش جدید</button><button class="btn" data-open="dlg-rule">{% icon "edit" 16 %} قاعده‌ی گزارش‌دهی</button></div>{% endif %}</div>
+<div class="card tree"><ul style="border:0;padding:0">{% for r in roots %}{% include "core/_role_node.html" %}{% endfor %}</ul></div>
+<div class="card"><h3>استثناهای گزارش‌دهی</h3><ul class="list">{% for x in rules %}
+<li><span class="chip {% if x.effect == 'add' %}green{% else %}red{% endif %}">{{ x.get_effect_display }}</span>
+<div style="flex:1"><b>{{ x.subject_staff|default:x.subject_role }}</b> {{ x.get_relation_display }} <b>{{ x.target_staff|default:x.target_role }}</b>{% if x.branch %} <span class="meta">(فقط {{ x.branch }})</span>{% endif %}<div class="meta">{{ x.note }}</div></div>
+{% if can_edit %}<form method="post">{% csrf_token %}<button class="btn sm danger" name="delete_rule" value="{{ x.pk }}">حذف</button></form>{% endif %}</li>
+{% empty %}<li class="muted">قاعده‌ی خاصی تعریف نشده؛ همه طبق چارت گزارش می‌دهند.</li>{% endfor %}</ul></div>
+{% if can_edit %}
+<dialog id="dlg-role"><form method="post" novalidate>{% csrf_token %}<div class="dialog-head"><h3 style="margin:0">نقش جدید</h3><button type="button" class="icon-btn" data-close>{% icon "x" 20 %}</button></div>
+<div class="dialog-body">{% include "_form.html" with form=role_form one_col=1 %}<button class="btn block">افزودن نقش</button></div></form></dialog>
+<dialog id="dlg-rule"><form method="post" novalidate>{% csrf_token %}<div class="dialog-head"><h3 style="margin:0">قاعده‌ی گزارش‌دهی</h3><button type="button" class="icon-btn" data-close>{% icon "x" 20 %}</button></div>
+<div class="dialog-body"><p class="muted small">مثال: «معلم» → گزارش می‌دهد به → «معاون» (افزودن)؛ یا «فلانی» دیگر به «مدیر کل» گزارش ندهد (حذف). می‌توانید نقش یا یک شخص مشخص را انتخاب کنید.</p>
+{% include "_form.html" with form=rule_form one_col=1 %}<button class="btn block">ذخیره</button></div></form></dialog>
+{% endif %}
+{% endblock %}

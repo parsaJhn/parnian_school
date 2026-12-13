@@ -1,0 +1,25 @@
+<div class="lw">
+  <form method="post" action="{% url 'core:login' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}" class="lw-form" novalidate>{% csrf_token %}
+    <h2>ورود به سامانه</h2>
+    <p class="lw-sub">نام کاربری همان <b>کد ملی</b> است.</p>
+    <label class="lw-field"><span class="lw-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.3 4.2-6.5 8-6.5s7 2.2 8 6.5"/></svg></span>
+      <input id="id_username" name="username" inputmode="numeric" autocomplete="username" placeholder="کد ملی (۱۰ رقم)" aria-label="کد ملی" value="{{ form.username.value|default:'' }}" required maxlength="20"></label>
+    <label class="lw-field"><span class="lw-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+      <input id="id_password" name="password" type="password" autocomplete="current-password" placeholder="رمز عبور" aria-label="رمز عبور" required>
+      <button type="button" class="lw-eye" aria-label="نمایش رمز" title="نمایش رمز"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></label>
+    <button class="btn block lw-go">ورود</button>
+    <div class="lw-links">
+      <a href="{% url 'core:verify' %}?mode=register">اولین ورود (ساخت رمز)</a>
+      <a href="{% url 'core:verify' %}?mode=reset">فراموشی رمز</a>
+    </div>
+    <p class="lw-help">نام کاربری یا رمز را ندارید؟ <a href="{% url 'core:login_help' %}">تماس با مدیریت</a></p>
+  </form>
+</div>
+<script>
+(function(){const f=document.querySelector(".lw-form");if(!f)return;const b=f.querySelector(".lw-eye"),p=f.querySelector("#id_password"),u=f.querySelector("#id_username");
+b.addEventListener("click",()=>{p.type=p.type==="password"?"text":"password";b.classList.toggle("on",p.type==="text");p.focus();});
+u.addEventListener("input",()=>{const v=u.value.replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^\d]/g,"");if(v!==u.value)u.value=v;});
+f.addEventListener("submit",e=>{if(u.value.trim()&&p.value)return;e.preventDefault();(u.value.trim()?p:u).focus();
+let m=f.querySelector(".lw-msg");if(!m){m=document.createElement("div");m.className="lw-msg";f.querySelector(".lw-sub").after(m);}
+m.textContent=u.value.trim()?"رمز عبور را بنویسید.":"کد ملی را بنویسید.";});})();
+</script>

@@ -1,0 +1,6 @@
+{# the simple week: one column per day, each lesson = subject · from–to · teacher (or class) #}
+{% if grid.n %}<div class="grid g3">{% for d in grid.days %}<div class="day-col {% if d.today %}today{% endif %}"><b>{{ d.name }}</b>{% if d.today %} <span class="chip blue">امروز</span>{% endif %}
+{% for s in d.slots %}<div class="slot{% if edit %} row{% endif %}"><div style="flex:1"><b>{{ s.subject }}</b><div class="meta small">{{ s.start|time:"H:i"|fa }} تا {{ s.end|time:"H:i"|fa }}{% if s.sub %} · {{ s.sub }}{% endif %}</div></div>
+{% if edit %}<form method="post" onsubmit="return confirm('این زنگ حذف شود؟')">{% csrf_token %}<button class="icon-btn" name="delete" value="{{ s.pk }}" title="حذف">✕</button></form>{% endif %}</div>
+{% empty %}<div class="muted small" style="margin-top:8px">کلاسی نیست</div>{% endfor %}</div>{% endfor %}</div>
+{% else %}<div class="card empty">{{ empty|default:"هنوز زنگی ثبت نشده است." }}</div>{% endif %}

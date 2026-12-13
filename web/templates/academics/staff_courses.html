@@ -1,0 +1,11 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>درس‌های {{ st.full_name }}</h1><p class="sub">درس‌هایی که این همکار تدریس می‌کند؛ منوهای کشویی آزمون، تکلیف، کارنامه و برنامه‌ی جامع از همین فهرست ساخته می‌شوند.</p></div></div>
+<form method="post">{% csrf_token %}
+{% for L in levels %}<details class="card cr-lv"{% if L.n %} open{% endif %}><summary><b>{{ L.level.name }}</b>{% if L.n %} <span class="chip green">{{ L.n|fa }} درس</span>{% endif %}</summary>
+{% for r in L.rows %}<div class="cr-row"><div class="cr-row-h">{% if r.grade %}{{ r.grade.name }}{% else %}همه‌ی پایه‌ها{% endif %}</div>
+<div class="cr-checks">{% for c in r.courses %}<label class="cr-chk"><input type="checkbox" name="course" value="{{ c.pk }}"{% if c.pk in mine %} checked{% endif %}> {{ c.name }} <small dir="ltr">{{ c.code }}</small></label>{% endfor %}</div></div>{% endfor %}
+</details>{% endfor %}
+<div class="sticky-save"><button class="btn">ذخیره‌ی درس‌ها</button></div>
+</form>
+{% endblock %}

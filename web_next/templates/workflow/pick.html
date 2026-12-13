@@ -1,0 +1,7 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>➕ {% if cat_title %}{{ cat_title }}{% else %}فرم جدید{% endif %}</h1></div>{% if cat %}<a class="btn sm ghost" href="{% url 'workflow:pick' %}">همه‌ی فرم‌ها</a>{% endif %}</div>
+<form method="get" class="lib-search">{% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}<input name="q" value="{{ q }}" placeholder="جست‌وجوی فرم… (مثلاً مرخصی، تشویق، گواهی)"><button class="btn">🔎</button></form>
+{% for title, emoji, tiles in sections %}<h3 class="lib-h">{{ emoji }} {{ title }}</h3>{% include "hub/_mosaic.html" %}
+{% empty %}<div class="card empty">فرمی برای شما پیدا نشد.</div>{% endfor %}
+{% endblock %}

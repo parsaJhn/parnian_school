@@ -1,0 +1,9 @@
+{% extends "public/public_base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="auth"><form method="post" class="card" novalidate>{% csrf_token %}
+  <h2>{{ title }}</h2>{% if intro %}<p class="muted">{{ intro }}</p>{% endif %}
+  {% include "_form.html" with one_col=1 %}
+  <button class="btn block">{{ submit }}</button>
+</form></div>
+{% endblock %}

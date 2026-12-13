@@ -1,0 +1,28 @@
+{% extends "app_base.html" %}
+{% block title %}داشبورد کلان{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>داشبورد کلان</h1><p class="sub">{{ today|jdate:"long" }} · {{ tot.students|fa }} دانش‌آموز · {{ tot.staff|fa }} پرسنل · {{ tot.classes|fa }} کلاس</p></div>
+<div class="row"><a class="btn ghost" href="{% url 'core:monitor' %}">{% icon "eye" 16 %} نظارت</a><a class="btn ghost" href="{% url 'core:missing_info' %}">اطلاعات ناقص</a></div></div>
+
+{% if alerts %}<div class="alerts">{% for a in alerts %}<a class="alert-pill {{ a.color }}" href="{{ a.url }}"><b>{{ a.n|fa }}</b> {{ a.text }} ←</a>{% endfor %}</div>
+{% else %}<div class="card" style="text-align:center">✓ موردی که نیاز به اقدام فوری داشته باشد نیست.</div>{% endif %}
+
+<div class="card"><h3>کل مجموعه</h3><div class="rings">{% for label, pct, color, sub in rings %}{% include "_ring.html" %}{% endfor %}</div></div>
+
+<h2 class="section-title">شعبه‌ها</h2>
+<div class="grid g3">{% for x in branches %}<div class="card branch-card">
+<div class="card-head"><h3 style="margin:0">{{ x.b.name }}</h3><span class="meta">{{ x.students|fa }} دانش‌آموز · {{ x.staff|fa }} پرسنل · {{ x.classes|fa }} کلاس</span></div>
+<div class="rings mini">{% for label, pct, color, sub in x.rings %}{% include "_ring.html" with small=1 %}{% endfor %}</div>
+{% if x.net %}<p class="small" style="margin-top:10px">مانده‌ی شهریه: <b style="color:var(--bad)">{{ x.debt|money }}</b> ریال</p>{% endif %}
+</div>{% endfor %}</div>
+
+<div class="grid g3" style="margin-top:14px">
+  <a class="card" href="{% url 'finance:dashboard' %}" style="color:inherit"><div class="kpi-label">دریافتی این ماه (ریال)</div><div class="kpi" style="color:#1f9d45">{{ payments_month|money }}</div></a>
+  <a class="card" href="{% url 'finance:expenses' %}" style="color:inherit"><div class="kpi-label">هزینه‌ی این ماه (ریال)</div><div class="kpi">{{ expenses_month|money }}</div></a>
+  <a class="card" href="{% url 'finance:debtors' %}" style="color:inherit"><div class="kpi-label">کل مانده‌ی شهریه (ریال)</div><div class="kpi" style="color:var(--bad)">{{ tot.debt|money }}</div></a>
+</div>
+<div class="grid g2" style="margin-top:14px">
+<div class="card"><div class="card-head"><h3 style="margin:0">گزارش‌های روزانه‌ی امروز</h3><a class="small" href="{% url 'core:monitor_list' 'daily_reports' %}">همه ←</a></div><ul class="list">{% for r in reports_today %}<li><div><b>{{ r.author.display_name }}</b> <span class="meta">{{ r.branch|default:"" }}</span><div class="small">{{ r.body|truncatechars:140 }}</div></div></li>{% empty %}<li class="empty">امروز هنوز گزارشی ثبت نشده.</li>{% endfor %}</ul></div>
+<div class="card"><h3>{% icon "cake" 18 %} تولدهای امروز</h3><div class="row">{% for u in birthdays %}<span class="chip orange">{{ u.display_name }}</span>{% empty %}<span class="muted small">امروز تولد کسی نیست.</span>{% endfor %}</div></div>
+</div>
+{% endblock %}

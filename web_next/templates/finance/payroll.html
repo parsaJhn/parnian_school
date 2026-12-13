@@ -1,0 +1,8 @@
+{% extends "finance/_base.html" %}
+{% block title %}حقوق{% endblock %}
+{% block finance %}
+<div class="page-head"><div><h1>حقوق و دستمزد</h1></div>
+{% if 'finance.edit' in perms %}<a class="btn" href="{% url 'finance:payroll_new' %}">{% icon "plus" 16 %} حقوق ماه جدید</a>{% endif %}</div>
+<div class="card"><ul class="list">{% for r, net, n in rows %}<li><span class="chip">{{ r.month|fa }}/{{ r.year|fa }}</span><div style="flex:1"><a href="{% url 'finance:payroll_view' r.pk %}"><b>حقوق ماه {{ r.month|fa }} سال {{ r.year|fa }}</b></a><div class="meta">{{ r.branch|default:"کل مجموعه" }} · {{ n|fa }} نفر · پرداخت {{ r.pay_date|jdate }}</div></div><b>{{ net|money }}</b></li>
+{% empty %}<li class="empty">هنوز حقوقی ثبت نشده.</li>{% endfor %}</ul></div>
+{% endblock %}

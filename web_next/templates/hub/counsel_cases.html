@@ -1,0 +1,19 @@
+{% extends "hub/counsel_base.html" %}
+{% block panel %}
+<div class="cp-title"><h2>پرونده‌ها</h2>
+<div class="seg"><a href="?st=open" class="{% if st == 'open' %}on{% endif %}">باز ({{ n.open|fa }})</a><a href="?st=closed" class="{% if st == 'closed' %}on{% endif %}">بسته‌شده ({{ n.closed|fa }})</a><a href="?st=all" class="{% if st == 'all' %}on{% endif %}">همه</a></div>
+<a class="btn sm" href="{% url 'hub:counsel_new' %}">{% icon "plus" 16 %} پرونده‌ی جدید</a></div>
+{% include "hub/_fbar.html" %}
+<div class="card" style="padding:6px 10px"><div class="table-wrap"><table class="tbl cd-table"><thead><tr><th>دانش‌آموز</th><th>کلاس</th><th>موضوع پرونده</th><th>اولویت</th><th>جلسات</th><th>آخرین جلسه</th><th>جلسه‌ی بعدی</th><th>پیگیری</th></tr></thead><tbody>
+{% for c in cases %}<tr onclick="location.href='{% url 'hub:counsel_student' c.student_id %}'" class="{% if not c.is_open %}closed{% endif %}">
+<td><a href="{% url 'hub:counsel_student' c.student_id %}"><b>{{ c.student.full_name }}</b></a>{% if c.student.has_special %} <span class="chip red" title="شرایط ویژه">ویژه</span>{% endif %}</td>
+<td>{{ c.student.grade }}{% if c.student.school_class %} · {{ c.student.school_class.name }}{% endif %}</td>
+<td>{{ c.title }}{% if not c.is_open %} <span class="chip">بسته</span>{% endif %}</td>
+<td>{% if c.priority == "urgent" %}<span class="chip red">فوری</span>{% elif c.priority == "watch" %}<span class="chip orange">نیاز به پیگیری</span>{% else %}<span class="muted">عادی</span>{% endif %}</td>
+<td><b>{{ c.n|fa }}</b></td>
+<td>{% if c.last %}{{ c.last|jdate }}{% else %}<span class="muted">—</span>{% endif %}</td>
+<td>{% if c.nxt %}<span class="chip blue">{{ c.nxt|jdate }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+<td>{% if c.follow_up_on %}<span class="{% if c.follow_up_on <= today %}chip red{% endif %}">{{ c.follow_up_on|jdate }}</span>{% else %}<span class="muted">—</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="8" class="cp-empty big">{% if st == "open" %}پرونده‌ی بازی نیست. با «پرونده‌ی جدید» یا از «ارجاع‌ها» شروع کنید.{% else %}موردی نیست.{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

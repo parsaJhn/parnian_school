@@ -1,0 +1,8 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>🗂️ دسته‌ها</h1></div></div>
+<form method="post" class="card row" style="gap:8px;flex-wrap:wrap">{% csrf_token %}<input name="emoji" placeholder="{{ m.emoji }}" maxlength="8" style="width:64px"><input name="name" required maxlength="60" placeholder="نام دسته‌ی جدید" style="flex:1;min-width:160px"><button class="btn">➕ افزودن</button></form>
+<ul class="list card">{% for c in cats %}<li><form method="post" class="row" style="gap:8px;flex:1;flex-wrap:wrap">{% csrf_token %}<input type="hidden" name="pk" value="{{ c.pk }}">
+<input name="emoji" value="{{ c.emoji }}" maxlength="8" style="width:64px"><input name="name" value="{{ c.name }}" maxlength="60" style="flex:1;min-width:140px"><span class="meta">{{ c.n|fa }} مورد</span><button class="btn sm ghost">ذخیره</button></form>
+{% if not c.n %}<form method="post" onsubmit="return confirm('این دسته حذف شود؟')">{% csrf_token %}<button class="btn sm ghost" name="delete" value="{{ c.pk }}">حذف</button></form>{% endif %}</li>{% endfor %}</ul>
+{% endblock %}

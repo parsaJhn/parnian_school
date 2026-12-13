@@ -1,0 +1,35 @@
+{% extends "app_base.html" %}
+{% block title %}خانه · {{ site.school_name }}{% endblock %}
+{% block content %}
+{% if is_birthday %}<div class="birthday">🎂<div><b>تولدت مبارک {{ user.first_name }}!</b><div class="small">همه‌ی خانواده‌ی {{ site.school_name }} برایت بهترین‌ها را آرزو می‌کنند 🎉</div></div></div>{% endif %}
+<div class="hello">
+  <span class="avatar big">{{ user.first_name|slice:":1" }}</span>
+  <div><h1 style="margin:0">{{ user.display_name }}</h1>
+    <div class="muted small">{{ today|jdate:"long" }}{% if user_title %} · {{ user_title }}{% endif %}</div></div>
+</div>
+{% if child_switch %}{% include "hub/_child_switch.html" %}{% endif %}
+{% include "hub/_punch_status.html" %}
+{% include "hub/_followups.html" %}
+{% if appts %}<a class="card appt-strip" href="{% url 'hub:counseling' %}"><b>قرارهای امروز و فردا</b>
+{% for a in appts %}<div class="meta">{{ a.starts_at|jtime }} · {{ a.label }}{% if a.student %} · {{ a.student.full_name }}{% endif %}</div>{% endfor %}</a>{% endif %}
+{% if kids %}<div class="kids-strip">{% for k in kids %}<span class="chip blue">👧 {{ k.first_name }} · {{ k.grade }}{% if k.school_class %} {{ k.school_class.name }}{% endif %}</span>{% endfor %}</div>{% endif %}
+{% for d in days %}<section class="td-box">{% if days|length > 1 or user.kind == "parent" %}<h2 class="sec-h">امروزِ {{ d.name }}</h2>{% else %}<h2 class="sec-h">امروز</h2>{% endif %}
+<div class="td-grid">
+<div class="card td-card"><h3>📚 کلاس‌های امروز</h3>{% for l in d.lessons %}<div class="td-l"><span class="td-t">{{ l.time }}</span><b>{{ l.subject }}</b>{% if l.teacher %}<small>{{ l.teacher }}</small>{% endif %}</div>{% empty %}<p class="muted small" style="margin:0">امروز کلاسی در برنامه نیست.</p>{% endfor %}</div>
+<div class="card td-card"><h3>📝 آزمون‌ها</h3>{% for q in d.quizzes %}{% if q.url %}<a class="td-i{% if q.open %} hot{% endif %}" href="{{ q.url }}">{% else %}<div class="td-i{% if q.open %} hot{% endif %}">{% endif %}<b>{{ q.title }}</b><small>{{ q.subject }} · {{ q.when }}</small>{% if q.open and q.url %}<span class="chip green">شروع</span>{% endif %}{% if q.url %}</a>{% else %}</div>{% endif %}{% empty %}<p class="muted small" style="margin:0">آزمونی پیش رو نیست ✓</p>{% endfor %}</div>
+<div class="card td-card"><h3>📒 تکالیف</h3>{% for h in d.hws %}{% if h.url %}<a class="td-i{% if h.late %} late{% endif %}" href="{{ h.url }}">{% else %}<div class="td-i{% if h.late %} late{% endif %}">{% endif %}<b>{{ h.title }}</b><small>{{ h.subject }} · مهلت: {{ h.when }}</small>{% if h.url %}</a>{% else %}</div>{% endif %}{% empty %}<p class="muted small" style="margin:0">تکلیف انجام‌نشده‌ای نیست ✓</p>{% endfor %}</div>
+</div></section>{% endfor %}
+{% if dash %}
+{% if figures %}<div class="dash-kpis">{% for k in figures %}{% if k.url %}<a class="dash-kpi {{ k.state }}" href="{{ k.url }}">{% else %}<div class="dash-kpi {{ k.state }}">{% endif %}<b>{{ k.value }}</b><small>{{ k.label }}</small>{% if k.sub %}<small>{{ k.sub }}</small>{% endif %}{% if k.url %}</a>{% else %}</div>{% endif %}{% endfor %}</div>{% endif %}
+<div class="{% if units %}grid g2{% endif %}" style="align-items:start">
+<div class="card"><h3 style="margin-top:0">منتظر اقدام شما</h3><div class="dash-wait">{% for e, text, url in waiting %}<a href="{{ url }}">{{ text }}</a>{% empty %}<p class="muted" style="margin:0">موردی منتظر شما نیست.</p>{% endfor %}</div></div>
+{% if units %}<div class="card"><h3 style="margin-top:0">مقایسه‌ی واحدها</h3><div class="table-wrap"><table class="dash-units"><thead><tr><th>واحد</th><th>دانش‌آموز</th><th>معلم</th><th>کلاس</th><th>حضور امروز</th>{% if units.0.debt %}<th>مانده‌ی شهریه</th>{% endif %}</tr></thead><tbody>
+{% for u in units %}<tr><td><b>{{ u.b.name }}</b></td><td>{{ u.students }}</td><td>{{ u.teachers }}</td><td>{{ u.classes }}</td><td>{{ u.attendance }}</td>{% if u.debt %}<td>{{ u.debt }}</td>{% endif %}</tr>{% endfor %}</tbody></table></div></div>{% endif %}
+</div>
+{% include "hub/_sections.html" %}
+{% elif sections %}{% for sec in sections %}<section class="app-sec"><h2 class="app-sec-h">{{ sec.emoji }} {{ sec.title }}</h2>
+<div class="app-grid">{% for t in sec.tiles %}{% include "hub/_app_tile.html" with t=t %}{% endfor %}</div></section>{% endfor %}
+{% else %}<div class="app-grid">
+  {% for t in tiles %}{% include "hub/_app_tile.html" with t=t %}{% endfor %}
+</div>{% endif %}
+{% endblock %}

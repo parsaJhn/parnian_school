@@ -1,0 +1,32 @@
+{% load ui %}<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>کارنامه · {{ s.full_name }}</title>
+<style>
+@page{size:A4;margin:14mm}
+body{font-family:Vazirmatn,Tahoma,sans-serif;color:#111;margin:0;font-size:13px}
+.ph{display:flex;justify-content:space-between;align-items:center;border-bottom:3px double #333;padding-bottom:8px;margin-bottom:12px}
+.ph h1{font-size:19px;margin:0}.ph .k{font-size:15px;font-weight:700}
+.info{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 18px;margin-bottom:14px;border:1px solid #bbb;border-radius:8px;padding:10px}
+.info div span{color:#555}
+table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:6px 8px;text-align:center}
+th{background:#f1f5f9}td.rc-sub{text-align:right;font-weight:700}tfoot td{background:#f8fafc;font-weight:700}
+.rc-chips{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.rc-chip{border:1px solid #ccc;border-radius:6px;padding:1px 6px}
+.rc-chip small{display:block;font-size:9px;color:#666}.muted{color:#888}
+.sign{display:flex;justify-content:space-between;margin-top:40px}.sign div{width:30%;text-align:center;border-top:1px solid #333;padding-top:6px}
+@media screen{body{max-width:820px;margin:20px auto}.noprint{text-align:center;margin:10px}}@media print{.noprint{display:none}}
+</style></head><body>
+<div class="noprint"><button onclick="window.print()">چاپ</button></div>
+<div class="ph"><h1>{{ site.school_name }}</h1><div class="k">{{ kind }}</div><div>سال تحصیلی {{ year|fa }}</div></div>
+<div class="info">
+<div><span>نام و نام خانوادگی:</span> <b>{{ s.full_name }}</b></div>
+<div><span>شماره دانش‌آموزی:</span> <b>{{ s.person_no|fa }}</b></div>
+<div><span>کد ملی:</span> {{ s.national_code|fa|default:"—" }}</div>
+<div><span>نام پدر:</span> {{ s.father_name|default:"—" }}</div>
+<div><span>کلاس:</span> {% if c %}{{ c.grade.name }} · {{ c.name }}{% endif %}</div>
+<div><span>معلم:</span> {{ teacher|default:"—" }}</div>
+<div><span>شعبه:</span> {{ s.branch.name }}</div>
+<div><span>نوع کارنامه:</span> {{ kind }}</div>
+<div><span>تاریخ چاپ:</span> {{ today|jdate }}</div>
+</div>
+{% include "hub/_rc_table.html" %}
+<div class="sign"><div>امضای معلم</div><div>امضای مدیر</div><div>مهر مدرسه</div></div>
+<script>window.addEventListener("load",()=>setTimeout(()=>window.print(),300));</script>
+</body></html>

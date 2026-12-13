@@ -1,0 +1,14 @@
+{% extends "hub/counsel_base.html" %}
+{% block panel %}
+<div class="page-head"><div><h1>جلسه‌ی جدید</h1><p class="sub">جلسه در تقویم شما ثبت می‌شود؛ اگر دانش‌آموز پرونده نداشته باشد، پرونده هم تشکیل می‌شود.</p></div></div>
+<form method="post" class="card">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+<div class="field"><label>دانش‌آموز</label><select name="student" id="ns-st"><option value="">— جلسه‌ی بدون دانش‌آموز (مثلاً جلسه با معلمان) —</option>
+{% for g, studs in groups %}<optgroup label="{{ g }}">{% for x in studs %}<option value="{{ x.pk }}" {% if s.pk == x.pk %}selected{% endif %}>{{ x.full_name }}</option>{% endfor %}</optgroup>{% endfor %}</select></div>
+<div class="grid g4"><div class="field"><label>تاریخ</label><input name="date" data-jdate value="{{ date }}"></div>
+<div class="field"><label>ساعت</label><input type="time" name="time" value="{{ time }}" required></div>
+<div class="field"><label>مدت (دقیقه)</label><input type="number" name="minutes" min="5" max="240" value="{{ minutes }}"></div>
+<div class="field"><label>جلسه با</label><select name="with_whom">{% for v, l in withs %}<option value="{{ v }}" {% if sel_with == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div></div>
+<div class="grid g2"><div class="field"><label>موضوع <span class="muted small">(برای جلسه‌ی بدون دانش‌آموز لازم است)</span></label><input name="title" value="{{ title }}" maxlength="160"></div>
+<div class="field"><label>مکان (اختیاری)</label><input name="place" value="{{ place }}" maxlength="80"></div></div>
+<div class="row"><button class="btn">ثبت جلسه</button><a class="btn ghost" href="{{ back_url }}">انصراف</a></div></form>
+{% endblock %}

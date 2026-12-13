@@ -1,0 +1,11 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>🎥 کلاس آنلاین</h1></div>
+{% if not show_form %}<a class="btn" href="?new=1">＋ کلاس آنلاین جدید</a>{% endif %}</div>
+{% if show_form %}<form method="post" class="card" novalidate>{% csrf_token %}<h3>کلاس آنلاین جدید</h3>{% include "_form.html" with one_col=1 %}
+<div class="row" style="gap:8px"><button class="btn">ساخت و اطلاع به دانش‌آموزان</button><a class="btn ghost" href="{% url 'hub:online' %}">انصراف</a></div></form>{% endif %}
+{% include "hub/_picker.html" %}
+{% if picker.mode != "pick" %}{% include "hub/_mosaic.html" with empty="کلاس آنلاینی برنامه‌ریزی نشده." %}
+{% if past %}<div class="mosaic-head"><h3>کلاس‌های برگزارشده</h3></div>{% include "hub/_mosaic.html" with tiles=past %}{% endif %}{% endif %}
+{% endblock %}
+{% block scripts %}{% include "hub/_cdown.html" %}{% endblock %}

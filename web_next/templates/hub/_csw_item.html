@@ -1,0 +1,3 @@
+<a class="csw-item st-{{ se.status }}" href="{% if se.case_id %}{% url 'hub:counsel_student' se.case.student_id %}{% else %}{% url 'hub:counsel_session' se.pk %}{% endif %}">
+<b>{% if se.time %}{{ se.time|time:"H:i"|fa }} {% endif %}{% if se.case_id %}{{ se.case.student.full_name }}{% else %}{{ se.label }}{% endif %}</b>
+<small>{% if se.case_id %}{{ se.case.student.grade }}{% if se.case.student.school_class %} {{ se.case.student.school_class.name }}{% endif %} · {% endif %}{{ se.minutes|fa }} دقیقه{% if supervisor and se.counselor_id != user.pk %} · {{ se.counselor.last_name }}{% endif %}{% if se.status != "planned" %} · {{ se.get_status_display }}{% endif %}</small></a>

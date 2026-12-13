@@ -1,0 +1,15 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>ارسال دوباره‌ی «{{ src.title }}»</h1><p class="sub">{{ src.subject }} · {{ src.get_kind_display }} · {{ questions|length|fa }} سؤال</p></div></div>
+<form method="post" class="card">{% csrf_token %}
+<label class="rc-label">برای کدام کلاس‌ها؟</label>
+<div class="check-grid">{% for c in classes %}<label class="check-pill"><input type="checkbox" name="classes" value="{{ c.pk }}"> {{ c.grade }} {{ c.name }}</label>{% empty %}<p class="muted">کلاسی برای شما ثبت نشده.</p>{% endfor %}</div>
+<div class="grid g3" style="margin-top:12px">
+<div class="field"><label>ثبت در کدام کارنامه؟ *</label><select name="category" required>{% for v, l in categories %}<option value="{{ v }}" {% if v == src.category %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div class="field"><label>تاریخ شروع</label><input name="open_date" data-jdate required></div>
+<div class="field"><label>ساعت شروع</label><input type="time" name="open_time" value="08:00"></div>
+<div class="field"><label>تاریخ پایان</label><input name="close_date" data-jdate required></div>
+<div class="field"><label>ساعت پایان</label><input type="time" name="close_time" value="20:00"></div></div>
+<button class="btn block" style="margin-top:12px">ارسال به دانش‌آموزان</button></form>
+<div class="card"><h3>پیش‌نمایش سؤال‌ها</h3><ol>{% for q in questions %}<li style="margin-bottom:10px;white-space:pre-line">{{ q.text }}{% if q.choices.all %}<ul class="bank-choices">{% for c in q.choices.all %}<li class="{% if c.is_correct %}ok{% endif %}">{{ c.text }}</li>{% endfor %}</ul>{% endif %}</li>{% endfor %}</ol></div>
+{% endblock %}

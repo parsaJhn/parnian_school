@@ -1,0 +1,9 @@
+{% extends "public/public_base.html" %}
+{% block content %}
+<div class="page-head"><h1>📍 آدرس</h1></div>
+<div class="card"><div class="row">{% icon "pin" 20 %} <b>{{ site.school_name }}</b></div><p>{{ site.address|linebreaksbr }}</p>
+{% if site.phone %}<p class="row">{% icon "phone" 18 %} <span dir="ltr">{{ site.phone }}</span></p>{% endif %}
+{% include "public/_map.html" with m=main %}</div>
+<div class="grid g3" style="margin-top:14px">{% for b in branches %}<div class="card"><h3>{{ b.b.name }}</h3><p class="muted small">{{ b.b.address|default:"—"|linebreaksbr }}</p>{% if b.b.phone %}<div class="small" dir="ltr" style="text-align:right">{{ b.b.phone }}</div>{% endif %}
+{% include "public/_map.html" with m=b.map %}</div>{% endfor %}</div>
+{% endblock %}

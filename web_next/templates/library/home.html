@@ -1,0 +1,9 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>{{ m.emoji }} {{ m.title }}</h1></div></div>
+<form method="get" action="{% url ns|add:':catalog' %}" class="lib-search"><input name="q" placeholder="{% if kind == 'book' %}نام کتاب، نویسنده یا موضوع…{% else %}نام وسیله یا موضوع… (مثلاً میکروسکوپ){% endif %}"><button class="btn">🔎</button></form>
+{% include "hub/_cats.html" %}
+{% if desk %}<h3 class="lib-h">🗝️ مدیریت {{ m.title }}</h3>{% include "hub/_cats.html" with cats=desk %}
+<div class="card"><div class="card-head"><h3 style="margin:0">⏰ دیرکردها</h3><span class="chip {% if overdue %}red{% else %}green{% endif %}">{{ overdue|length|fa }}</span></div>
+{% include "library/_late.html" with rows=overdue tab="late" %}</div>{% endif %}
+{% endblock %}

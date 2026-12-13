@@ -1,0 +1,19 @@
+{% extends "finance/_base.html" %}
+{% block title %}معوقات قبلی{% endblock %}
+{% block finance %}
+<div class="page-head"><div><h1>معوقات قبلی از LIMS</h1><p class="sub">بدهی‌های شهریه‌ی سال‌های قبل و چک‌های برگشتی ثبت‌شده در LIMS. تا وقتی شما «ثبت در حساب» نزنید، در دفاتر نیستند. {{ n|fa }} مورد · {{ total|money }} ریال</p></div>{% include "_export.html" %}</div>
+<div class="seg" style="margin-bottom:10px">{% for v, l in states %}<a href="?state={{ v }}" class="{% if st == v %}on{% endif %}">{{ l }}</a>{% endfor %}<a href="?state=" class="{% if not st %}on{% endif %}">همه</a></div>
+<form class="filters"><input type="hidden" name="state" value="{{ st }}">
+<select name="kind"><option value="">بدهی و چک</option><option value="debt" {% if request.GET.kind == 'debt' %}selected{% endif %}>فقط بدهی‌ها</option><option value="bounced" {% if request.GET.kind == 'bounced' %}selected{% endif %}>فقط چک‌های برگشتی</option></select>
+<select name="match"><option value="">همه</option><option value="yes" {% if request.GET.match == 'yes' %}selected{% endif %}>دانش‌آموزان فعلی</option><option value="no" {% if request.GET.match == 'no' %}selected{% endif %}>در سامانه نیست (قدیمی)</option></select>
+<button class="btn sm">نمایش</button></form>
+<div class="card table-wrap"><table><thead><tr><th>نام</th><th>کلاس / چک</th><th>مانده</th><th class="hide-sm">تلفن</th><th>وضعیت</th>{% if 'finance.edit' in perms %}<th>اقدام</th>{% endif %}</tr></thead><tbody>
+{% for i in items %}<tr><td><b>{% if i.student %}<a href="{% url 'finance:student' i.student_id %}">{{ i.name }}</a>{% else %}{{ i.name }}{% endif %}</b>
+<div class="tiny muted">{% if i.student %}{{ i.student.branch }}{% else %}در سامانه نیست{% endif %}{% if i.national_code %} · {{ i.national_code|fa }}{% endif %}{% if i.father_name %} · پدر: {{ i.father_name }}{% endif %}</div></td>
+<td class="small">{% if i.kind == 'bounced' %}چک برگشتی {{ i.cheque_no|fa }} · {{ i.due_date|jdate }}{% else %}{{ i.class_name }} ({{ i.class_code|fa }}){% endif %}</td>
+<td><b>{{ i.amount|money }}</b></td><td class="hide-sm small">{{ i.phones|fa }}</td><td><span class="chip {% if i.state == 'posted' %}blue{% elif i.state == 'collected' %}green{% elif i.state == 'dismissed' %}{% else %}orange{% endif %}">{{ i.get_state_display }}</span>{% if i.note %}<div class="tiny muted">{{ i.note }}</div>{% endif %}</td>
+{% if 'finance.edit' in perms %}<td>{% if i.state == 'pending' %}<form method="post" class="row" style="gap:4px;flex-wrap:nowrap">{% csrf_token %}<input type="hidden" name="item" value="{{ i.pk }}">
+<select name="act" style="max-width:150px">{% if i.student and i.kind == 'debt' %}<option value="post">ثبت در حساب دانش‌آموز</option>{% endif %}<option value="collected">وصول/تسویه شده</option><option value="dismissed">نامعتبر</option></select>
+<input name="note" placeholder="یادداشت" style="max-width:120px"><button class="btn sm" onclick="return confirm('ثبت شود؟')">ثبت</button></form>{% endif %}</td>{% endif %}</tr>
+{% empty %}<tr><td colspan="6" class="empty">موردی نیست.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>🛠️ قالب فرم‌ها</h1><p class="sub">فرم جدید بسازید یا فرم‌های آماده را تغییر دهید.</p></div><a class="btn sm" href="{% url 'workflow:tpl_new' %}">➕ قالب جدید</a></div>
+{% for cat, items in groups %}<div class="card"><h3 style="margin-top:0">{{ cat }}</h3><ul class="list">{% for t in items %}<li style="flex-wrap:wrap">
+<span style="font-size:22px">{{ t.icon }}</span><div style="flex:1;min-width:180px"><b>{{ t.title }}</b>{% if not t.is_active %} <span class="chip">غیرفعال</span>{% endif %}{% if t.confidential %} <span class="chip red">محرمانه</span>{% endif %}{% if t.parent_visible %} <span class="chip green">ولی می‌بیند</span>{% endif %}
+<div class="meta">{{ t.fields|length|fa }} فیلد · تأیید: {% for a in t.approvers %}{{ role_label|get_item:a }}{% if not forloop.last %} ← {% endif %}{% empty %}ندارد{% endfor %}</div></div>
+<a class="btn sm ghost" href="{% url 'workflow:tpl_edit' t.pk %}">ویرایش</a>
+<form method="post">{% csrf_token %}<button class="btn sm ghost" name="copy" value="{{ t.pk }}">کپی</button></form>
+<form method="post">{% csrf_token %}<button class="btn sm ghost" name="toggle" value="{{ t.pk }}">{% if t.is_active %}غیرفعال کن{% else %}فعال کن{% endif %}</button></form>
+</li>{% endfor %}</ul></div>{% endfor %}
+{% endblock %}

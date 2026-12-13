@@ -1,0 +1,15 @@
+{% extends "public/public_base.html" %}
+{% block title %}{% if mode == 'reset' %}فراموشی رمز{% else %}ثبت‌نام{% endif %}{% endblock %}
+{% block content %}
+<div class="auth"><form method="post" class="card" novalidate>{% csrf_token %}
+  <h2>{% if mode == 'reset' %}فراموشی رمز{% else %}ثبت‌نام و ساخت رمز{% endif %}</h2>
+  <ul class="small muted verify-help">
+    <li><b>دانش‌آموز و زبان‌آموز:</b> کد ملی خودت + موبایل پدر یا مادر</li>
+    <li><b>پرسنل:</b> کد ملی + موبایل خودتان</li>
+    <li><b>والدین:</b> کد ملی خودتان + موبایل خودتان (همان که در پرونده‌ی فرزند ثبت شده)</li>
+  </ul>
+  {% include "_form.html" with one_col=1 %}
+  <button class="btn block">ارسال کد تأیید</button>
+  <p class="small" style="text-align:center;margin:14px 0 0"><a href="{% url 'core:login' %}">بازگشت به ورود</a></p>
+</form></div>
+{% endblock %}

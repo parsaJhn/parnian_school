@@ -1,0 +1,14 @@
+{% extends "public/public_base.html" %}
+{% load static %}
+{% block title %}{{ site.school_name }}{% endblock %}
+{% block main_class %}{% endblock %}
+{% block content %}
+<div class="scene" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="orb o1"></i><i class="orb o3"></i></div>
+<section class="welcome">
+  <img class="welcome-logo" src="{% static 'img/login/logo.webp' %}" alt="{{ site.school_name }}" width="520" height="347">
+  <div class="welcome-bot"><img src="{% static 'img/login/robot.webp' %}" alt="" width="258" height="420"><i></i></div>
+  <a class="welcome-go" href="{% url 'core:login' %}">ورود به سامانه <span>‹</span></a>
+  <nav class="welcome-links"><a href="{% url 'public:address' %}">آدرس</a><a href="{% url 'public:register' %}">درخواست ثبت‌نام</a>
+    <a href="{% url 'public:suggestion' %}">پیشنهاد و نظر</a></nav>
+</section>
+{% endblock %}

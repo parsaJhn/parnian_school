@@ -1,0 +1,39 @@
+{% extends "finance/_base.html" %}
+{% block title %}امور مالی{% endblock %}
+{% block finance %}
+<div class="page-head"><div><h1>امور مالی</h1></div>
+{% if 'finance.edit' in perms %}<div class="row">
+<a class="btn" href="{% url 'finance:students' %}">{% icon "plus" 16 %} ثبت دریافت</a>
+<a class="btn ghost" href="{% url 'finance:charge_group' %}">شهریه‌ی گروهی</a>
+<a class="btn ghost" href="{% url 'finance:expenses' %}?new=1">ثبت هزینه</a>
+<a class="btn ghost" href="{% url 'finance:voucher_new' %}">سند دستی</a>
+<a class="btn ghost" href="{% url 'finance:online_payments' %}">💳 پرداخت‌های اینترنتی</a></div>{% endif %}</div>
+
+{% if nocharge_n %}<div class="card announce" style="border-inline-start:4px solid var(--warn);margin-bottom:14px">
+<div style="flex:1"><b>شهریه‌ی {{ nocharge_n|fa }} دانش‌آموز هنوز تعریف نشده</b>
+<div class="small muted">این دانش‌آموزان {{ nocharge_paid|money }} ریال پیش‌پرداخت داده‌اند ولی شهریه‌ای برایشان ثبت نشده (در هانا فقط شهریه‌ی پایه‌ی چهارم تا ششم تعریف شده بود). تا شهریه‌ی هر پایه ثبت نشود، این مبلغ در درصد وصول حساب نمی‌شود.</div></div>
+{% if 'finance.edit' in perms %}<a class="btn" href="{% url 'finance:charge_group' %}">ثبت شهریه‌ی پایه‌ها</a>{% endif %}
+<a class="btn ghost" href="{% url 'finance:students' %}?only=nocharge">فهرست</a></div>{% endif %}
+
+<div class="grid g2">
+<div class="card" style="display:flex;gap:18px;align-items:center">{% include "_ring.html" with pct=pct label="وصول شهریه" color="#30d158" %}
+<div style="flex:1"><div class="kpi-label">شهریه‌ی ثبت‌شده (خالص) · {{ n_charged|fa }} از {{ n_students|fa }} دانش‌آموز</div><div class="kpi">{{ net|money }}</div>
+<div class="row small" style="margin-top:6px"><span>دریافتی: <b style="color:#1f9d45">{{ paid|money }}</b></span><span>مانده‌ی بدهی: <b style="color:var(--bad)">{{ rest|money }}</b></span>{% if credit %}<span>بستانکار: <b>{{ credit|money }}</b></span>{% endif %}</div>
+<a class="small" href="{% url 'finance:students' %}?only=debtors">{{ debtors_n|fa }} بدهکار ←</a></div></div>
+<div class="grid g3" style="gap:10px">
+<div class="card"><div class="kpi-label">دریافت امروز</div><div class="kpi" style="font-size:20px">{{ today_pay|money }}</div></div>
+<div class="card"><div class="kpi-label">دریافت این ماه</div><div class="kpi" style="font-size:20px;color:#1f9d45">{{ month_pay|money }}</div></div>
+<div class="card"><div class="kpi-label">هزینه‌ی این ماه</div><div class="kpi" style="font-size:20px">{{ month_exp|money }}</div></div></div></div>
+
+<div class="grid g3" style="margin-top:14px">
+<div class="card"><h3>موجودی صندوق و بانک</h3><ul class="list">{% for ma, bal in cash %}<li><a href="{% url 'finance:reports' %}?r=cashbook&money={{ ma.pk }}">{{ ma.name }}</a><span class="meta">{{ ma.get_kind_display }}</span><span class="spacer"></span><b>{{ bal|money }}</b></li>{% endfor %}</ul></div>
+<div class="card"><h3>وصول به تفکیک شعبه</h3><ul class="list">{% for b in branches %}<li><div style="flex:1"><b>{{ b.b.name }}</b>
+{% if b.net %}<div class="bar" style="margin-top:6px"><span style="width:{% if b.pct > 100 %}100{% else %}{{ b.pct|default:0 }}{% endif %}%"></span></div><div class="meta">{{ b.paid|money }} از {{ b.net|money }} · شهریه برای {{ b.with_tuition|fa }} از {{ b.students|fa }} نفر</div>
+{% else %}<div class="meta">شهریه‌ای ثبت نشده{% if b.nocharge_paid %} · پیش‌پرداخت {{ b.nocharge_paid|money }}{% endif %}</div>{% endif %}</div>
+<b>{% if b.pct is not None %}{{ b.pct|fa }}٪{% else %}—{% endif %}</b></li>{% empty %}<li class="muted">—</li>{% endfor %}</ul></div>
+<div class="card"><div class="card-head"><h3 style="margin:0">چک‌های سررسیدشده و ۱۴ روز آینده</h3><a class="small" href="{% url 'finance:cheques' %}">همه ←</a></div>
+{% if cheques_overdue %}<p class="small" style="color:var(--bad);margin:4px 0">{{ cheques_overdue|fa }} چک سررسیدش گذشته و هنوز وصول ثبت نشده.</p>{% endif %}
+<ul class="list">{% for c in cheques_due %}<li><span class="chip {% if c.due_date < today %}red{% else %}orange{% endif %}">{{ c.due_date|jdate }}</span><span class="small">{% if c.student %}{{ c.student }}{% elif c.party %}{{ c.party }}{% else %}{{ c.owner|default:"نامشخص" }}{% endif %}</span><span class="spacer"></span><b>{{ c.amount|money }}</b></li>{% empty %}<li class="muted">چکی در راه نیست.</li>{% endfor %}</ul></div></div>
+<div class="card" style="margin-top:14px"><div class="card-head"><h3 style="margin:0">آخرین دریافت‌ها</h3><a class="small" href="{% url 'finance:receipts' %}">همه ←</a></div>
+<ul class="list">{% for p in recent %}<li><span class="chip">{{ p.get_method_display }}</span><a href="{% url 'finance:student' p.student_id %}">{{ p.student.full_name }}</a><span class="meta">رسید {{ p.receipt_no|default:"—"|fa }} · {{ p.date|jdate }}</span><span class="spacer"></span><b>{{ p.amount|money }}</b></li>{% empty %}<li class="muted">هنوز دریافتی ثبت نشده.</li>{% endfor %}</ul></div>
+{% endblock %}

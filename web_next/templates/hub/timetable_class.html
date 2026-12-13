@@ -1,0 +1,10 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>برنامه‌ی {{ c.grade }} {{ c.name }}</h1><p class="sub">{{ c.branch }}{% if c.homeroom_teacher %} · معلم اصلی: {{ c.homeroom_teacher }}{% endif %}</p></div>
+{% if matrix.n %}<button class="btn ghost no-print" type="button" onclick="window.print()">چاپ</button>{% endif %}</div>
+{% include "hub/_week_matrix.html" with grid=matrix %}
+{% if can %}<details class="card no-print" style="margin-top:12px"><summary><b>ویرایش زنگ‌ها (حذف یا افزودن)</b></summary>
+{% include "hub/_week.html" with grid=grid edit=can %}</details>{% endif %}
+{% if can %}<form method="post" class="card no-print" novalidate>{% csrf_token %}<h3>＋ افزودن زنگ</h3>{% include "_form.html" %}<button class="btn">افزودن</button></form>{% endif %}
+{% include "hub/_week_print.html" %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>🚪 محل‌ها</h1><p class="sub">کلاس‌ها، دفتر، سایت، انبار…</p></div></div>
+<form method="post" class="card">{% csrf_token %}<h3 style="margin-top:0">محل جدید</h3>{% include "_form.html" %}<button class="btn">افزودن</button></form>
+<div class="card"><ul class="list">{% for r in items %}<li><form method="post" class="row" style="gap:6px;flex:1;flex-wrap:wrap">{% csrf_token %}<input type="hidden" name="pk" value="{{ r.pk }}">
+<select name="branch">{% for b in branches %}<option value="{{ b.pk }}" {% if b.pk == r.branch_id %}selected{% endif %}>{{ b.name }}</option>{% endfor %}</select>
+<input name="name" value="{{ r.name }}" style="flex:1;min-width:120px"><select name="kind">{% for v, l in kinds %}<option value="{{ v }}" {% if v == r.kind %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+<input name="sort_order" value="{{ r.sort_order }}" style="width:60px"><span class="meta">{{ r.n|fa }} قلم</span><button class="btn sm ghost">ذخیره</button>
+{% if not r.n %}<button class="btn sm ghost" name="delete" value="1">حذف</button>{% endif %}</form></li>{% empty %}<li class="empty">محلی ثبت نشده.</li>{% endfor %}</ul></div>
+{% endblock %}

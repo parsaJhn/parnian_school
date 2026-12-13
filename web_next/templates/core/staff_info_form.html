@@ -1,0 +1,7 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>{% if mine %}ویرایش اطلاعات من{% else %}ویرایش اطلاعات {{ s.full_name }}{% endif %}</h1>
+<p class="muted small">{% if level == "self" %}شماره‌ی تماس، آدرس و اطلاعات شخصی خود را به‌روز کنید. نام، کد ملی، نقش و اطلاعات بانکی را دفتر مدرسه ثبت می‌کند.{% else %}نقش، کد ملی و اطلاعات بانکی فقط با مدیر کل یا موسس تغییر می‌کند.{% endif %}</p></div></div>
+<form method="post" novalidate class="card">{% csrf_token %}{% include "_form.html" %}
+<div class="row" style="margin-top:14px"><button class="btn">ذخیره</button><a class="btn ghost" href="{{ back_url }}">انصراف</a></div></form>
+{% endblock %}

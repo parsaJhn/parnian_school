@@ -1,0 +1,10 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="card" style="text-align:center;max-width:420px;margin:20px auto;border:3px dashed #f59e0b">
+<div style="font-size:44px">🏦</div><h2 style="margin:6px 0">بانک آزمایشی</h2>
+<p class="small muted">این صفحه شبیه‌ساز درگاه است؛ پول واقعی جابه‌جا نمی‌شود.</p>
+<div class="kpi" style="margin:14px 0">{{ op.amount|money }} ریال</div>
+<a class="btn block ok" href="{{ cb }}?Authority={{ authority }}&Status=OK">✅ پرداخت موفق</a>
+<a class="btn block ghost" style="margin-top:8px" href="{{ cb }}?Authority={{ authority }}&Status=NOK">انصراف از پرداخت</a>
+</div>
+{% endblock %}

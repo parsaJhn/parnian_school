@@ -1,0 +1,11 @@
+{% extends "finance/_base.html" %}
+{% block title %}حقوق {{ run.month }}/{{ run.year }}{% endblock %}
+{% block finance %}
+<div class="page-head"><div><h1>حقوق ماه {{ run.month|fa }} سال {{ run.year|fa }}</h1><p class="sub">{{ run.branch|default:"کل مجموعه" }} · پرداخت {{ run.pay_date|jdate }} از {{ run.money_account|default:"" }}{% if run.voucher %} · <a href="{% url 'finance:voucher' run.voucher.pk %}">سند {{ run.voucher.number|fa }}</a>{% endif %}</p></div>
+<div class="row">{% if 'finance.edit' in perms %}<a class="btn ghost" href="{% url 'finance:payroll_edit' run.pk %}">ویرایش</a>
+<form method="post" onsubmit="return confirm('حقوق این ماه و سند آن حذف شود؟')">{% csrf_token %}<button class="btn ghost" name="delete" value="1" style="color:var(--bad)">حذف</button></form>{% endif %}
+<button class="btn ghost" onclick="window.print()">چاپ</button>{% include "_export.html" %}</div></div>
+<div class="card table-wrap"><table><thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr></thead><tbody>
+{% for r in rows %}<tr>{% for v in r %}<td>{{ v|cell }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+<tfoot><tr>{% for v in totals %}<th>{{ v|cell }}</th>{% endfor %}</tr></tfoot></table></div>
+{% endblock %}

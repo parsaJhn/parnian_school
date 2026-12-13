@@ -1,0 +1,9 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>🪑 {% if a %}{{ a.name }}{% else %}وسیله‌ی جدید{% endif %}</h1></div></div>
+<form method="post" class="card">{% csrf_token %}{% include "_form.html" %}
+<p class="tiny muted">برای جابه‌جایی، «محل» را عوض کنید؛ سابقه‌ی جابه‌جایی نگه داشته می‌شود.</p>
+<button class="btn">ذخیره</button>
+{% if a %}<button class="btn ghost" name="delete" value="1" onclick="return confirm('این وسیله از فهرست اموال حذف شود؟')" style="margin-inline-start:8px">حذف</button>{% endif %}</form>
+{% if logs %}<div class="card"><h3 style="margin-top:0">🕰️ سابقه</h3><ul class="list">{% for l in logs %}<li class="small">{{ l.at|jdate }} {{ l.at|jtime }} — {{ l.text }} <span class="meta">{{ l.user.display_name }}</span></li>{% endfor %}</ul></div>{% endif %}
+{% endblock %}

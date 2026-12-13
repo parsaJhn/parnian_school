@@ -1,0 +1,8 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>⬆️ ورود اموال از اکسل</h1></div></div>
+<form method="post" enctype="multipart/form-data" class="card">{% csrf_token %}
+<p>ستون‌های فایل به همین ترتیب: <b>شعبه، محل، شماره‌ی اموال، وسیله، تعداد، وضعیت، توضیحات</b> (ردیف اول عنوان است).</p>
+<p class="small muted">آسان‌ترین راه: از صفحه‌ی اموال «⬇️ اکسل» را بگیرید، ردیف‌ها را اضافه یا اصلاح کنید و همان فایل را این‌جا بدهید. اگر شماره‌ی اموال تکراری باشد، همان ردیف به‌روز می‌شود. نام شعبه باید دقیقاً مثل سامانه باشد؛ محل‌های جدید خودکار ساخته می‌شوند. وضعیت: سالم / ناسالم / در تعمیر / اسقاط / خارج‌شده.</p>
+<input type="file" name="file" accept=".xlsx" required> <button class="btn">ورود</button></form>
+{% endblock %}

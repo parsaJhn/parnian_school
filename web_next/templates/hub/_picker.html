@@ -1,0 +1,8 @@
+{% if picker.bar %}<form method="get" class="fbar" data-autosubmit>
+  {% if picker.bar.branches %}<label><span>شعبه</span><select name="branch"><option value="">همه‌ی شعبه‌ها</option>{% for b in picker.bar.branches %}<option value="{{ b.pk }}" {% if picker.bar.b == b.pk %}selected{% endif %}>{{ b.name }}</option>{% endfor %}</select></label>{% endif %}
+  {% if picker.bar.grades %}<label><span>پایه</span><select name="grade"><option value="">همه‌ی پایه‌ها</option>{% for g in picker.bar.grades %}<option value="{{ g.pk }}" {% if picker.bar.g == g.pk %}selected{% endif %}>{{ g }}</option>{% endfor %}</select></label>{% endif %}
+  <label><span>کلاس</span><select name="class"><option value="">{% if picker.bar.allow_all %}همه‌ی کلاس‌ها ({{ picker.bar.n|fa }}){% else %}انتخاب کلاس…{% endif %}</option>{% for c in picker.bar.classes %}<option value="{{ c.pk }}" {% if picker.bar.c == c.pk %}selected{% endif %}>{{ c.grade }} {{ c.name }}</option>{% endfor %}</select></label>
+  {% if picker.bar.b or picker.bar.g or picker.bar.c %}<a class="fbar-reset" href="?">✕ همه</a>{% endif %}
+  <noscript><button class="btn sm">نمایش</button></noscript>
+</form>{% endif %}
+{% if picker.mode == "pick" %}{% include "hub/_mosaic.html" with tiles=picker.tiles %}{% endif %}

@@ -1,0 +1,24 @@
+[Unit]
+Description=Parnian school site (gunicorn)
+After=network.target
+
+[Service]
+User=parnian
+Group=www-data
+EnvironmentFile=/etc/parnian.env
+WorkingDirectory=@APP@/web
+RuntimeDirectory=parnian
+ExecStart=@APP@/venv/bin/gunicorn parnian.wsgi:application --bind unix:/run/parnian/gunicorn.sock --umask 007 \
+  --workers 3 --threads 4 --worker-class gthread --timeout 120 --max-requests 2000 --max-requests-jitter 200 \
+  --access-logfile - --error-logfile @APP@/data/app/logs/gunicorn.log
+Restart=always
+RestartSec=3
+# hardening: the app can only write its data folders
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=@APP@/data @APP@/backups /run/parnian
+
+[Install]
+WantedBy=multi-user.target

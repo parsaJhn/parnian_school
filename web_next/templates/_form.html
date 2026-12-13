@@ -1,0 +1,5 @@
+{% if form.non_field_errors %}<ul class="errorlist" style="margin-bottom:12px">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+<div class="{% if one_col %}{% else %}form-grid{% endif %}">
+{% for field in form.visible_fields %}{% include "_field.html" with full=field.field.widget.attrs.full %}{% endfor %}
+</div>
+{% for h in form.hidden_fields %}{{ h }}{% endfor %}

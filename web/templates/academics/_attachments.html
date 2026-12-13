@@ -1,0 +1,8 @@
+{% if hw.attachments.all or hw.link %}<div class="attach">
+{% for a in hw.attachments.all %}
+  {% if a.kind == "image" %}<a href="{{ a.file.url }}" target="_blank" rel="noopener"><img src="{{ a.file.url }}" alt="{{ a.original_name }}" loading="lazy"></a>
+  {% elif a.kind == "audio" %}<audio controls preload="none" src="{{ a.file.url }}"></audio>
+  {% else %}<a class="btn sm ghost" href="{{ a.file.url }}" target="_blank" rel="noopener">{% icon "report" 16 %} {{ a.original_name|truncatechars:28 }}</a>{% endif %}
+{% endfor %}
+{% if hw.link %}<a class="btn sm ghost" href="{{ hw.link }}" target="_blank" rel="noopener">{% icon "link" 16 %} لینک تکلیف</a>{% endif %}
+</div>{% endif %}

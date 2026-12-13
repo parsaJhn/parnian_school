@@ -1,0 +1,10 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><h1>کلاس‌های آنلاین</h1></div>
+{% for o in items %}<div class="card"><div class="row">
+<span class="hw-icon" style="background:linear-gradient(145deg,#bf5af2,#7d3cff)">{% icon "video" 26 %}</span>
+<div class="oc-main"><h3 style="margin:0">{{ o.title }}</h3><div class="meta">{{ o.starts_at|jdate:"long" }} · ساعت {{ o.starts_at|jtime }} · {{ o.duration_minutes|fa }} دقیقه</div></div>
+<div class="oc-side">{% if o.starts_at > now %}<div class="countdown" data-at="{{ o.starts_at.isoformat }}"></div>{% else %}<span class="chip green">در حال برگزاری</span>{% endif %}
+{% if o.link %}<a class="btn ok join" href="{{ o.link }}" target="_blank" rel="noopener" style="margin-top:8px;width:100%" {% if o.starts_at > now %}hidden{% endif %}>ورود به کلاس</a>{% endif %}</div>
+</div></div>{% empty %}<div class="card empty">کلاس آنلاینی برایت برنامه‌ریزی نشده.</div>{% endfor %}
+{% endblock %}

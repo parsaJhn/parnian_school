@@ -1,0 +1,13 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>تکالیف</h1></div><button class="btn" data-open="dlg-hw">{% icon "plus" 18 %} تکلیف جدید</button></div>
+{% include "hub/_picker.html" %}
+{% if picker.mode != "pick" %}{% include "hub/_mosaic.html" with empty="هنوز تکلیفی نداده‌اید." %}
+{% if past %}<div class="mosaic-head"><h3>تکالیف گذشته</h3></div>{% include "hub/_mosaic.html" with tiles=past %}{% endif %}{% endif %}
+<dialog id="dlg-hw"><form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}<div class="dialog-head"><h3 style="margin:0">تکلیف جدید</h3><button type="button" class="icon-btn" data-close>{% icon "x" 20 %}</button></div>
+<div class="dialog-body">{% include "_form.html" with one_col=1 %}
+<div class="field"><label>پیوست (عکس، PDF یا صدا — حداکثر ۱۰ فایل، هر کدام تا ۲۰ مگابایت)</label>
+<input type="file" name="files" multiple accept="image/*,application/pdf,audio/*,.m4a,.ogg,.opus,.amr"><div class="help">تکلیف می‌تواند فقط یک عکس باشد؛ در این صورت «شرح» را خالی بگذارید.</div></div>
+<button class="btn block">ثبت و اطلاع به دانش‌آموزان</button></div></form></dialog>
+{% if form.errors %}<script>document.addEventListener("DOMContentLoaded",()=>document.getElementById("dlg-hw").showModal())</script>{% endif %}
+{% endblock %}

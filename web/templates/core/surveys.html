@@ -1,0 +1,25 @@
+{% extends "app_base.html" %}
+{% block title %}نظرسنجی{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>نظرسنجی</h1></div>
+{% if can_make %}<a class="btn" href="{% url 'core:survey_new' %}">{% icon "plus" 18 %} نظرسنجی جدید</a>{% endif %}</div>
+<div class="seg" style="margin-bottom:14px"><a href="?tab=todo" class="{% if tab == 'todo' %}on{% endif %}">برای پاسخ{% if todo %} ({{ todo|length|fa }}){% endif %}</a>
+{% if can_make %}<a href="?tab=mine" class="{% if tab == 'mine' %}on{% endif %}">ساخته‌شده توسط من ({{ mine|length|fa }})</a>{% endif %}</div>
+
+{% if tab == 'mine' and can_make %}
+<div class="card"><ul class="list">{% for s in mine %}
+<li><span class="chip {% if s.is_open %}blue{% endif %}">{% if s.is_open %}باز{% else %}بسته{% endif %}</span>
+<div style="flex:1"><a href="{% url 'core:survey_results' s.pk %}"><b>{{ s.title }}</b></a>
+<div class="meta">برای {{ s.audience_text|default:"—" }} · {{ s.created_at|jdate }}{% if s.closes_on %} · مهلت {{ s.closes_on|jdate }}{% endif %}</div>
+<div class="bar" style="margin-top:6px"><span style="width:{{ s.pct }}%"></span></div></div>
+<div style="text-align:center"><b>{{ s.n_resp|fa }} از {{ s.n_rec|fa }}</b><div class="meta">رأی داده‌اند</div></div>
+<a class="btn sm" href="{% url 'core:survey_results' s.pk %}">نتایج</a></li>
+{% empty %}<li class="empty">هنوز نظرسنجی نساخته‌اید. <a href="{% url 'core:survey_new' %}">اولین نظرسنجی را بسازید</a></li>{% endfor %}</ul></div>
+{% else %}
+<div class="card"><ul class="list">{% for s in received %}
+<li><span class="chip {% if s.pk in answered %}green{% elif s.is_open %}blue{% endif %}">{% if s.pk in answered %}رأی دادم ✓{% elif s.is_open %}منتظر رأی شما{% else %}بسته شد{% endif %}</span>
+<div style="flex:1"><b>{{ s.title }}</b><div class="meta">از {{ s.created_by.display_name }}{% if s.closes_on %} · مهلت {{ s.closes_on|jdate }}{% endif %}{% if s.anonymous %} · بی‌نام{% endif %}</div></div>
+{% if s.pk not in answered and s.is_open %}<a class="btn sm ok" href="{% url 'core:survey_answer' s.pk %}">شرکت در نظرسنجی</a>{% endif %}</li>
+{% empty %}<li class="empty">نظرسنجی‌ای برای شما نیست.</li>{% endfor %}</ul></div>
+{% endif %}
+{% endblock %}

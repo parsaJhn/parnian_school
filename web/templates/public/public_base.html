@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block nav %}
+<nav class="nav">
+  <div class="nav-item"><button class="nav-btn" type="button">ارتباط با ما {% icon "down" 14 %}</button>
+    <div class="nav-menu contact-menu">{% for l in contact_links %}<a href="{{ l.url }}"{% if l.kind != "phone" %} target="_blank" rel="noopener"{% endif %}>{% include "public/_contact_icon.html" with kind=l.kind %}<span{% if l.kind == "phone" %} dir="auto"{% endif %}>{{ l.title }}</span></a>{% empty %}<a href="{% url 'public:contact' %}">راه‌های ارتباطی</a>{% endfor %}
+      {% if site.email %}<a href="mailto:{{ site.email }}">{% include "public/_contact_icon.html" with kind="email" %}<span dir="ltr">{{ site.email }}</span></a>{% endif %}</div></div>
+  <div class="nav-item"><a class="nav-btn" href="{% url 'public:address' %}">آدرس</a></div>
+  <div class="nav-item"><a class="nav-btn" href="{% url 'public:register' %}">درخواست ثبت‌نام</a></div>
+  <div class="nav-item"><a class="nav-btn" href="{% url 'public:suggestion' %}">ثبت پیشنهاد و نظر</a></div>
+</nav>
+<div class="top-actions">{% block home_btn %}<a class="home-pill" href="{% url 'public:index' %}">{% icon "home" 18 %} صفحه‌ی اصلی</a>{% endblock %}<button class="icon-btn menu-toggle" type="button" aria-label="منو">{% icon "menu" 22 %}</button></div>
+{% endblock %}

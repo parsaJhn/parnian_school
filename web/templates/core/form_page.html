@@ -1,0 +1,10 @@
+{% extends "app_base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ title }}</h1>{% if back %}<a class="btn ghost" href="{% url back %}">بازگشت</a>{% endif %}</div>
+{% if intro %}<div class="card warn-card">🔑 {{ intro }}</div>{% endif %}
+<form method="post" class="card" novalidate>{% csrf_token %}
+  {% include "_form.html" %}
+  <button class="btn">{{ submit|default:"ذخیره" }}</button>
+</form>
+{% endblock %}

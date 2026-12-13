@@ -1,0 +1,10 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="auth"><div class="card" style="text-align:center">
+<div style="font-size:54px">⚠️</div><h2>تأیید {{ label }}</h2><p>{{ warn }}</p>
+<form method="post" id="cf">{% csrf_token %}<input type="hidden" name="kind" value="{{ kind }}"><input type="hidden" name="confirm" value="0">
+{% if steps > 1 %}<div id="s1"><button type="button" class="btn block" onclick="document.getElementById('s1').hidden=true;document.getElementById('s2').hidden=false">بله، ادامه</button></div>
+<div id="s2" hidden><p><b>تأیید نهایی:</b> آیا واقعاً می‌خواهید دوباره {{ label }} ثبت کنید؟</p><button class="btn block ok" onclick="this.form.confirm.value=2">بله، ثبت کن</button></div>
+{% else %}<button class="btn block ok" onclick="this.form.confirm.value=1">بله، ثبت کن</button>{% endif %}
+<a class="btn ghost block" style="margin-top:8px" href="{% url 'core:home' %}">نه، منصرف شدم</a></form></div></div>
+{% endblock %}

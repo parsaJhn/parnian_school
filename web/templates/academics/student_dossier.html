@@ -1,0 +1,29 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div class="row" style="gap:14px;align-items:center">{% if s.photo %}<img src="{{ s.photo.url }}" alt="" class="sf-photo">{% else %}<span class="avatar big">{{ s.first_name|slice:":1" }}</span>{% endif %}
+<div><h1>📚 پرونده‌ی جامع {{ s.full_name }}</h1><p class="sub">شماره پرونده {{ s.person_no|fa }} · کد ملی {{ s.national_code|fa|default:"—" }} · نام پدر {{ s.father_name|default:"—" }} · {{ s.branch }} · {{ s.grade }}{% if s.school_class %} · کلاس {{ s.school_class.name }}{% endif %}</p></div></div>
+<button class="btn ghost no-print" onclick="window.print()">🖨️ چاپ پرونده</button></div>
+<nav class="rc-cats no-print">{% if years|length > 1 %}<a href="?" class="{% if not year %}on{% endif %}">همه‌ی سال‌ها</a>{% endif %}{% for y in years %}<a href="?y={{ y }}" class="{% if year == y %}on{% endif %}">سال {{ y|fa }}</a>{% endfor %}</nav>
+<nav class="dz-toc no-print"><a href="#ev">📝 رویدادها</a><a href="#rc">🏅 کارنامه‌ها</a><a href="#at">✅ حضور و غیاب</a>{% if counsel is not None %}<a href="#co">💗 مشاوره</a>{% endif %}<a href="#nt">📋 گزارش‌ها</a><a href="#hi">🔁 سوابق</a></nav>
+{% if medical and s.has_special %}<div class="card warn-card sp-card"><h3>🚩 شرایط ویژه</h3>{% for ic, t, v in s.special_lines %}<div class="sp-line"><span>{{ ic }}</span><b>{{ t }}:</b> <span style="white-space:pre-line">{{ v }}</span></div>{% endfor %}</div>{% endif %}
+
+<div class="card" id="ev"><div class="card-head"><h3 style="margin:0">📝 رویدادها</h3><a class="btn sm ghost no-print" href="{% url 'academics:student_detail' s.pk %}#events">＋ ثبت رویداد</a></div>
+<ul class="ev-list">{% for e in events %}{% ifchanged e.academic_year %}<li class="ev-year">سال تحصیلی {{ e.academic_year|fa }}</li>{% endifchanged %}<li class="ev ev-{{ e.kind }}"><span class="ev-dot"></span><div><b>{{ e.title }}</b> <span class="chip">{{ e.get_kind_display }}</span><div class="meta">{{ e.date|jdate }}{% if e.author %} · {{ e.author.display_name }}{% endif %}</div>{% if e.body %}<div class="small">{{ e.body|linebreaksbr }}</div>{% endif %}</div></li>{% empty %}<li class="muted small">رویدادی ثبت نشده.</li>{% endfor %}</ul></div>
+
+<div class="card" id="rc"><h3>🏅 کارنامه‌ها</h3>{% for x in cards %}<div class="dz-sub"><b>{{ x.c.grade }} · {{ x.c.name }}</b> <span class="chip">سال {{ x.c.academic_year|fa }}</span> <span class="meta">{{ x.c.branch }}</span>
+<a class="small no-print" href="{% url 'hub:report_student' s.pk %}">کارنامه‌ی کامل ›</a></div>
+{% include "hub/_rc_table.html" with card=x.card tab="all" %}{% empty %}<p class="muted small">نمره‌ای ثبت نشده.</p>{% endfor %}</div>
+
+<div class="card" id="at"><h3>✅ حضور و غیاب</h3>{% if att %}<table class="tbl"><thead><tr><th>کلاس</th><th>سال</th><th>حاضر</th><th>غایب</th><th>تأخیر</th><th>موجه</th></tr></thead><tbody>{% for a in att %}<tr><td>{{ a.c.grade }} {{ a.c.name }}</td><td>{{ a.c.academic_year|fa }}</td><td>{{ a.present|fa }}</td><td><b>{{ a.absent|fa }}</b></td><td>{{ a.late|fa }}</td><td>{{ a.excused|fa }}</td></tr>{% endfor %}</tbody></table>{% else %}<p class="muted small">ثبت نشده.</p>{% endif %}</div>
+
+{% if counsel is not None %}<div class="card" id="co"><h3>💗 مشاوره</h3>{% for x in counsel %}<div class="dz-sub"><b>{{ x.case.title }}</b> {% if x.case.is_open %}<span class="chip green">باز</span>{% else %}<span class="chip">بسته</span>{% endif %} <span class="meta">از {{ x.case.created_at|jdate }} · {{ x.case.counselor.display_name }}</span></div>
+<ul class="list">{% for se in x.sessions %}<li><span class="chip">{{ se.date|jdate }}{% if se.time %} {{ se.time|time:"H:i"|fa }}{% endif %}</span><div><b>{{ se.get_with_whom_display }}</b><div class="small">{{ se.notes|linebreaksbr }}</div>{% if se.next_step %}<div class="meta">اقدام بعدی: {{ se.next_step }}</div>{% endif %}</div></li>{% empty %}<li class="muted small">جلسه‌ای ثبت نشده.</li>{% endfor %}</ul>{% empty %}<p class="muted small">پرونده‌ی مشاوره ندارد.</p>{% endfor %}</div>{% endif %}
+
+<div class="card" id="nt"><h3>📋 گزارش‌ها و فرم‌ها</h3><ul class="list">{% for n in notes %}<li><span class="chip {% if n.kind == 'report' %}purple{% endif %}">{{ n.get_kind_display }}</span><div><b>{{ n.get_category_display }}</b> <span class="meta">{{ n.author.display_name }} · {{ n.created_at|jdate }}</span><div class="small">{{ n.body|linebreaksbr }}</div></div></li>{% endfor %}
+{% for f in forms_about %}<li><a href="{% url 'workflow:detail' f.pk %}"><b>{{ f.template.icon }} {{ f.template.title }}</b></a><span class="meta">{{ f.created_at|jdate }} · {{ f.filled_by.display_name }}</span><span class="spacer"></span><span class="chip">{{ f.get_status_display }}</span></li>{% endfor %}
+{% if not notes and not forms_about %}<li class="muted small">—</li>{% endif %}</ul></div>
+
+<div class="card" id="hi"><h3>🔁 سوابق کلاس و شعبه</h3><ul class="list">{% for h in history %}<li class="small">{{ h.created_at|jdate }} — {{ h.change }}{% if h.changed_by %} <span class="meta">({{ h.changed_by.display_name }})</span>{% endif %}</li>{% endfor %}
+{% for e in enrollments %}<li class="small"><span class="chip">{{ e.term|default:"—" }}</span><b>{{ e.class_title }}</b><span class="meta">{{ e.teacher_name }}</span><span class="spacer"></span><span class="meta">{{ e.status }}</span></li>{% endfor %}
+{% if not history and not enrollments %}<li class="muted small">—</li>{% endif %}</ul></div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>✉️ پیام جدید</h1></div></div>
+<div class="kid-note">🌼 دانش‌آموز عزیزم، لطفاً فقط پیام‌های ضروری را به‌صورت کوتاه ارسال کنید تا ظرفیت پیام‌های سامانه برای شما محفوظ بماند.</div>
+<form method="post" enctype="multipart/form-data" class="card">{% csrf_token %}<input type="hidden" name="kind" value="student">
+<div class="field"><label>برای چه کسی؟</label>
+<select name="to" required class="big-select">
+<option value="">— یک نفر را انتخاب کن —</option>
+{% for g, people in groups %}<optgroup label="{{ g }}">{% for u, label, emoji in people %}<option value="{{ u.pk }}" {% if u.pk == selected %}selected{% endif %}>{{ emoji }} {{ label }}</option>{% endfor %}</optgroup>{% endfor %}
+</select></div>
+<div class="field"><label>موضوع (اختیاری)</label><input name="subject" maxlength="120" value="{{ request.POST.subject }}" placeholder="مثلاً: سؤال درباره‌ی تکلیف ریاضی"></div>
+<div class="field"><label>پیامت را بنویس</label><textarea name="body" rows="6" required placeholder="سلام…">{{ request.POST.body }}</textarea></div>
+<label class="photo-pick">📷 عکس یا فایل (اختیاری)<input type="file" name="files" multiple accept="image/*,.pdf,audio/*"></label>
+<button class="btn block" style="margin-top:12px;font-size:17px;padding:14px">ارسال پیام</button></form>
+{% endblock %}

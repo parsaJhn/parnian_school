@@ -1,0 +1,22 @@
+{% extends "finance/_base.html" %}
+{% block title %}حقوق ماه{% endblock %}
+{% block finance %}
+<div class="page-head"><div><h1>{% if run %}ویرایش حقوق {{ run.month|fa }}/{{ run.year|fa }}{% else %}حقوق ماه جدید{% endif %}</h1></div>
+<a class="btn ghost" href="{% url 'finance:payroll' %}">انصراف</a></div>
+<form method="get" class="filters">{% if not run %}<label class="mini-field"><span>شعبه</span><select name="branch" onchange="this.form.submit()"><option value="">همه‌ی پرسنل</option>{% for b in branches %}<option value="{{ b.pk }}" {% if head.branch|stringformat:"s" == b.pk|stringformat:"s" %}selected{% endif %}>{{ b }}</option>{% endfor %}</select></label>{% endif %}</form>
+<form method="post">{% csrf_token %}<input type="hidden" name="branch" value="{{ head.branch|default:'' }}">
+<div class="card"><div class="grid g4">
+<div class="field"><label>سال</label><input name="year" value="{{ head.year }}" inputmode="numeric"></div>
+<div class="field"><label>ماه</label><input name="month" value="{{ head.month }}" inputmode="numeric"></div>
+<div class="field"><label>تاریخ پرداخت</label><input name="pay_date" data-jdate placeholder="۱۴۰۵/۰۹/۰۶"></div>
+<div class="field"><label>پرداخت از</label><select name="money">{% for m in moneys %}<option value="{{ m.pk }}" {% if head.money|stringformat:"s" == m.pk|stringformat:"s" %}selected{% endif %}>{{ m }}</option>{% endfor %}</select></div></div></div>
+<div class="card table-wrap"><table class="payroll"><thead><tr><th>پرسنل</th>{% for k, l in fields %}<th>{{ l }}</th>{% endfor %}<th>خالص</th></tr></thead><tbody>
+{% for s, vals in rows %}<tr data-row><td><b>{{ s.full_name }}</b><div class="tiny muted">{{ s.title }}</div></td>{% for k, l in fields %}<td><input name="{{ k }}-{{ s.pk }}" value="{{ vals|get_item:k|default_if_none:'' }}" inputmode="numeric" data-money data-k="{{ k }}" style="min-width:110px"></td>{% endfor %}<td class="net">—</td></tr>{% endfor %}</tbody></table></div>
+<button class="btn" style="margin-top:12px">ثبت حقوق و صدور سند</button></form>
+{% endblock %}
+{% block scripts %}<script>
+(function(){const N=v=>parseInt(String(v||"").replace(/[^\d۰-۹]/g,"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d))||"0",10);
+function calc(tr){const g=k=>N(tr.querySelector(`[data-k=${k}]`).value);const net=g("base")+g("allowances")+g("overtime")-g("insurance")-g("tax")-g("other_deductions");
+tr.querySelector(".net").textContent=net?Parnian.FA(net.toLocaleString("en-US")).replace(/,/g,"٬"):"—";}
+document.querySelectorAll("[data-row]").forEach(tr=>{calc(tr);tr.addEventListener("input",()=>calc(tr));});})();
+</script>{% endblock %}

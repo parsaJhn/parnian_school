@@ -1,0 +1,6 @@
+{% extends "app_base.html" %}
+{% block title %}{{ folder.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ folder.emoji }} {{ folder.title }}</h1></div></div>
+<div class="app-grid">{% for t in folder.children %}{% include "hub/_app_tile.html" with t=t %}{% endfor %}</div>
+{% endblock %}

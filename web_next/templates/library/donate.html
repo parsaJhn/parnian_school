@@ -1,0 +1,12 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>🎁 اهدای کتاب</h1></div></div>
+<form method="post" class="card">{% csrf_token %}
+<p class="muted small" style="margin-top:0">کتابی دارید که دوست دارید بچه‌های دیگر هم بخوانند؟ مشخصاتش را بنویسید؛ مسئول کتابخانه برای گرفتنش با شما هماهنگ می‌کند.</p>
+<div class="grid g3"><div class="field"><label>نام کتاب *</label><input name="title" required maxlength="200"></div>
+<div class="field"><label>نویسنده</label><input name="author" maxlength="160"></div>
+<div class="field"><label>تعداد</label><input name="count" type="number" min="1" max="500" value="1"></div></div>
+<div class="field"><label>توضیح</label><textarea name="note" rows="3" placeholder="مثلاً: سالم و تمیز است، برای پایه‌ی چهارم مناسب است"></textarea></div>
+<button class="btn block">🎁 ثبت اهدا</button></form>
+{% if items %}<div class="card"><h3 style="margin-top:0">اهداهای من</h3><ul class="list">{% for d in items %}<li><b style="flex:1">{{ d.title }}</b><span class="chip {% if d.status == 'accepted' %}green{% elif d.status == 'declined' %}{% else %}orange{% endif %}">{{ d.get_status_display }}</span><span class="meta">{{ d.created_at|jdate }}</span></li>{% endfor %}</ul></div>{% endif %}
+{% endblock %}

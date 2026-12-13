@@ -1,0 +1,8 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>کلاس آنلاین</h1></div><button class="btn" data-open="dlg-oc">{% icon "plus" 18 %} کلاس آنلاین جدید</button></div>
+<div class="card"><ul class="list">{% for o in items %}<li><span class="chip purple">{{ o.starts_at|jdate }} {{ o.starts_at|jtime }}</span><div style="flex:1"><b>{{ o.title }}</b><div class="meta">{{ o.school_class }} · {{ o.duration_minutes|fa }} دقیقه</div></div>{% if o.link %}<a class="btn sm ghost" href="{{ o.link }}" target="_blank" rel="noopener">لینک</a>{% endif %}</li>{% empty %}<li class="empty">کلاس آنلاینی برنامه‌ریزی نشده.</li>{% endfor %}</ul></div>
+<dialog id="dlg-oc"><form method="post" novalidate>{% csrf_token %}<div class="dialog-head"><h3 style="margin:0">کلاس آنلاین جدید</h3><button type="button" class="icon-btn" data-close>{% icon "x" 20 %}</button></div>
+<div class="dialog-body">{% include "_form.html" with one_col=1 %}<button class="btn block">ثبت</button></div></form></dialog>
+{% if form.errors %}<script>document.addEventListener("DOMContentLoaded",()=>document.getElementById("dlg-oc").showModal())</script>{% endif %}
+{% endblock %}

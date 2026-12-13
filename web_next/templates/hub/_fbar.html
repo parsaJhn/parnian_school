@@ -1,0 +1,11 @@
+{% if fbar.visible %}<form method="get" class="fbar" data-autosubmit{% if not fbar.default_range %} data-norange{% endif %}>{% for k, v in fbar.hidden %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+  {% if fbar.search %}<label class="fbar-q"><span>{{ fbar.search_label }}</span><input type="search" name="q" value="{{ fbar.q }}" placeholder="نام، عنوان، شماره…" enterkeyhint="search"></label>{% endif %}
+  {% if fbar.show_branch %}<label><span>شعبه</span><select name="branch"><option value="">همه‌ی شعبه‌ها</option>{% for b in fbar.branches %}<option value="{{ b.pk }}" {% if fbar.b == b.pk %}selected{% endif %}>{{ b.name }}</option>{% endfor %}</select></label>{% endif %}
+  {% if fbar.show_grade %}<label><span>پایه</span><select name="grade"><option value="">همه‌ی پایه‌ها</option>{% for g in fbar.grades %}<option value="{{ g.pk }}" {% if fbar.g == g.pk %}selected{% endif %}>{{ g }}</option>{% endfor %}</select></label>{% endif %}
+  {% if fbar.show_class %}<label><span>کلاس</span><select name="class"><option value="">همه‌ی کلاس‌ها</option>{% for c in fbar.classes %}<option value="{{ c.pk }}" {% if fbar.c == c.pk %}selected{% endif %}>{{ c.grade }} {{ c.name }}{% if fbar.show_branch and not fbar.b %} · {{ c.branch.name }}{% endif %}</option>{% endfor %}</select></label>{% endif %}
+  {% for ch in fbar.choices %}<label><span>{{ ch.label }}</span><select name="{{ ch.name }}"><option value="">همه</option>{% for k, v in ch.opts %}<option value="{{ k }}" {% if ch.val == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>{% endfor %}
+  {% if fbar.dates %}<label class="fbar-d"><span>از تاریخ</span><input name="from" value="{{ fbar.from_text }}" data-jdate></label>
+  <label class="fbar-d"><span>تا تاریخ</span><input name="to" value="{{ fbar.to_text }}" data-jdate></label>{% endif %}
+  {% if fbar.active %}<a class="fbar-reset" href="?{% if fbar.dates %}from=&to={% endif %}">✕ حذف فیلترها ({{ fbar.active|fa }})</a>{% endif %}
+  <button class="btn sm fbar-go">نمایش</button>
+</form>{% endif %}

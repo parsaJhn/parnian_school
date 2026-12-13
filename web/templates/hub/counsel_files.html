@@ -1,0 +1,12 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>🗂️ پرونده‌های مشاوره و شرایط ویژه</h1></div></div>
+<div class="pill-tabs"><a href="?" class="{% if not f %}on{% endif %}">همه</a><a href="?f=case" class="{% if f == 'case' %}on{% endif %}">پرونده‌ی مشاوره دارند</a><a href="?f=special" class="{% if f == 'special' %}on{% endif %}">شرایط خاص دارند</a></div>
+{% include "hub/_fbar.html" %}
+{% for c, studs in groups %}<div class="card"><h3>{{ c.grade }} {{ c.name }}</h3>
+<div class="table-wrap"><table><thead><tr><th>دانش‌آموز</th><th>پرونده‌ی مشاوره</th><th>شرایط خاص</th><th></th></tr></thead><tbody>
+{% for s in studs %}<tr><td><a href="{% url 'hub:counsel_file' s.pk %}"><b>{{ s.full_name }}</b></a></td><td>{% if s.n_case %}<span class="chip green">دارد</span>{% else %}<span class="chip red">ندارد</span>{% endif %}</td>
+<td>{% if s.has_special %}<span class="chip green">دارد</span>{% else %}<span class="chip red">ندارد</span>{% endif %}</td>
+<td><a class="btn sm ghost" href="{% url 'hub:counsel_file' s.pk %}">باز کردن</a></td></tr>{% endfor %}</tbody></table></div></div>
+{% empty %}<div class="card empty">دانش‌آموزی پیدا نشد.</div>{% endfor %}
+{% endblock %}

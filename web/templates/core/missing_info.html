@@ -1,0 +1,21 @@
+{% extends "app_base.html" %}
+{% block title %}اطلاعات ناقص{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>اطلاعات ناقص</h1></div>
+<a class="btn" href="?export=xlsx">{% icon "report" 16 %} دریافت فایل اکسل برای جمع‌آوری</a></div>
+<div class="seg" style="margin-bottom:14px">{% for k, t, n, pct in tabs %}<a href="?g={{ k }}" class="{% if g == k %}on{% endif %}">{{ t }} ({{ n|fa }}) · {{ pct|fa }}٪</a>{% endfor %}</div>
+<div class="grid g2">
+<div class="card" style="display:flex;gap:18px;align-items:center">{% include "_ring.html" with pct=overall label="کامل بودن اطلاعات" color="#ff9f0a" %}
+<div><div class="kpi">{{ n_people|fa }}</div><div class="muted small">نفر در این گروه</div></div></div>
+<div class="card"><h3>کمبود هر قلم اطلاعات</h3><ul class="list">{% for label, ess, why, n, pct, key in summary %}{% if n %}
+<li><span style="min-width:150px">{% if ess %}<span class="chip red">ضروری</span> {% endif %}{{ label }}</span><div class="bar" style="flex:1"><span style="width:{{ pct }}%;{% if ess %}background:var(--bad){% endif %}"></span></div><b>{{ n|fa }}</b><span class="meta">{{ why }}</span></li>{% endif %}
+{% empty %}<li class="muted">—</li>{% endfor %}</ul></div></div>
+<div class="card"><div class="card-head"><h3 style="margin:0">افراد ({{ n_rows|fa }})</h3>
+<a class="btn sm {% if only %}primary{% else %}ghost{% endif %}" href="?g={{ g }}{% if not only %}&only=essential{% endif %}">فقط کسانی که اطلاعات ضروری ندارند</a></div>
+<div class="table-wrap"><table><thead><tr><th>نام</th><th>کجا</th><th>کامل</th><th>اطلاعات ناقص</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><b>{{ r.obj.full_name }}</b></td><td class="small">{{ r.where }}</td><td>{{ r.pct|fa }}٪</td>
+<td>{% for l in r.ess_labels %}<span class="chip red">{{ l }}</span> {% endfor %}{% for l in r.labels %}{% if l not in r.ess_labels %}<span class="chip">{{ l }}</span> {% endif %}{% endfor %}{% if not r.labels %}<span class="chip green">کامل ✓</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="4" class="empty">موردی نیست.</td></tr>{% endfor %}</tbody></table></div>
+{% if n_rows > 400 %}<p class="small muted">۴۰۰ ردیف اول نمایش داده شد؛ همه در فایل اکسل هستند.</p>{% endif %}</div>
+<div class="card"><h3>کمبودهای سازمانی (تصمیم یا اطلاعات مالک)</h3><ul class="list">{% for kind, name, what in gaps %}<li><span class="chip">{{ kind }}</span><b>{{ name }}</b><span class="spacer"></span><span>{{ what }}</span></li>{% empty %}<li class="muted">موردی نیست ✓</li>{% endfor %}</ul></div>
+{% endblock %}

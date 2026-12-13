@@ -1,0 +1,5 @@
+<div class="sec-grid">{% for c in cats %}<section class="sec-card{% if c.manage %} manage{% endif %}">
+  <h3>{% icon c.icon 20 %}<span>{{ c.title }}</span>{% if c.badge %}<i class="apps-dot">{{ c.badge|fa }}</i>{% endif %}</h3>
+  {% if c.groups %}<div class="sec-groups">{% for g in c.groups %}<div><div class="sec-gh">{{ g.title }}</div>{% for t in g.tiles %}<a href="{{ t.url }}" data-code="{{ t.code }}">{{ t.title }}{% if t.badge %}<i class="apps-dot">{{ t.badge|fa }}</i>{% endif %}</a>{% endfor %}</div>{% endfor %}</div>
+  {% else %}<div class="sec-links">{% for t in c.tiles %}<a href="{{ t.url }}" data-code="{{ t.code }}">{{ t.title }}{% if t.badge %}<i class="apps-dot">{{ t.badge|fa }}</i>{% endif %}</a>{% endfor %}</div>{% endif %}
+</section>{% endfor %}</div>

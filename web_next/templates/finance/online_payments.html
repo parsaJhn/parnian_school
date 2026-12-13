@@ -1,0 +1,16 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>💳 پرداخت‌های اینترنتی</h1></div></div>
+<div class="card">{% if gateway %}<b>درگاه فعال: {{ gateway.name }}</b>{% if gateway.code == 'test' %} <span class="chip orange">آزمایشی</span>{% endif %}{% if cfg.sandbox %} <span class="chip orange">sandbox</span>{% endif %}
+{% else %}<b>درگاه پرداخت هنوز وصل نشده است.</b>{% endif %}</div>
+<div class="pill-tabs"><a href="?" class="{% if not s %}on{% endif %}">همه</a>{% for v, l in statuses %}<a href="?s={{ v }}" class="{% if s == v %}on{% endif %}">{{ l }}</a>{% endfor %}</div>
+<div class="card table-wrap"><table><thead><tr><th>زمان</th><th>دانش‌آموز</th><th>مبلغ (ریال)</th><th>وضعیت</th><th>کد پیگیری</th><th>رسید</th><th></th></tr></thead><tbody>
+{% for o in items %}<tr><td class="small">{{ o.created_at|jdate }} {{ o.created_at|jtime }}</td>
+<td><a href="{% url 'finance:student' o.student_id %}">{{ o.student.full_name }}</a><div class="tiny muted">{{ o.payer.display_name|default:"" }}</div></td>
+<td><b>{{ o.amount|money }}</b></td>
+<td><span class="chip {% if o.status == 'paid' %}green{% elif o.status == 'pending' or o.status == 'verifying' %}orange{% else %}red{% endif %}">{{ o.get_status_display }}</span>{% if o.error %}<div class="tiny muted">{{ o.error|truncatechars:60 }}</div>{% endif %}</td>
+<td dir="ltr" class="mono small">{{ o.ref_id|default:"—" }}</td>
+<td>{% if o.payment %}<a href="{% url 'finance:receipt_print' o.payment.pk %}">{{ o.payment.receipt_no|fa }}</a> · <a href="{% url 'finance:voucher' o.payment.voucher_id %}">سند</a>{% else %}—{% endif %}</td>
+<td>{% if can_edit and o.gateway != 'test' and o.status != 'paid' and o.status != 'cancelled' %}<form method="post">{% csrf_token %}<button class="btn sm ghost" name="op" value="{{ o.pk }}">بررسی دوباره با بانک</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7" class="empty">هنوز پرداخت اینترنتی‌ای نیست.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

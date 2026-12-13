@@ -1,0 +1,17 @@
+{% extends "finance/_base.html" %}
+{% block title %}دریافت‌ها{% endblock %}
+{% block finance %}
+<div class="page-head"><div><h1>دریافت‌ها</h1><p class="sub">جمع: {{ total|money }} ریال · برای ثبت دریافت جدید از «شهریه و دانش‌آموزان» نام دانش‌آموز را بزنید</p></div>{% include "_export.html" %}</div>
+<form class="filters">
+<label class="mini-field"><span>از</span><input name="from" value="{{ f.from_text }}" data-jdate size="10"></label>
+<label class="mini-field"><span>تا</span><input name="to" value="{{ f.to_text }}" data-jdate size="10"></label>
+{% if branches|length > 1 %}<select name="branch"><option value="">همه‌ی شعبه‌ها</option>{% for b in branches %}<option value="{{ b.pk }}" {% if f.branch.pk == b.pk %}selected{% endif %}>{{ b }}</option>{% endfor %}</select>{% endif %}
+<select name="method"><option value="">همه‌ی روش‌ها</option>{% for v, l in methods %}<option value="{{ v }}" {% if request.GET.method == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+<select name="money"><option value="">همه‌ی صندوق‌ها و بانک‌ها</option>{% for m in moneys %}<option value="{{ m.pk }}" {% if request.GET.money == m.pk|stringformat:"s" %}selected{% endif %}>{{ m }}</option>{% endfor %}</select>
+<input name="q" value="{{ request.GET.q }}" placeholder="نام، شماره رسید یا پیگیری" style="max-width:200px">
+<button class="btn sm">نمایش</button></form>
+<div class="card table-wrap"><table><thead><tr><th>تاریخ</th><th>رسید</th><th>دانش‌آموز</th><th class="hide-sm">شعبه</th><th>روش</th><th class="hide-sm">صندوق / بانک</th><th>مبلغ</th><th></th></tr></thead><tbody>
+{% for p in items %}<tr><td>{{ p.date|jdate }}</td><td>{{ p.receipt_no|default:"—"|fa }}</td><td><a href="{% url 'finance:student' p.student_id %}">{{ p.student.full_name }}</a></td><td class="hide-sm small">{{ p.student.branch }}</td>
+<td>{{ p.get_method_display }}</td><td class="hide-sm small">{{ p.money_account|default:"" }}</td><td><b>{{ p.amount|money }}</b></td><td><a class="btn sm ghost" href="{% url 'finance:receipt_print' p.pk %}">رسید</a></td></tr>
+{% empty %}<tr><td colspan="8" class="empty">در این بازه دریافتی نیست.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>{{ c.grade }} {{ c.name }}</h1><p class="sub">{{ c.branch }} · روی نام هر دانش‌آموز بزنید تا کارنامه‌هایش را ببینید</p></div></div>
+<div class="card"><ul class="list">{% for r in rows %}<li><a class="row-link" href="{% url 'hub:report_student' r.s.pk %}">
+<span class="avatar">{{ r.s.first_name|slice:":1" }}</span><div style="flex:1"><b>{{ r.s.full_name }}</b><div class="meta">{{ r.n|fa }} نمره‌ی ثبت‌شده</div></div>
+{% if r.avg is not None %}<span class="chip {% if r.avg >= 17 %}green{% elif r.avg >= 12 %}orange{% else %}red{% endif %}">میانگین {{ r.avg|floatformat:"-2"|fa }}</span>{% endif %}<span class="cat-chev">‹</span></a></li>
+{% empty %}<li class="empty">دانش‌آموز فعالی در این کلاس نیست.</li>{% endfor %}</ul></div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "public/public_base.html" %}
+{% block title %}ورود دومرحله‌ای{% endblock %}
+{% block content %}
+<div class="auth"><form method="post" class="card" autocomplete="off">{% csrf_token %}
+<div class="row" style="margin-bottom:12px"><span style="font-size:34px">🔐</span><div><h2 style="margin:0">ورود دومرحله‌ای</h2><div class="muted small">{{ who_name }}</div></div></div>
+<p class="small">کد ۶ رقمی برنامه‌ی Authenticator گوشی‌تان را وارد کنید.</p>
+<div class="field"><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="9" class="code-input" autofocus required placeholder="۱۲۳۴۵۶"></div>
+<button class="btn block">ورود</button>
+<p class="tiny muted" style="margin-top:12px">گوشی در دسترس نیست؟ یکی از «کدهای پشتیبان» را که هنگام فعال‌سازی گرفتید وارد کنید، یا از مدیر بخواهید ورود دومرحله‌ای شما را بازنشانی کند.</p>
+</form></div>
+{% endblock %}

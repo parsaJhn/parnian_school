@@ -1,0 +1,43 @@
+{% extends "app_base.html" %}
+{% block title %}برگه‌ی {{ att.student.full_name }} · {{ quiz.title }}{% endblock %}
+{% block content %}
+<div class="gs-top">
+  {% if prev_att %}<a class="btn ghost sm" href="{% url 'academics:quiz_grade' quiz.pk prev_att.pk %}">› دانش‌آموز قبلی</a>{% else %}<span class="btn ghost sm" aria-disabled="true" style="opacity:.4">› دانش‌آموز قبلی</span>{% endif %}
+  <div class="gs-who"><b>{{ att.student.full_name }}</b><span class="meta">برگه‌ی {{ pos|fa }} از {{ count|fa }} · {{ quiz.title }}</span></div>
+  {% if next_att %}<a class="btn ghost sm" href="{% url 'academics:quiz_grade' quiz.pk next_att.pk %}">دانش‌آموز بعدی ‹</a>{% else %}<span class="btn ghost sm" aria-disabled="true" style="opacity:.4">دانش‌آموز بعدی ‹</span>{% endif %}
+</div>
+<p class="sub" style="margin:6px 2px 12px">{{ quiz.subject }}{% if quiz.topic %} · {{ quiz.topic }}{% endif %} · {{ quiz.get_kind_display }} · کارنامه: {{ quiz.get_category_display }} · تحویل {{ att.submitted_at|jdate }} {{ att.submitted_at|jtime }}{% if att.graded_at %} · <span class="chip green">قبلاً تصحیح شده</span>{% endif %}</p>
+{% if errors %}<ul class="errorlist">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+<form method="post" id="grade-form">{% csrf_token %}
+<div class="row" style="margin-bottom:10px;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm ghost" id="allfull">همه‌ی سؤال‌ها نمره‌ی کامل</button><span class="muted small">نمره‌ی هر سؤال از بارم آن؛ با − و + هم می‌شود تغییر داد</span></div>
+{% for it in items %}<div class="card gs-q">
+  <div class="row"><b>{{ forloop.counter|fa }}. {{ it.q.text|linebreaksbr }}</b><span class="spacer"></span><span class="chip">بارم {{ it.q.points|floatformat:"-2"|fa }}</span></div>
+  {% if it.q.image %}<div class="attach"><img src="{{ it.q.image.url }}" alt=""></div>{% endif %}
+  {% if quiz.kind == 'mcq' %}<ul class="gs-choices">{% for c in it.choices %}<li class="{% if c.is_correct %}right{% endif %}{% if c.pk == it.picked %} picked{% if not c.is_correct %} wrong{% endif %}{% endif %}">
+    <span>{{ forloop.counter|fa }})</span> {{ c.text }}{% if c.pk == it.picked %} <em>← جواب دانش‌آموز</em>{% endif %}{% if c.is_correct %} <em>✓ درست</em>{% endif %}</li>{% endfor %}
+    {% if not it.picked %}<li class="wrong"><em>بی‌جواب</em></li>{% endif %}</ul>
+  {% else %}<div class="answer-box">{% if it.a.text_answer %}{{ it.a.text_answer|linebreaksbr }}{% elif not it.a.image %}<span class="muted">بی‌جواب</span>{% endif %}
+    {% if it.a.image %}<a href="{{ it.a.image.url }}" target="_blank"><img src="{{ it.a.image.url }}" alt="عکس جواب" class="answer-img"></a>{% endif %}</div>{% endif %}
+  <label class="row gs-score" style="margin-top:10px;flex-wrap:wrap"><span>نمره:</span><span class="stepper"><button type="button" data-step="-0.25">−</button><input name="s{{ it.q.pk }}" value="{{ it.val }}" inputmode="decimal" class="score-in" data-max="{{ it.q.points|floatformat:'-2' }}" required><button type="button" data-step="0.25">+</button></span>
+  <span class="muted small">از {{ it.q.points|floatformat:"-2"|fa }}</span>
+  <button type="button" class="btn sm ghost" data-full="{{ it.q.points|floatformat:'-2' }}">کامل</button><button type="button" class="btn sm ghost" data-full="0">صفر</button></label>
+</div>{% endfor %}
+<div class="card gs-foot">
+  <div class="field"><label>بازخورد به دانش‌آموز (اختیاری)</label><input name="comment" maxlength="300" value="{{ att.teacher_comment }}" placeholder="مثلاً: آفرین، فقط در سؤال ۳ دقت کن"></div>
+  <div class="row" style="margin-top:8px;gap:14px;flex-wrap:wrap"><b>جمع: <span id="sum">—</span> از {{ total_points|floatformat:"-2"|fa }}</b><b>نمره‌ی نهایی: <span id="final">—</span> از {{ quiz.max_score|floatformat:"-2"|fa }}</b></div>
+  <p class="tiny muted">با «ثبت»، نمره در کارنامه‌ی «{{ quiz.get_category_display }}» ثبت می‌شود{% if not quiz.is_published %} (دانش‌آموز بعد از «اعلام نمره» آن را می‌بیند){% endif %}.</p>
+  <button class="btn block">{% if next_att %}ثبت و برگه‌ی بعدی{% else %}ثبت (آخرین برگه){% endif %}</button>
+</div>
+</form>
+{% endblock %}
+{% block scripts %}<script>
+(function(){const EN=v=>String(v).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace("/",".").replace("٫",".");
+const ins=Array.from(document.querySelectorAll(".score-in")), TOT={{ total_points|floatformat:"-2"|default:"1" }}||1, MAX={{ quiz.max_score|floatformat:"-2" }};
+function sum(){let s=0,ok=true;ins.forEach(i=>{const v=parseFloat(EN(i.value));const bad=i.value!==""&&(isNaN(v)||v<0||v>parseFloat(i.dataset.max));i.classList.toggle("bad",bad);if(!isNaN(v))s+=v;else ok=false;});
+document.getElementById("sum").textContent=Parnian.FA(Math.round(s*100)/100)+(ok?"":" (ناقص)");
+document.getElementById("final").textContent=Parnian.FA(Math.round(MAX*s/TOT*100)/100);}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-full]");if(b){b.closest("label").querySelector(".score-in").value=b.dataset.full;sum();}
+const st=e.target.closest("[data-step]");if(st){const i=st.closest("label").querySelector(".score-in");let v=parseFloat(EN(i.value))||0;v=Math.min(parseFloat(i.dataset.max),Math.max(0,Math.round((v+parseFloat(st.dataset.step))*100)/100));i.value=v;sum();}
+if(e.target.id==="allfull"){ins.forEach(i=>i.value=i.dataset.max);sum();}});
+ins.forEach(i=>i.addEventListener("input",sum));sum();window.scrollTo(0,0);})();
+</script>{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "finance/_base.html" %}
+{% block title %}چک‌ها{% endblock %}
+{% block finance %}
+<div class="page-head"><div><h1>چک‌ها</h1><p class="sub">جمع: {{ total|money }} ریال · چک‌های دریافتی با ثبت دریافت «چکی» و چک‌های صادره با پرداخت به طرف حساب اضافه می‌شوند</p></div>{% include "_export.html" %}</div>
+<div class="seg" style="margin-bottom:12px"><a href="?status=open" class="{% if st == 'open' %}on{% endif %}">در جریان</a>{% for v, l in statuses %}<a href="?status={{ v }}" class="{% if st == v %}on{% endif %}">{{ l }}</a>{% endfor %}<a href="?status=" class="{% if not st %}on{% endif %}">همه</a></div>
+<div class="card table-wrap"><table><thead><tr><th>سررسید</th><th>نوع</th><th>شماره</th><th class="hide-sm">بانک</th><th>طرف</th><th>مبلغ</th><th>وضعیت</th>{% if 'finance.edit' in perms %}<th>تغییر وضعیت</th>{% endif %}</tr></thead><tbody>
+{% for c in items %}<tr><td><span class="chip {% if c.status in 'in_hand deposited issued' and c.due_date < today %}red{% elif c.status in 'in_hand deposited issued' and c.due_date <= soon %}orange{% endif %}">{{ c.due_date|jdate }}</span></td>
+<td>{{ c.get_direction_display }}</td><td>{{ c.number|fa }}</td><td class="hide-sm">{{ c.bank }}</td><td class="small">{% if c.student %}<a href="{% url 'finance:student' c.student_id %}">{{ c.student }}</a>{% else %}{{ c.party|default:"" }}{% endif %}</td>
+<td><b>{{ c.amount|money }}</b></td><td>{{ c.get_status_display }}</td>
+{% if 'finance.edit' in perms %}<td>{% if c.status != 'cleared' and c.status != 'returned' %}<form method="post" class="row" style="gap:4px;flex-wrap:nowrap">{% csrf_token %}<input type="hidden" name="cheque" value="{{ c.pk }}">
+<select name="status" style="max-width:150px">{% if c.direction == 'out' %}<option value="cleared">پاس شد</option>{% else %}{% if c.status == 'in_hand' %}<option value="deposited">خواباندن به حساب</option>{% endif %}{% if c.status != 'bounced' %}<option value="cleared">وصول شد</option><option value="bounced">برگشت خورد</option>{% endif %}{% if c.status == 'in_hand' or c.status == 'bounced' %}<option value="returned">عودت به صاحب</option>{% endif %}{% if c.status == 'bounced' %}<option value="in_hand">دوباره نزد ما</option>{% endif %}{% endif %}</select>
+<select name="money" style="max-width:130px">{% for m in moneys %}<option value="{{ m.pk }}" {% if c.money_account_id == m.pk %}selected{% endif %}>{{ m }}</option>{% endfor %}</select>
+<button class="btn sm" onclick="return confirm('وضعیت چک تغییر کند و سند آن ثبت شود؟')">ثبت</button></form>{% endif %}</td>{% endif %}</tr>
+{% empty %}<tr><td colspan="8" class="empty">چکی نیست.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

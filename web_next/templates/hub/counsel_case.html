@@ -1,0 +1,134 @@
+{% extends "hub/counsel_base.html" %}
+{% block panel %}
+<div class="cp-st-head card">
+<div class="cp-av">{{ s.first_name|slice:":1" }}</div>
+<div class="cp-st-id"><h1>{{ s.full_name }}</h1>
+<p>{{ s.grade }}{% if s.school_class %} · کلاس {{ s.school_class.name }}{% endif %} · {{ s.branch }}{% if hr %} · معلم: {{ hr }}{% endif %}</p>
+<div class="row">{% if case %}<span class="chip green">پرونده‌ی باز</span>{% if case.priority == "urgent" %}<span class="chip red">فوری</span>{% elif case.priority == "watch" %}<span class="chip orange">نیاز به پیگیری</span>{% endif %}{% elif closed %}<span class="chip">پرونده بسته است</span>{% else %}<span class="chip">بدون پرونده</span>{% endif %}{% if s.has_special %}<span class="chip red">شرایط ویژه</span>{% endif %}</div></div>
+<div class="cp-st-stats"><div><b>{{ stats.held|fa }}</b><small>جلسه</small></div><div><b>{{ stats.notes|fa }}</b><small>یادداشت</small></div><div><b>{{ stats.no_show|fa }}</b><small>غیبت</small></div><div><b>{% if stats.last %}{{ stats.last|jdate }}{% else %}—{% endif %}</b><small>آخرین جلسه</small></div></div>
+<div class="cp-st-links"><a class="btn ghost sm" href="{% url 'academics:student_dossier' s.pk %}">پرونده‌ی تحصیلی</a><a class="btn ghost sm" href="{% url 'hub:counsel_dossier' s.pk %}">چاپ</a><a class="btn ghost sm" href="{% url 'hub:counsel_dossier' s.pk %}?export=doc">Word</a><a class="btn ghost sm" href="{% url 'hub:counsel_dossier' s.pk %}?export=xlsx">Excel</a></div>
+</div>
+
+{% if s.has_special %}<div class="card warn-card sp-card"><h3>شرایط ویژه</h3>{% for ic, t, v in s.special_lines %}<div class="sp-line"><b>{{ t }}:</b> <span style="white-space:pre-line">{{ v }}</span></div>{% endfor %}</div>{% endif %}
+
+<div class="cp-file">
+<div class="cp-col">
+{% for t in refs %}<div class="cp-ref{% if t.priority == 'urgent' %} urgent{% endif %}">
+<div class="cp-ref-top"><b>ارجاع از {{ t.assigned_by.display_name }}</b>{% if t.priority == "urgent" %}<span class="chip red">فوری</span>{% endif %}<span class="meta cp-ref-from">{{ t.created_at|jdate:"long" }} · {{ t.created_at|jtime }}</span></div>
+<div class="cp-ref-body">{{ t.description|default:"(بدون توضیح)"|linebreaksbr }}</div>
+{% if case %}<div class="cp-ref-act"><span class="meta">با ثبت اولین جلسه یا یادداشت در کادر زیر، این ارجاع رسیدگی‌شده علامت می‌خورد.</span>
+<details class="cf-inline"><summary class="btn sm ghost">بستن ارجاع</summary><form method="post" class="row" style="margin-top:8px">{% csrf_token %}<input type="hidden" name="what" value="ref_close"><input type="hidden" name="ref" value="{{ t.pk }}">
+<input name="reason" placeholder="توضیح کوتاه برای ارجاع‌دهنده (اختیاری)" maxlength="200" style="flex:1;min-width:220px"><button class="btn sm ghost">بستن و خبر دادن</button></form></details></div>{% endif %}
+</div>{% endfor %}
+
+{% if case %}
+<form method="post" class="card cp-compose" id="compose">{% csrf_token %}<input type="hidden" name="what" value="entry">
+{% if refs %}<input type="hidden" name="ref" value="{{ refs.0.pk }}">{% endif %}{% if planned %}<input type="hidden" name="se" value="{{ planned.pk }}">{% endif %}
+<div class="cp-compose-h"><h3>{% icon "edit" 18 %} ثبت جلسه{% if planned %} <span class="chip blue">وقت {{ planned.date|jdate }}{% if planned.time %} ساعت {{ planned.time|time:"H:i"|fa }}{% endif %}</span>{% endif %}</h3>
+<div class="seg cp-kind"><label><input type="radio" name="kind" value="session" {% if post.kind != "note" %}checked{% endif %}> جلسه</label><label><input type="radio" name="kind" value="note" {% if post.kind == "note" %}checked{% endif %}> یادداشت (بدون جلسه)</label></div></div>
+<div class="cp-when">
+<div class="field"><label>تاریخ</label><input name="date" data-jdate value="{% if post.date %}{{ post.date }}{% elif planned %}{{ planned.date|jinput }}{% else %}{{ now_date }}{% endif %}"></div>
+<div class="field"><label>ساعت</label><input type="time" name="time" value="{% if post.time %}{{ post.time }}{% elif planned.time %}{{ planned.time|time:'H:i' }}{% else %}{{ now_time }}{% endif %}"></div>
+<div class="field s-only"><label>جلسه با</label><select name="with_whom">{% for v, l in withs %}<option value="{{ v }}" {% if post.with_whom == v or not post and planned.with_whom == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div class="field s-only"><label>مدت</label><select name="minutes">{% for m in durations %}<option value="{{ m }}" {% if post.minutes|default:"45" == m %}selected{% endif %}>{{ m|fa }} دقیقه</option>{% endfor %}</select></div>
+<div class="field s-only"><label>نتیجه</label><div class="seg cp-res"><label><input type="radio" name="status" value="done" {% if post.status != "no_show" %}checked{% endif %}> برگزار شد</label><label><input type="radio" name="status" value="no_show" {% if post.status == "no_show" %}checked{% endif %}> نیامد</label></div></div>
+</div>
+<div class="field"><label>موضوع (اختیاری)</label><input name="title" maxlength="160" value="{% if post.title %}{{ post.title }}{% elif planned %}{{ planned.title }}{% endif %}" placeholder="مثلاً: اضطراب امتحان، رابطه با همکلاسی‌ها…"></div>
+
+<div class="cp-box3">
+<div class="cp-nb b-me"><label><span class="cp-dot"></span> شرح جلسه <small>محرمانه — فقط شما و مدیران مجاز</small></label>
+<textarea name="notes" rows="4" placeholder="چه گفتید، چه دیدید، چه نتیجه‌ای گرفتید…">{{ post.notes|default:'' }}</textarea></div>
+
+<div class="cp-nb b-t"><label><span class="cp-dot"></span> نکته برای معلم <small>اختیاری — برای معلم‌های تیک‌خورده فرستاده می‌شود</small></label>
+<textarea name="teacher_note" rows="3" placeholder="مثلاً: لطفاً در کلاس او را کنار یک همکلاسی آرام بنشانید…">{{ post.teacher_note|default:'' }}</textarea>
+<div class="cp-to">{% for t in teachers %}<label class="chip"><input type="checkbox" name="to_t" value="{{ t.pk }}" {% if sel is None %}{% if t.is_homeroom %}checked{% endif %}{% elif t.pk|stringformat:"s" in sel %}checked{% endif %}> {{ t.display_name }}{% if t.is_homeroom %} <small>(معلم کلاس)</small>{% endif %}</label>{% empty %}<span class="muted small">برای این کلاس معلمی ثبت نشده است.</span>{% endfor %}
+{% if managers %}<details class="cp-more"><summary class="small">+ مدیران</summary>{% for t in managers %}<label class="chip"><input type="checkbox" name="to_t" value="{{ t.pk }}" {% if sel and t.pk|stringformat:"s" in sel %}checked{% endif %}> {{ t.display_name }}</label>{% endfor %}</details>{% endif %}</div></div>
+
+<div class="cp-nb b-p"><label><span class="cp-dot"></span> نکته برای والدین <small>اختیاری — در «پیام‌ها»ی والدین دیده می‌شود</small></label>
+<textarea name="parent_note" rows="3" placeholder="مثلاً: لطفاً این هفته زمان خواب او را منظم کنید…">{{ post.parent_note|default:'' }}</textarea>
+<div class="cp-to">{% for t in parents %}<label class="chip"><input type="checkbox" name="to_p" value="{{ t.pk }}" {% if sel is None or t.pk|stringformat:"s" in sel %}checked{% endif %}> {{ t.display_name }}</label>{% empty %}<span class="muted small">والدین این دانش‌آموز هنوز حساب کاربری در سامانه ندارند.</span>{% endfor %}</div></div>
+</div>
+
+<div class="cp-when">
+<div class="field" style="flex:2"><label>اقدام بعدی (اختیاری)</label><input name="next_step" maxlength="200" value="{{ post.next_step|default:'' }}" placeholder="مثلاً: دو هفته‌ی دیگر جلسه با والدین"></div>
+<div class="field"><label>تاریخ پیگیری (اختیاری)</label><input name="follow_up_on" data-jdate value="{{ post.follow_up_on|default:'' }}"></div>
+</div>
+<div class="row"><button class="btn cp-save">ثبت</button><span class="tiny muted">نکته‌ها همین حالا برای گیرنده‌ها فرستاده می‌شوند و همه‌چیز در «سوابق» پایین می‌ماند.</span></div>
+</form>
+{% else %}
+<div class="card cp-start" id="compose"><h3>{% if refs %}شروع پرونده برای این ارجاع{% elif closed %}پرونده‌ی «{{ closed.title }}» بسته شده است{% else %}این دانش‌آموز هنوز پرونده‌ی مشاوره ندارد{% endif %}</h3>
+<p class="muted">{% if closed %}همان پرونده را دوباره باز کنید یا پرونده‌ی تازه با موضوع جدید شروع کنید.{% else %}با «شروع پرونده»، کادر ثبت جلسه و نکته برای معلم و والدین باز می‌شود.{% endif %}</p>
+<form method="post" class="cf-open-form">{% csrf_token %}<input type="hidden" name="what" value="start">{% if refs %}<input type="hidden" name="ref" value="{{ refs.0.pk }}">{% endif %}
+<div class="field" style="flex:2"><label>موضوع پرونده</label><input name="title" maxlength="160" value="{{ start_title }}" placeholder="مثلاً: افت تحصیلی، اضطراب امتحان، مشکل ارتباطی…"{% if start %} autofocus{% endif %}></div>
+<div class="field" style="flex:1"><label>اولویت</label><select name="priority">{% for v, l in priorities %}<option value="{{ v }}" {% if refs and refs.0.priority == "urgent" and v == "urgent" %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<button class="btn">{% icon "plus" 16 %} شروع پرونده</button></form>
+{% if closed %}<form method="post" style="margin-top:8px">{% csrf_token %}<input type="hidden" name="what" value="reopen"><button class="btn sm ghost">باز کردن دوباره‌ی پرونده‌ی قبلی</button></form>{% endif %}</div>
+{% endif %}
+
+<section class="card" id="history"><div class="card-head"><h3 style="margin:0">سوابق ({{ timeline|length|fa }})</h3>
+{% if years|length > 1 %}<div class="seg"><a href="?#history" class="{% if not y %}on{% endif %}">همه</a>{% for yy in years %}<a href="?y={{ yy }}#history" class="{% if y == yy %}on{% endif %}">{{ yy|fa }}</a>{% endfor %}</div>{% endif %}</div>
+<div class="cp-list">{% for x in timeline %}
+{% if x.se %}{% with se=x.se %}<details class="cp-row-d" id="h{{ se.pk }}"><summary class="cp-row r-file">
+<span class="cp-date">{{ se.date|jdate }}{% if se.time %} <small>{{ se.time|time:"H:i"|fa }}</small>{% endif %}</span>
+<span>{% include "hub/_counsel_kind.html" %}</span>
+<span class="cp-snip">{% if se.title %}<b>{{ se.title }}</b> — {% endif %}{{ se.notes|default:se.teacher_note|default:se.parent_note|truncatechars:100 }}</span>
+<span>{% if se.teacher_note %}<span class="cp-sent">معلم ✓</span>{% endif %}{% if se.parent_note %}<span class="cp-sent">والدین ✓</span>{% endif %}</span></summary>
+<div class="cp-full">{% include "hub/_counsel_full.html" %}
+<div class="row" style="margin-top:8px">{% if se.status == "planned" %}<a class="btn sm ok" href="?se={{ se.pk }}#compose">شروع جلسه</a>{% endif %}<a class="btn sm ghost" href="{% url 'hub:counsel_session' se.pk %}">ویرایش</a></div></div></details>{% endwith %}
+{% elif x.type == "referral" %}<details class="cp-row-d"><summary class="cp-row r-file"><span class="cp-date">{{ x.d|jdate }}</span><span><span class="cp-k k-ref">ارجاع</span></span>
+<span class="cp-snip">از {{ x.t.assigned_by.display_name }}: {{ x.t.description|truncatechars:90 }}</span><span>{% if x.outcome %}<span class="cp-sent">رسیدگی شد</span>{% endif %}</span></summary>
+<div class="cp-full"><div class="cp-box"><small>متن ارجاع</small><div>{{ x.t.description|linebreaksbr }}</div></div>{% if x.outcome %}<div class="meta">نتیجه: {{ x.outcome }}</div>{% endif %}</div></details>
+{% elif x.type == "case" %}<div class="cp-row r-file r-case"><span class="cp-date">{{ x.d|jdate }}</span><span><span class="cp-k k-case">پرونده</span></span><span class="cp-snip">شروع پرونده: <b>{{ x.c.title }}</b>{% if not x.c.is_open %} (بسته){% endif %}</span><span class="meta">{{ x.c.counselor.display_name }}</span></div>{% endif %}
+{% empty %}<div class="cp-empty">هنوز چیزی ثبت نشده است.</div>{% endfor %}</div></section>
+</div>
+
+<aside class="cp-col">
+{% if case %}<section class="card cp-case"><div class="card-head"><h3 style="margin:0">پرونده</h3><span class="meta">از {{ case.created_at|jdate }}</span></div>
+<div class="cp-kv"><small>موضوع</small><b>{{ case.title }}</b></div>
+<div class="cp-kv2"><div class="cp-kv"><small>اولویت</small><b>{{ case.get_priority_display }}</b></div><div class="cp-kv"><small>پیگیری بعدی</small><b>{% if case.follow_up_on %}{{ case.follow_up_on|jdate }}{% else %}—{% endif %}</b></div></div>
+<div class="cp-kv"><small>خلاصه‌ی وضعیت (معلم‌ها این را می‌بینند)</small><span style="white-space:pre-line">{{ case.summary|default:"—" }}</span></div>
+<details class="cf-inline"><summary class="btn sm ghost">ویرایش</summary>
+<form method="post" style="margin-top:10px">{% csrf_token %}<input type="hidden" name="what" value="case">
+<div class="field"><label>موضوع پرونده</label><input name="title" value="{{ case.title }}" maxlength="160"></div>
+<div class="grid g2"><div class="field"><label>اولویت</label><select name="priority">{% for v, l in priorities %}<option value="{{ v }}" {% if case.priority == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div class="field"><label>پیگیری بعدی</label><input name="follow_up_on" data-jdate value="{% if case.follow_up_on %}{{ case.follow_up_on|jinput }}{% endif %}"></div></div>
+<div class="field"><label>خلاصه‌ی وضعیت (معلم‌ها می‌بینند)</label><textarea name="summary" rows="3">{{ case.summary }}</textarea></div>
+<button class="btn sm">ذخیره</button></form></details>
+<details class="cf-inline"><summary class="btn sm ghost">بستن پرونده</summary>
+<form method="post" style="margin-top:10px">{% csrf_token %}<input type="hidden" name="what" value="close_case">
+<div class="field"><label>جمع‌بندی پایانی (اختیاری)</label><textarea name="summary" rows="2">{{ case.summary }}</textarea></div>
+<button class="btn sm danger" onclick="return confirm('پرونده بسته شود؟ سوابق در تاریخچه می‌ماند.')">بستن پرونده</button></form></details></section>{% endif %}
+
+<section class="card" id="book"><h3>تنظیم وقت جلسه</h3>
+<form method="post">{% csrf_token %}<input type="hidden" name="what" value="book">{% if refs %}<input type="hidden" name="ref" value="{{ refs.0.pk }}">{% endif %}
+<div class="grid g2"><div class="field"><label>تاریخ</label><input name="date" data-jdate value="{% if post.what == 'book' %}{{ post.date }}{% endif %}" required></div>
+<div class="field"><label>ساعت</label><input type="time" name="time" value="{% if post.what == 'book' %}{{ post.time }}{% endif %}" required></div>
+<div class="field"><label>با</label><select name="with_whom">{% for v, l in withs %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+<div class="field"><label>مدت</label><select name="minutes">{% for m in durations %}<option value="{{ m }}" {% if m == "30" %}selected{% endif %}>{{ m|fa }} دقیقه</option>{% endfor %}</select></div></div>
+<div class="field"><label>موضوع (اختیاری)</label><input name="title" maxlength="160"></div>
+<button class="btn sm">ثبت در تقویم</button></form>
+{% if upcoming %}<div class="cp-up">{% for se in upcoming %}<div class="cd-sess st-planned"><span class="cd-time">{% if se.time %}{{ se.time|time:"H:i"|fa }}{% else %}—{% endif %}</span>
+<div class="cd-sess-main"><b>{{ se.date|jdate }}</b><div class="meta">با {{ se.get_with_whom_display }}{% if se.title %} · {{ se.title }}{% endif %}</div></div>
+<div class="cd-quick">{% if se.date <= today %}<a class="btn sm ok" href="?se={{ se.pk }}#compose">شروع</a>{% endif %}
+<form method="post" action="{% url 'hub:counsel_session_status' se.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ here }}"><button class="btn sm ghost" name="status" value="cancelled" onclick="return confirm('جلسه لغو شود؟')">لغو</button></form></div></div>{% endfor %}</div>{% endif %}
+</section>
+
+<section class="card cp-who"><h3>تماس‌ها</h3>
+{% if hr %}<div class="cp-kv"><small>معلم کلاس</small><b>{{ hr }}</b></div>{% endif %}
+{% if s.father_name or s.father_mobile %}<div class="cp-kv"><small>پدر</small><b>{{ s.father_name|default:"—" }}</b>{% if s.father_mobile %} <a href="tel:{{ s.father_mobile }}" dir="ltr">{{ s.father_mobile|fa }}</a>{% endif %}</div>{% endif %}
+{% if s.mother_name or s.mother_mobile %}<div class="cp-kv"><small>مادر</small><b>{{ s.mother_name|default:"—" }}</b>{% if s.mother_mobile %} <a href="tel:{{ s.mother_mobile }}" dir="ltr">{{ s.mother_mobile|fa }}</a>{% endif %}</div>{% endif %}
+<div class="cp-kv"><small>حساب والدین در سامانه</small><span>{% for p in parents %}{{ p.display_name }}{% if not forloop.last %}، {% endif %}{% empty %}ندارند{% endfor %}</span></div>
+</section>
+</aside>
+</div>
+
+<script>
+(function(){
+  var h=location.hash&&document.getElementById(location.hash.slice(1)); if(h&&h.tagName==='DETAILS'){h.open=true;}
+  var f=document.getElementById('compose'); if(!f||!f.querySelector('[name=kind]'))return;
+  function upd(){var note=f.querySelector('[name=kind]:checked').value==='note'; f.classList.toggle('is-note',note);}
+  f.querySelectorAll('[name=kind]').forEach(function(r){r.addEventListener('change',upd)}); upd();
+  {% if planned or post.what == "entry" %}f.scrollIntoView({block:'start'});{% endif %}
+})();
+</script>
+{% endblock %}

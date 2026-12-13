@@ -1,0 +1,6 @@
+<ul class="list">{% for r in rows %}<li class="lib-row">
+<div style="flex:1;min-width:180px"><a href="{% url ns|add:':item' r.item.pk %}"><b>{{ r.item.title }}</b></a><div class="meta">{{ r.user.display_name }} · مهلت {{ r.due_date|jdate }} · <span class="chip red">{{ r.overdue_days|fa }} روز دیرکرد</span>{% if r.reminders %} · {{ r.reminders|fa }} یادآوری (آخرین: {{ r.last_reminder|jdate }}){% endif %}</div>
+<form method="post" action="{% url ns|add:':desk' %}" class="row lib-note">{% csrf_token %}<input type="hidden" name="loan" value="{{ r.pk }}"><input type="hidden" name="t" value="{{ tab|default:'late' }}"><input type="hidden" name="act" value="note"><input name="staff_note" value="{{ r.staff_note }}" placeholder="پیگیری (مثلاً: با ولی تماس گرفته شد)"><button class="btn sm ghost">ذخیره</button></form></div>
+<form method="post" action="{% url ns|add:':desk' %}" class="row" style="gap:6px">{% csrf_token %}<input type="hidden" name="loan" value="{{ r.pk }}"><input type="hidden" name="t" value="{{ tab|default:'late' }}">
+<button class="btn sm ghost" name="act" value="remind">✉️ یادآوری دوباره</button><button class="btn sm ok" name="act" value="return">↩️ برگشت داده شد</button></form>
+</li>{% empty %}<li class="empty">دیرکردی نیست 🎉</li>{% endfor %}</ul>

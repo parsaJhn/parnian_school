@@ -1,0 +1,9 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>🧩 کلاس‌بندی گروهی · سال {{ cur|fa }}</h1><p class="sub">{{ total|fa }} دانش‌آموز هنوز کلاس ندارند. هر گروه، هم‌کلاسی‌های سال قبل‌اند: کلاس مقصد را انتخاب کنید و «همه به این کلاس» را بزنید، یا تیک تک‌تک را بردارید.</p></div></div>
+{% for g in groups %}<form method="post" class="card ya-grp">{% csrf_token %}
+<div class="card-head"><div><h3 style="margin:0">{{ g.grade }}{% if g.from %} <span class="meta">← از کلاس {{ g.from }}</span>{% endif %}</h3><div class="meta">{{ g.branch }} · {{ g.students|length|fa }} نفر</div></div>
+<div class="row" style="gap:6px"><select name="to" required><option value="">کلاس مقصد…</option>{% for c in g.targets %}<option value="{{ c.pk }}">{{ c.grade }} {{ c.name }} ({{ c.n|fa }} نفر{% if c.capacity %} از {{ c.capacity|fa }}{% endif %})</option>{% endfor %}</select><button class="btn sm">همه‌ی تیک‌خورده‌ها به این کلاس</button></div></div>
+<div class="ya-list">{% for s in g.students %}<label class="chip"><input type="checkbox" name="s" value="{{ s.pk }}" checked> {{ s.full_name }}</label>{% endfor %}</div></form>
+{% empty %}<div class="card empty">همه‌ی دانش‌آموزان کلاس دارند ✓</div>{% endfor %}
+{% endblock %}

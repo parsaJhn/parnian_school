@@ -1,0 +1,52 @@
+{% extends "app_base.html" %}
+{% block content %}
+{% if view == "classes" %}
+<div class="page-head"><div><h1>برنامه‌ی هفتگی</h1></div></div>
+<div class="seg tt-views no-print"><a href="?v=all" class="{% if view != 'classes' %}on{% endif %}">برنامه‌ی جامع شعبه</a><a href="?v=classes" class="{% if view == 'classes' %}on{% endif %}">به تفکیک کلاس</a></div>
+{% if crumbs %}<nav class="tt-crumbs"><a href="?v=classes">همه</a>{% for u, t in crumbs %} › <a href="{{ u }}">{{ t }}</a>{% endfor %}</nav>{% endif %}
+{% if tiles %}{% include "hub/_mosaic.html" with tiles=tiles %}{% else %}<div class="card empty">کلاسی پیدا نشد.</div>{% endif %}
+{% else %}
+<div class="tt-bar no-print"><div class="seg tt-views no-print"><a href="?v=all" class="{% if view != 'classes' %}on{% endif %}">برنامه‌ی جامع شعبه</a><a href="?v=classes" class="{% if view == 'classes' %}on{% endif %}">به تفکیک کلاس</a></div>
+{% if branches %}<div class="seg tt-br no-print">{% for b in branches %}<a href="?branch={{ b.pk }}" class="{% if b.pk == branch.pk %}on{% endif %}">{{ b.name }}</a>{% endfor %}</div>{% endif %}
+<form method="get" class="tt-filter no-print">{% if branches %}<input type="hidden" name="branch" value="{{ branch.pk }}">{% endif %}
+<div class="seg">{% for k, t in by_opts %}<a href="?{{ keep }}{% if k %}&by={{ k }}{% endif %}" class="{% if by == k %}on{% endif %}">{{ t }}</a>{% endfor %}</div>
+{% if by %}<input type="hidden" name="by" value="{{ by }}"><select name="id" onchange="this.form.submit()"><option value="">— انتخاب کنید —</option>
+{% if by == "teacher" %}{% for t in teachers %}<option value="{{ t.pk }}" {% if val == t.pk|stringformat:"s" %}selected{% endif %}>{{ t }}</option>{% endfor %}
+{% elif by == "subject" %}{% for s in subjects %}<option value="{{ s }}" {% if val == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+{% elif by == "grade" %}{% for gr in grades %}<option value="{{ gr.pk }}" {% if val == gr.pk|stringformat:"s" %}selected{% endif %}>{{ gr }}</option>{% endfor %}
+{% else %}{% for c in all_cols %}<option value="{{ c.pk }}" {% if val == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.grade }} {{ c.name }}</option>{% endfor %}{% endif %}
+</select>{% if highlight %}<span class="chip blue">{{ n_match|fa }} زنگ</span>{% endif %}{% endif %}</form>
+<button type="button" class="btn ghost tt-full" id="tt-full" title="کل هفته در یک صفحه">⛶ تمام‌صفحه</button>
+<button type="button" class="btn ghost tt-print" onclick="window.print()">🖨️ چاپ (افقی، یک صفحه)</button></div>
+{% if rows %}<div class="ttm-wrap"><table class="ttm{% if highlight %} hl{% endif %}">
+<caption>برنامه‌ی هفتگی {{ branch.name }}{% if year %} · {{ year|fa }}{% endif %}</caption>
+<colgroup><col class="ttm-cd"><col class="ttm-ct">{% for c in cols %}<col>{% endfor %}</colgroup>
+<thead><tr><th>روز</th><th>ساعت</th>{% for c in cols %}<th><a href="{% url 'hub:timetable_class' c.pk %}">{{ c.grade.name|cut:"پایه " }} {{ c.name }}</a>{% if c.hr_short %}<small>{{ c.hr_short }}</small>{% endif %}</th>{% endfor %}</tr></thead>
+<tbody>{% for r in rows %}<tr class="d{{ r.dc }}{% if r.first %} dfirst{% endif %}">{% if r.first %}<th class="ttm-day{% if r.today %} today{% endif %}" rowspan="{{ r.span }}"><span>{{ r.name }}</span></th>{% endif %}
+<td class="ttm-time">{{ r.time }}</td>{% for cell in r.cells %}<td{% if cell|length > 1 %} class="two"{% endif %} title="{% for x in cell %}{{ x.s.subject }}{% if x.t %} ({{ x.t }}){% endif %}{% if not forloop.last %} / {% endif %}{% endfor %}">{% for x in cell %}{% if not forloop.first %}<i>/</i>{% endif %}<span class="ttm-c{% if x.m %} on{% elif x.m is False %} off{% endif %}">{{ x.s.subject }}{% if x.t %} <em>{{ x.t }}</em>{% endif %}</span>{% empty %}<span class="ttm-free">—</span>{% endfor %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table></div>{% else %}<div class="card empty">برای این شعبه هنوز برنامه‌ای ثبت نشده است.</div>{% endif %}
+{% if no_slots %}<p class="small muted no-print">{{ no_slots|length|fa }} کلاس این شعبه هنوز برنامه ندارند — از <a href="?v=classes">«به تفکیک کلاس»</a> برنامه‌شان را بسازید.</p>{% endif %}
+{% endif %}
+<style>
+/* print: A4 landscape, the whole week on ONE page */
+@page{size:A4 landscape;margin:6mm}
+@media (min-width:900px){.backbar{display:none}}
+@media print{.backbar,.bottom-nav,.mbar,.mbar-shade,.topbar{display:none!important}main.wrap{max-width:none;padding:0;margin:0}}
+</style>
+<script>
+/* the whole week in one view: scale the table to the space left on screen, and to one landscape page when printing */
+(function(){var t=document.querySelector('.ttm'),w=document.querySelector('.ttm-wrap');if(!t)return;
+function scale(room,wide){t.style.zoom=1;var h=t.offsetHeight,ww=t.scrollWidth;
+  return Math.min(1,room/h,wide?wide/ww:1);}
+function fit(){if(innerWidth<900||document.fullscreenElement){return;}
+  var top=t.getBoundingClientRect().top+scrollY;t.style.zoom=Math.max(.6,scale(innerHeight-top-10));}
+function fitPrint(){t.style.zoom=scale(700,1060);}           /* A4 landscape at 96 dpi minus the margins */
+fit();addEventListener("resize",fit);document.fonts&&document.fonts.ready.then(fit);
+addEventListener('beforeprint',fitPrint);addEventListener('afterprint',fit);
+var mq=matchMedia('print');mq.addEventListener&&mq.addEventListener('change',function(e){e.matches?fitPrint():fit()});
+var b=document.getElementById('tt-full');
+if(b&&w.requestFullscreen){b.onclick=function(){document.fullscreenElement?document.exitFullscreen():w.requestFullscreen();};
+  document.addEventListener('fullscreenchange',function(){if(document.fullscreenElement){t.style.zoom=scale(screen.height-24,screen.width-24);}else fit();});}
+else if(b){b.hidden=true;}})();
+</script>
+{% endblock %}

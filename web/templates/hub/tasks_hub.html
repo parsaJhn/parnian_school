@@ -1,0 +1,5 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>📋 کارهای من</h1><p class="sub">{% if open_n %}{{ open_n|fa }} کار باز دارید{% else %}کار بازی ندارید 🎉{% endif %}</p></div></div>
+{% include "hub/_cats.html" %}
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head wt-head"><div><h1>برنامه‌ی هفتگی من</h1><p class="sub">{{ user.display_name }}</p></div>
+<div class="row no-print" style="gap:6px">{% if manager %}<a class="btn ghost" href="{% url 'academics:master_timetable' %}">برنامه‌ی جامع شعبه</a>{% endif %}<button class="btn ghost" type="button" onclick="window.print()">چاپ</button></div></div>
+{% if appts %}<div class="card no-print"><h3>قرارهای مشاوره‌ی پیش رو</h3><ul class="list">{% for a in appts %}<li><span class="chip purple">{{ a.starts_at|jtime }}</span><b style="flex:1">{{ a.label }}{% if a.student %} · {{ a.student.full_name }}{% endif %}</b><span class="meta">{{ a.starts_at|jdate }}</span></li>{% endfor %}</ul></div>{% endif %}
+{% for b in blocks %}<section class="wt-block">{% if b.title %}<h3 class="sec-h">{{ b.title }}</h3>{% endif %}
+{% include "hub/_week_matrix.html" with grid=b.grid %}</section>{% endfor %}
+{% include "hub/_week_print.html" %}
+{% endblock %}

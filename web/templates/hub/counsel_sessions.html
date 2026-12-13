@@ -1,0 +1,26 @@
+{% extends "hub/counsel_base.html" %}
+{% block panel %}
+<div class="cp-title"><h2>همه‌ی جلسات و یادداشت‌ها</h2></div>
+<form method="get" class="card cp-filters">
+<div class="seg">{% for v, l in pers %}<a href="?per={{ v }}{% if k %}&k={{ k }}{% endif %}{% if who %}&with={{ who }}{% endif %}{% if q %}&q={{ q|urlencode }}{% endif %}" class="{% if per == v %}on{% endif %}">{{ l }}</a>{% endfor %}</div>
+<input type="hidden" name="per" value="{{ per }}">
+<select name="k" onchange="this.form.submit()"><option value="">همه‌ی انواع</option><option value="session" {% if k == 'session' %}selected{% endif %}>جلسه‌های برگزارشده</option><option value="note" {% if k == 'note' %}selected{% endif %}>یادداشت‌ها و پیام‌ها</option><option value="planned" {% if k == 'planned' %}selected{% endif %}>وقت‌های آینده</option><option value="no_show" {% if k == 'no_show' %}selected{% endif %}>نیامده</option></select>
+<select name="with" onchange="this.form.submit()"><option value="">جلسه با: همه</option>{% for v, l in withs %}<option value="{{ v }}" {% if who == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+<input type="search" name="q" value="{{ q }}" placeholder="جستجو در نام دانش‌آموز، موضوع یا متن…"><button class="btn sm">جستجو</button>
+{% if k or who or q %}<a class="small" href="?per={{ per }}">پاک کردن</a>{% endif %}</form>
+<p class="muted small">{{ page.paginator.count|fa }} مورد · روی هر ردیف بزنید تا متن کامل باز شود.</p>
+<div class="card cp-list">
+<div class="cp-row cp-row-h"><span>تاریخ</span><span>دانش‌آموز</span><span>نوع</span><span>موضوع و خلاصه</span><span>اطلاع‌رسانی</span></div>
+{% for se in page %}<details class="cp-row-d"><summary class="cp-row">
+<span class="cp-date">{{ se.date|jdate }}{% if se.time %} <small>{{ se.time|time:"H:i"|fa }}</small>{% endif %}</span>
+<span><b>{{ se.case.student.full_name }}</b> {% include "hub/_counsel_who.html" %}<small class="meta"> {{ se.case.student.grade }}{% if se.case.student.school_class %} · {{ se.case.student.school_class.name }}{% endif %}</small></span>
+<span>{% include "hub/_counsel_kind.html" %}</span>
+<span class="cp-snip">{% if se.title %}<b>{{ se.title }}</b> — {% endif %}{{ se.notes|default:se.teacher_note|default:se.parent_note|truncatechars:110 }}</span>
+<span>{% if se.teacher_note %}<span class="cp-sent">معلم ✓</span>{% endif %}{% if se.parent_note %}<span class="cp-sent">والدین ✓</span>{% endif %}{% if se.kind == "message" %}<span class="cp-sent">پیام ✓</span>{% endif %}</span></summary>
+<div class="cp-full">{% include "hub/_counsel_full.html" %}
+<div class="row" style="margin-top:8px"><a class="btn sm" href="{% url 'hub:counsel_student' se.case.student_id %}">باز کردن پرونده</a>{% if se.status == "planned" %}<a class="btn sm ok" href="{% url 'hub:counsel_student' se.case.student_id %}?se={{ se.pk }}#compose">شروع جلسه</a>{% endif %}<a class="btn sm ghost" href="{% url 'hub:counsel_session' se.pk %}?next={{ here|urlencode }}">ویرایش</a></div></div></details>
+{% empty %}<div class="cp-empty big">در این بازه چیزی ثبت نشده است.</div>{% endfor %}</div>
+{% if page.has_other_pages %}<div class="row pager" style="margin-top:12px;gap:8px;align-items:center">{% if page.has_previous %}<a class="btn ghost sm" href="?{{ keep }}&page={{ page.previous_page_number }}">قبلی</a>{% endif %}
+<span class="small muted">صفحه‌ی {{ page.number|fa }} از {{ page.paginator.num_pages|fa }}</span>
+{% if page.has_next %}<a class="btn ghost sm" href="?{{ keep }}&page={{ page.next_page_number }}">بعدی</a>{% endif %}</div>{% endif %}
+{% endblock %}

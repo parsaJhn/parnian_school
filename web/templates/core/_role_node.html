@@ -1,0 +1,4 @@
+<li><span class="node"><i style="background:{{ r.color }}"></i>{{ r.name }}{% if r.scope == 'branch' %} <span class="chip">در هر شعبه</span>{% endif %}</span>
+  <div class="row" style="margin:4px 0 0">{% for h in r.holders.all %}<a class="chip blue" href="{% url 'core:staff_detail' h.staff.pk %}">{{ h.staff.full_name }}{% if h.branch %} · {{ h.branch }}{% endif %}</a>{% empty %}<span class="muted tiny">کسی ثبت نشده</span>{% endfor %}</div>
+  {% with kids=tree|get_item:r.pk %}{% if kids %}<ul>{% for r in kids %}{% include "core/_role_node.html" %}{% endfor %}</ul>{% endif %}{% endwith %}
+</li>

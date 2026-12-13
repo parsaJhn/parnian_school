@@ -1,0 +1,4 @@
+<html dir="rtl" lang="fa"><head><meta charset="utf-8"><title>پرونده‌ی مشاوره {{ s.full_name }}</title>
+<style>body{font-family:Tahoma,Arial;direction:rtl}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4px;vertical-align:top}.chip{font-size:90%;color:#555}.card{margin-bottom:16px}.muted,.meta{color:#666}</style></head>
+<body><h1>پرونده‌ی جامع مشاوره — {{ s.full_name }}</h1><p>شماره پرونده {{ s.person_no }} · کد ملی {{ s.national_code }} · نام پدر {{ s.father_name }} · {{ s.grade }}{% if s.school_class %} · کلاس {{ s.school_class.name }}{% endif %} · {{ s.branch }}</p>
+{% include "hub/_counsel_dossier_body.html" %}</body></html>

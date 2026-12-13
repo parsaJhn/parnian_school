@@ -1,0 +1,16 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><h1>{% if s %}ویرایش {{ s.full_name }}{% else %}دانش‌آموز جدید{% endif %}</h1><a class="btn ghost" href="{% if s %}{% url 'academics:student_detail' s.pk %}{% else %}{% url 'academics:students' %}{% endif %}">انصراف</a></div>
+<form method="post" novalidate>{% csrf_token %}
+<div class="card"><h3>مدرسه و کلاس</h3><p class="muted small">اول شعبه را انتخاب کنید؛ فقط پایه‌ها و کلاس‌های همان شعبه نمایش داده می‌شوند.</p>
+<div class="grid g3">{% include "_field.html" with field=form.branch %}{% include "_field.html" with field=form.grade %}{% include "_field.html" with field=form.school_class %}</div>
+<div class="grid g3">{% include "_field.html" with field=form.status %}</div></div>
+<div class="card"><h3>مشخصات دانش‌آموز</h3><div class="form-grid">{% for f in form %}{% if f.name in "first_name last_name national_code father_name gender birth_date" %}{% include "_field.html" with field=f %}{% endif %}{% endfor %}</div></div>
+<div class="card"><h3>والدین و تماس</h3><div class="form-grid">{% for f in form %}{% if f.name in "father_national_code father_mobile father_job father_education mother_name mother_national_code mother_mobile mother_job mother_education home_phone postal_code" %}{% include "_field.html" with field=f %}{% endif %}{% endfor %}
+{% include "_field.html" with field=form.address full=1 %}{% include "_field.html" with field=form.notes full=1 %}</div></div>
+<div class="card"><h3>🩺 سلامت و شرایط ویژه</h3><p class="muted small">هر چه اینجا ثبت شود (حساسیت، دارو، بیماری، شرایط خاص) خودکار در «شرایط ویژه»ی دانش‌آموز برای معلمان، مشاور و مدیران نمایش داده می‌شود.</p>
+<div class="form-grid">{% include "_field.html" with field=form.blood_type %}{% include "_field.html" with field=form.allergies %}{% include "_field.html" with field=form.medical_notes full=1 %}{% include "_field.html" with field=form.special_needs full=1 %}</div></div>
+<div class="row" style="margin-top:14px"><button class="btn">ذخیره</button>
+{% if s and s.status == 'active' %}<button class="btn danger" name="delete" value="1" onclick="return confirm('این دانش‌آموز غیرفعال شود؟ سوابقش حفظ می‌شود.')">غیرفعال‌کردن (حذف)</button>{% endif %}</div>
+</form>
+{% endblock %}

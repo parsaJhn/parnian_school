@@ -1,0 +1,18 @@
+[Unit]
+Description=Parnian online classes: attendance from the video server every minute
+After=network-online.target
+
+[Service]
+User=parnian
+EnvironmentFile=/etc/parnian.env
+WorkingDirectory=@APP@/web
+ExecStart=@APP@/venv/bin/python manage.py bbb_sync --loop 60
+Restart=always
+RestartSec=30
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=@APP@/data
+
+[Install]
+WantedBy=multi-user.target

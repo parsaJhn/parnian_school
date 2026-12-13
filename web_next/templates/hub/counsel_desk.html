@@ -1,0 +1,56 @@
+{% extends "hub/counsel_base.html" %}
+{% block panel %}
+{% if q %}<div class="card cd-found"><div class="card-head"><h3 style="margin:0">نتیجه‌ی جستجو برای «{{ q }}»</h3><a class="small" href="{% url 'hub:counseling' %}">بستن</a></div>
+{% for x in found %}<a class="cd-row" href="{% url 'hub:counsel_student' x.pk %}"><b>{{ x.full_name }}</b><span class="meta">{{ x.grade }}{% if x.school_class %} · {{ x.school_class.name }}{% endif %} · {{ x.branch }}</span>{% if x.n_open %}<span class="chip green">پرونده‌ی باز</span>{% else %}<span class="chip">بدون پرونده</span>{% endif %}</a>
+{% empty %}<p class="muted" style="margin:0">دانش‌آموزی با این مشخصات پیدا نشد.</p>{% endfor %}</div>{% endif %}
+
+<div class="cp-kpis">
+<a class="cp-kpi k-ref{% if refs %} hot{% endif %}" href="{% url 'hub:counsel_referrals' %}"><span>ارجاع‌های جدید</span><b>{{ refs|length|fa }}</b><small>{% if refs %}منتظر شروع پرونده{% else %}همه رسیدگی شده{% endif %}</small></a>
+<a class="cp-kpi k-today" href="{% url 'hub:counsel_week' %}"><span>جلسات امروز</span><b>{{ today_list|length|fa }}</b><small>{{ today|jdate:"long" }}</small></a>
+<a class="cp-kpi k-follow{% if n_follow %} warn{% endif %}" href="#follow"><span>پیگیری‌های سررسید</span><b>{{ n_follow|fa }}</b><small>{% if n_follow %}نیاز به اقدام{% else %}چیزی عقب نیفتاده{% endif %}</small></a>
+<a class="cp-kpi k-open" href="{% url 'hub:counsel_cases' %}"><span>پرونده‌های باز</span><b>{{ n_open|fa }}</b><small>{{ n_month|fa }} جلسه در ۳۰ روز گذشته</small></a>
+</div>
+
+<div class="cp-grid">
+<div class="cp-col">
+<section class="card"><div class="card-head"><h3 style="margin:0">برنامه‌ی امروز</h3><a class="small" href="{% url 'hub:counsel_week' %}">تقویم هفته</a></div>
+{% for se in today_list %}<div class="cd-sess st-{{ se.status }}"><span class="cd-time">{% if se.time %}{{ se.time|time:"H:i"|fa }}{% else %}—{% endif %}</span>
+<div class="cd-sess-main">{% if se.case_id %}<a href="{% url 'hub:counsel_student' se.case.student_id %}"><b>{{ se.case.student.full_name }}</b></a> {% include "hub/_counsel_who.html" %} <span class="meta">{{ se.case.student.grade }}{% if se.case.student.school_class %} · {{ se.case.student.school_class.name }}{% endif %}</span>{% else %}<b>{{ se.label }}</b>{% endif %}
+<div class="meta">{% if se.title and se.case_id %}{{ se.title }} · {% endif %}با {{ se.get_with_whom_display }} · {{ se.minutes|fa }} دقیقه{% if se.place %} · {{ se.place }}{% endif %}</div></div>
+{% if se.status == "planned" %}<div class="cd-quick">{% if se.case_id %}<a class="btn sm ok" href="{% url 'hub:counsel_student' se.case.student_id %}?se={{ se.pk }}#compose">شروع جلسه</a>{% endif %}
+<form method="post" action="{% url 'hub:counsel_session_status' se.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ here }}"><button class="btn sm ghost" name="status" value="no_show">نیامد</button></form></div>
+{% else %}<span class="chip {% if se.status == 'done' %}green{% else %}orange{% endif %}">{{ se.get_status_display }}</span>{% endif %}</div>
+{% empty %}<div class="cp-empty">امروز جلسه‌ای در تقویم ندارید. <a href="{% url 'hub:counsel_session_new' %}?next={{ here|urlencode }}">تنظیم وقت جلسه</a></div>{% endfor %}</section>
+
+<section class="card"><div class="card-head"><h3 style="margin:0">ارجاع‌های جدید</h3><a class="small" href="{% url 'hub:counsel_referrals' %}">همه‌ی ارجاع‌ها</a></div>
+{% for t in refs|slice:":5" %}{% include "hub/_counsel_ref.html" %}
+{% empty %}<div class="cp-empty">ارجاع تازه‌ای ندارید.</div>{% endfor %}</section>
+
+<section class="card"><div class="card-head"><h3 style="margin:0">آخرین جلسات و یادداشت‌ها</h3><a class="small" href="{% url 'hub:counsel_sessions' %}">همه‌ی جلسات</a></div>
+{% for se in recent %}<a class="cp-line" href="{% url 'hub:counsel_student' se.case.student_id %}#h{{ se.pk }}"><span class="cp-date">{{ se.date|jdate }}</span>
+<span class="cp-k {% if se.kind == 'note' %}k-note{% elif se.status == 'no_show' %}k-ns{% else %}k-s{% endif %}">{% if se.kind == "note" %}یادداشت{% elif se.status == "no_show" %}نیامد{% else %}جلسه{% endif %}</span>
+<b>{{ se.case.student.full_name }}</b>{% include "hub/_counsel_who.html" %}<span class="cp-snip">{{ se.title|default:se.notes|truncatechars:70 }}</span>
+{% if se.teacher_note %}<span class="cp-sent" title="برای معلم فرستاده شد">معلم ✓</span>{% endif %}{% if se.parent_note %}<span class="cp-sent" title="برای والدین فرستاده شد">والدین ✓</span>{% endif %}</a>
+{% empty %}<div class="cp-empty">هنوز جلسه‌ای ثبت نکرده‌اید.</div>{% endfor %}</section>
+</div>
+
+<div class="cp-col">
+<section class="card"><div class="card-head"><h3 style="margin:0">هفت روز آینده</h3></div>
+<div class="cd-week">{% for d in week %}<a class="cd-day{% if d.today %} today{% endif %}{% if d.n %} has{% endif %}" href="{% url 'hub:counsel_week' %}?w={{ d.w }}"><small>{{ d.name }}</small><b>{{ d.j }}</b><span>{% if d.n %}{{ d.n|fa }} جلسه{% else %}آزاد{% endif %}</span></a>{% endfor %}</div></section>
+
+<section class="card" id="follow"><div class="card-head"><h3 style="margin:0">پیگیری‌ها</h3></div>
+{% for se in waiting %}<div class="cd-follow"><div><a href="{% if se.case_id %}{% url 'hub:counsel_student' se.case.student_id %}{% else %}{% url 'hub:counsel_session' se.pk %}{% endif %}"><b>{% if se.case_id %}{{ se.case.student.full_name }}{% else %}{{ se.label }}{% endif %}</b></a>
+<div class="meta">جلسه‌ی {{ se.date|jdate }}{% if se.time %} ساعت {{ se.time|time:"H:i"|fa }}{% endif %} — نتیجه ثبت نشده</div></div>
+<div class="cd-quick">{% if se.case_id %}<a class="btn sm ok" href="{% url 'hub:counsel_student' se.case.student_id %}?se={{ se.pk }}#compose">ثبت نتیجه</a>{% endif %}
+<form method="post" action="{% url 'hub:counsel_session_status' se.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ here }}"><button class="btn sm ghost" name="status" value="no_show">نیامد</button><button class="btn sm ghost" name="status" value="cancelled">لغو</button></form></div></div>{% endfor %}
+{% for c in due %}<a class="cd-follow" href="{% url 'hub:counsel_student' c.student_id %}#compose"><div><b>{{ c.student.full_name }}</b>
+<div class="meta">{{ c.title }} · پیگیری {% if c.follow_up_on == today %}امروز{% else %}از {{ c.follow_up_on|jdate }}{% endif %}</div></div>
+<span class="chip {% if c.follow_up_on == today %}orange{% else %}red{% endif %}">{% if c.follow_up_on == today %}امروز{% else %}عقب افتاده{% endif %}</span></a>{% endfor %}
+{% if not waiting and not due %}<div class="cp-empty">پیگیری سررسیدشده‌ای ندارید.</div>{% endif %}</section>
+
+<section class="card cp-howto"><h3>کار با پنل در سه قدم</h3>
+<ol><li><b>شروع پرونده:</b> ارجاع را باز کنید و «شروع پرونده» را بزنید؛ یا از «پرونده‌ی جدید» دانش‌آموز را انتخاب کنید.</li>
+<li><b>ثبت جلسه:</b> در پرونده، شرح جلسه را بنویسید و اگر لازم است نکته‌ای برای معلم و والدین — با یک دکمه ثبت و فرستاده می‌شود.</li>
+<li><b>پیگیری:</b> وقت جلسه‌ی بعد یا تاریخ پیگیری را بگذارید؛ همین‌جا یادآوری می‌شود.</li></ol></section>
+</div></div>
+{% endblock %}

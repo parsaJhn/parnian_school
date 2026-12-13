@@ -1,0 +1,16 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>{{ title }}</h1><p class="sub">{{ days|fa }} روز گذشته · {{ items|length|fa }} مورد</p></div></div>
+<div class="card"><ul class="list">{% for x in items %}<li style="flex-wrap:wrap">
+{% if kind == 'tasks' %}<span class="chip {% if x.status == 'done' %}green{% elif x.status == 'open' %}red{% else %}orange{% endif %}">{{ x.get_status_display }}</span><div style="flex:1"><b>{{ x.title }}</b><div class="meta">{{ x.assigned_by.display_name }} ← به {{ x.assignee.display_name }} · {{ x.created_at|jdate }}{% if x.due_date %} · مهلت {{ x.due_date|jdate }}{% endif %}</div></div>
+{% elif kind == 'messages' %}<details style="flex:1"><summary><b>{{ x.subject }}</b><div class="meta">از {{ x.sender.display_name|default:"سامانه" }} · به {{ x.audience|default:x.n }} · {{ x.created_at|jdate }} {{ x.created_at|jtime }}</div></summary><div class="task-body">{{ x.body|linebreaksbr }}</div></details>
+{% elif kind == 'punches' %}<span class="chip {% if x.kind == 'in' %}green{% else %}orange{% endif %}">{{ x.get_kind_display }}</span><div style="flex:1"><b>{{ x.user.display_name }}</b><div class="meta">{{ x.at|jdate }} {{ x.at|jtime }} · {{ x.get_method_display }} · {{ x.get_status_display }}</div></div>
+{% elif kind == 'daily' %}<details style="flex:1"><summary><b>{{ x.author.display_name }}</b> <span class="meta">{{ x.date|jdate }}</span></summary><div class="task-body">{{ x.body|linebreaksbr }}</div></details>
+{% elif kind == 'homework' %}<div style="flex:1"><b>{{ x.title }}</b><div class="meta">{{ x.created_by.display_name }} · {{ x.school_class.grade }} {{ x.school_class.name }} · {{ x.subject }} · مهلت {{ x.due_date|jdate }}</div></div>
+{% elif kind == 'quizzes' %}<div style="flex:1"><b>{{ x.title }}</b><div class="meta">{{ x.created_by.display_name }} · {{ x.get_kind_display }} · {{ x.n|fa }} شرکت‌کننده · {{ x.opens_at|jdate }}</div></div>
+{% elif kind == 'grades' %}<div style="flex:1"><b>{{ x.subject }} — {{ x.title }}</b><div class="meta">{{ x.teacher__first_name }} {{ x.teacher__last_name }} · {{ x.school_class__grade__name }} {{ x.school_class__name }} · {{ x.n|fa }} نمره</div></div>
+{% elif kind == 'attendance' %}<div style="flex:1"><b>{{ x.school_class.grade }} {{ x.school_class.name }}</b><div class="meta">{{ x.date|jdate }} · {{ x.taken_by.display_name }} · {{ x.absent|fa }} غایب از {{ x.n|fa }}{% if x.n_edits %} · <span class="chip orange">✏️ {{ x.n_edits|fa }} ویرایش</span>{% endif %}</div></div>
+{% elif kind == 'att_edits' %}<div style="flex:1"><b>{{ x.session.school_class.grade }} {{ x.session.school_class.name }} · {{ x.session.date|jdate }}</b><div class="meta">{{ x.user.display_name }} · {{ x.created_at|jdate }} {{ x.created_at|jtime }}</div><div class="small">{{ x.changes }}</div></div>
+{% elif kind == 'circulars' %}<a class="row-link" href="{% url 'hub:circular' x.pk %}"><span class="chip purple">{{ x.number|fa }}</span><div style="flex:1"><b>{{ x.title }}</b><div class="meta">{{ x.sender.display_name }} · ✓✓ {{ x.r|fa }} از {{ x.n|fa }}</div></div></a>
+{% endif %}</li>{% empty %}<li class="empty">موردی نیست.</li>{% endfor %}</ul></div>
+{% endblock %}

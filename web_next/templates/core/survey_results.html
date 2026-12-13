@@ -1,0 +1,16 @@
+{% extends "app_base.html" %}
+{% block title %}نتایج نظرسنجی{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ s.title }}</h1><p class="sub">برای {{ s.audience_text|default:"—" }} · {{ s.created_at|jdate }}{% if s.anonymous %} · بی‌نام{% endif %} · {% if s.is_open %}باز{% else %}بسته{% endif %}</p></div>
+<div class="row">{% if owner %}<form method="post" action="{% url 'core:survey_close' s.pk %}">{% csrf_token %}<button class="btn ghost">{% if s.is_closed %}باز کردن دوباره{% else %}بستن نظرسنجی{% endif %}</button></form>{% endif %}
+{% include "_export.html" %}<a class="btn ghost" href="{% url 'core:surveys' %}?tab=mine">بازگشت</a></div></div>
+<div class="grid g2">
+<div class="card" style="display:flex;align-items:center;gap:18px">{% include "_ring.html" with pct=pct label="مشارکت" color="var(--ok)" %}
+<div><div class="kpi">{{ n|fa }} <span class="muted small">از {{ n_rec|fa }} نفر</span></div><div class="muted small">رأی داده‌اند</div></div></div>
+<div class="card"><h3>هنوز رأی نداده‌اند</h3>{% if s.anonymous %}<p class="muted small">نظرسنجی بی‌نام است؛ نام افراد نمایش داده نمی‌شود ({{ n_rec|add:0|fa }} مخاطب).</p>
+{% else %}<p class="small">{% for u in pending %}{{ u.display_name }}{% if not forloop.last %}، {% endif %}{% empty %}<span class="muted">همه رأی داده‌اند 🎉</span>{% endfor %}</p>{% endif %}</div></div>
+{% for x in stats %}<div class="card"><h3>{{ forloop.counter|fa }}. {{ x.q.text }} <span class="muted small">({{ x.n|fa }} پاسخ)</span></h3>
+{% if x.bars %}{% if x.avg %}<p>میانگین: <b>{{ x.avg|fa }}</b> از ۵</p>{% endif %}
+<ul class="list">{% for label, cnt, p, top in x.bars %}<li><span style="min-width:120px">{% if top %}🏆 {% endif %}{{ label }}</span><div class="bar" style="flex:1"><span style="width:{{ p }}%"></span></div><b>{{ cnt|fa }}</b><span class="meta">{{ p|fa }}٪</span></li>{% endfor %}</ul>
+{% else %}<ul class="list">{% for who, t in x.texts %}<li><div>{% if who %}<b>{{ who }}:</b> {% endif %}{{ t }}</div></li>{% empty %}<li class="muted">پاسخی نیست.</li>{% endfor %}</ul>{% endif %}</div>{% endfor %}
+{% endblock %}

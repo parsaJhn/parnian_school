@@ -1,0 +1,23 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>🗃️ سؤال‌های بانک</h1><p class="sub">{{ n|fa }} سؤال · همه‌ی همکاران در ساختن این بانک سهیم‌اند</p></div>
+<a class="btn" href="{% url 'hub:bank_add' %}">＋ سؤال جدید</a></div>
+<form class="card filters" method="get"><div class="grid g4">
+<div class="field"><label>پایه</label><select name="grade"><option value="">همه</option>{% for g in grades %}<option value="{{ g.pk }}" {% if request.GET.grade == g.pk|stringformat:'s' %}selected{% endif %}>{{ g }}</option>{% endfor %}</select></div>
+<div class="field"><label>درس</label><select name="subject"><option value="">همه</option>{% for s in subjects %}<option {% if request.GET.subject == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+<div class="field"><label>نوع</label><select name="kind"><option value="">همه</option><option value="mcq" {% if request.GET.kind == 'mcq' %}selected{% endif %}>تستی</option><option value="essay" {% if request.GET.kind == 'essay' %}selected{% endif %}>تشریحی</option></select></div>
+<div class="field"><label>سختی</label><select name="difficulty"><option value="">همه</option>{% for v, l in difficulties %}<option value="{{ v }}" {% if request.GET.difficulty == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div class="field"><label>فصل / مبحث</label><input name="topic" value="{{ request.GET.topic }}"></div>
+<div class="field"><label>جست‌وجو در متن</label><input name="q" value="{{ request.GET.q }}"></div>
+<div class="field"><label>&nbsp;</label><label><input type="checkbox" name="mine" value="1" {% if request.GET.mine %}checked{% endif %}> فقط سؤال‌های من</label></div>
+<div class="field"><label>&nbsp;</label><button class="btn ghost">فیلتر</button></div></div></form>
+{% for q in items %}<div class="card bank-q">
+<div class="row" style="flex-wrap:wrap;gap:6px"><span class="chip {% if q.kind == 'mcq' %}blue{% else %}purple{% endif %}">{{ q.get_kind_display }}</span>
+<span class="chip">{{ q.subject }}</span>{% if q.grade %}<span class="chip">{{ q.grade }}</span>{% endif %}{% if q.topic %}<span class="chip">{{ q.topic }}</span>{% endif %}
+<span class="chip {% if q.difficulty == 'hard' %}red{% elif q.difficulty == 'easy' %}green{% else %}orange{% endif %}">{{ q.get_difficulty_display }}</span>
+<span class="spacer"></span><span class="meta tiny">{{ q.created_by.display_name|default:"" }} · {{ q.points|floatformat:"-2"|fa }} نمره{% if q.used %} · {{ q.used|fa }} بار استفاده{% endif %}</span>
+{% if q.created_by_id == user.pk %}<a class="btn sm ghost" href="{% url 'hub:bank_edit' q.pk %}">ویرایش</a>{% endif %}</div>
+<div style="margin-top:8px;white-space:pre-line">{{ q.text }}</div>{% if q.image %}<img src="{{ q.image.url }}" alt="" style="max-width:240px;border-radius:12px;margin-top:8px">{% endif %}
+{% if q.choices %}<ol class="bank-choices">{% for c in q.choices %}<li class="{% if c.correct %}ok{% endif %}">{{ c.text }}{% if c.correct %} ✓{% endif %}</li>{% endfor %}</ol>{% endif %}
+</div>{% empty %}<div class="card empty">سؤالی با این فیلترها نیست. اولین سؤال را شما اضافه کنید 🌱</div>{% endfor %}
+{% endblock %}

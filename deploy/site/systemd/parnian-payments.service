@@ -1,0 +1,18 @@
+[Unit]
+Description=Parnian online payments: finish attempts whose bank return was lost (every 5 minutes)
+After=network-online.target
+
+[Service]
+User=parnian
+EnvironmentFile=/etc/parnian.env
+WorkingDirectory=@APP@/web
+ExecStart=@APP@/venv/bin/python manage.py gateway_reconcile --loop 300
+Restart=always
+RestartSec=60
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=@APP@/data
+
+[Install]
+WantedBy=multi-user.target

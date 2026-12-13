@@ -1,0 +1,11 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>📎 مدارک {{ s.full_name }}</h1></div></div>
+<div class="card"><ul class="list">{% for d in items %}<li><a href="{{ d.file.url }}" target="_blank"><b>{{ d.get_kind_display }}</b>{% if d.title %} — {{ d.title }}{% endif %}</a><span class="meta">{{ d.created_at|jdate }} · {{ d.uploaded_by.display_name }}</span><span class="spacer"></span>
+<form method="post" onsubmit="return confirm('این مدرک حذف شود؟')">{% csrf_token %}<button class="btn sm ghost" name="delete" value="{{ d.pk }}">حذف</button></form></li>{% empty %}<li class="muted">مدرکی بارگذاری نشده.</li>{% endfor %}</ul></div>
+<form method="post" enctype="multipart/form-data" class="card">{% csrf_token %}<h3 style="margin-top:0">بارگذاری مدرک</h3>
+<div class="grid g3"><div class="field"><label>نوع مدرک</label><select name="kind">{% for v, l in kinds %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+<div class="field"><label>عنوان (اختیاری)</label><input name="title" maxlength="160"></div>
+<div class="field"><label>فایل</label><input type="file" name="file" accept="image/*,.pdf,.doc,.docx" required></div></div>
+<button class="btn">بارگذاری</button></form>
+{% endblock %}

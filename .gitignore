@@ -1,0 +1,43 @@
+# --- Secrets / credentials ---
+secure/
+.secret_key
+LOCAL_CREDENTIALS.txt
+*.pem
+*.key
+.env
+.env.*
+
+# --- Real data & backups (personal info) ---
+data/
+backups/
+*.sqlite3
+*.sqlite3-journal
+*.db
+media/
+
+# --- Spreadsheets & documents with personal info ---
+*.xlsx
+*.xls
+*.csv
+*.docx
+reports/for_school/
+
+# --- Build outputs / binaries ---
+release/
+tools/
+*.zip
+*.exe
+
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+staticfiles/
+
+# --- OS / editors ---
+.DS_Store
+._*
+Thumbs.db
+.idea/
+.vscode/

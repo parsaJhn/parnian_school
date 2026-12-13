@@ -1,0 +1,21 @@
+{% extends "app_base.html" %}
+{% block title %}ورود دومرحله‌ای{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>🔐 ورود دومرحله‌ای</h1></div></div>
+{% if done %}<div class="card pw-slip"><h3>✅ فعال شد — کدهای پشتیبان</h3>
+<p class="small">اگر گوشی گم شد، با هر کدام از این کدها <b>یک بار</b> می‌توانید وارد شوید. آن‌ها را یادداشت یا چاپ کنید و جای امن نگه دارید؛ دیگر نمایش داده نمی‌شوند.</p>
+<div class="recovery">{% for c in codes %}<span class="mono">{{ c }}</span>{% endfor %}</div>
+<div class="row no-print" style="gap:8px;margin-top:12px"><button class="btn ghost sm" onclick="window.print()">🖨️ چاپ</button><a class="btn sm" href="{% url 'core:home' %}">ادامه</a></div></div>
+{% elif enabled %}<div class="card"><b>✅ ورود دومرحله‌ای برای حساب شما فعال است.</b>
+{% if not required %}<form method="post" class="row" style="gap:8px;margin-top:12px">{% csrf_token %}<input name="code" inputmode="numeric" placeholder="کد فعلی برنامه" style="max-width:180px"><button class="btn ghost sm" name="disable" value="1">خاموش کردن</button></form>
+{% else %}<p class="small muted">برای حساب شما الزامی است و خاموش نمی‌شود.</p>{% endif %}</div>
+{% else %}
+{% if required %}<div class="card warn-card">برای حساب شما (مدیریت / حسابداری) ورود دومرحله‌ای الزامی است. چند دقیقه بیشتر طول نمی‌کشد.</div>{% endif %}
+<div class="card"><ol class="steps">
+<li>روی گوشی یک برنامه‌ی <b>Authenticator</b> نصب کنید (مثلاً Google Authenticator یا Microsoft Authenticator، از کافه‌بازار / مایکت / App Store).</li>
+<li>در برنامه «افزودن حساب» ← «اسکن QR» را بزنید و این کد را اسکن کنید:
+<div class="qr-box">{{ qr|safe }}</div><div class="small muted">اگر اسکن نشد، این کلید را دستی وارد کنید: <span class="mono" dir="ltr">{{ secret }}</span></div></li>
+<li>کد ۶ رقمی‌ای که برنامه نشان می‌دهد را اینجا بنویسید:
+<form method="post" class="row" style="gap:8px;margin-top:8px">{% csrf_token %}<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" class="code-input" required placeholder="۱۲۳۴۵۶" style="max-width:200px"><button class="btn">فعال‌سازی</button></form></li>
+</ol></div>{% endif %}
+{% endblock %}

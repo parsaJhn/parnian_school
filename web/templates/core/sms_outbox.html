@@ -1,0 +1,10 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>صندوق پیامک</h1><p class="sub">تا وقتی سامانه‌ی پیامک خریداری و وصل نشده، پیامک‌ها واقعاً ارسال نمی‌شوند و فقط اینجا ثبت می‌شوند (وضعیت «console»).</p></div></div>
+{% include "hub/_fbar.html" %}
+<div class="card table-wrap"><table><thead><tr><th>زمان</th><th>به</th><th>نوع</th><th>متن</th><th>وضعیت</th></tr></thead><tbody>
+{% for m in items %}<tr><td class="small">{{ m.created_at|jdate }} {{ m.created_at|jtime }}</td><td dir="ltr">{{ m.to }}</td><td><span class="chip">{{ m.purpose }}</span></td>
+<td class="small">{% if m.purpose == "otp" %}<span class="muted">کد تأیید (محرمانه)</span>{% else %}{{ m.text|truncatechars:90 }}{% endif %}</td><td><span class="chip {% if m.status == 'failed' %}red{% elif m.status == 'console' %}orange{% else %}green{% endif %}">{{ m.status }}</span></td></tr>
+{% empty %}<tr><td colspan="5" class="empty">پیامکی نیست.</td></tr>{% endfor %}</tbody></table></div>
+{% include "hub/_pager.html" %}
+{% endblock %}

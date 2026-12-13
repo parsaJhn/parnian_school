@@ -1,0 +1,15 @@
+{% extends "app_base.html" %}
+{% block title %}اعلان‌ها{% endblock %}
+{% block content %}
+<div class="page-head"><h1>اعلان‌ها</h1>
+  <div class="row">
+    <a class="btn {% if show == 'new' %}primary{% else %}ghost{% endif %} sm" href="?show=new">تازه</a>
+    <a class="btn {% if show == 'all' %}primary{% else %}ghost{% endif %} sm" href="?show=all">همه</a>
+    {% if unread_count %}<form method="post">{% csrf_token %}<button class="btn ghost sm">همه خوانده شد</button></form>{% endif %}
+  </div></div>
+<div class="card"><ul class="list">{% for n in items %}
+<li class="{% if not n.read_at %}unread{% endif %}"><span class="chip {% if not n.read_at %}blue{% endif %}">{% if not n.read_at %}تازه{% else %}دیده‌شده{% endif %}</span>
+  <div style="flex:1"><a href="{% url 'core:notification_open' n.pk %}"><b>{{ n.title }}</b></a>{% if n.body %}<div class="meta">{{ n.body|truncatechars:140 }}</div>{% endif %}</div>
+  <span class="meta">{{ n.created_at|jdate }} {{ n.created_at|jtime }}</span></li>
+{% empty %}<li class="empty">{% if show == 'new' %}اعلان تازه‌ای ندارید. <a href="?show=all">دیدن همه</a>{% else %}اعلانی ندارید.{% endif %}</li>{% endfor %}</ul></div>
+{% endblock %}

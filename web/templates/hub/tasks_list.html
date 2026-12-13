@@ -1,0 +1,6 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>📥 کارهای من</h1></div></div>
+<div class="pill-tabs"><a href="?s=open" class="{% if st == 'open' %}on{% endif %}">باز</a><a href="?s=done" class="{% if st == 'done' %}on{% endif %}">انجام‌شده</a><a href="?s=all" class="{% if st == 'all' %}on{% endif %}">همه</a></div>
+{% include "hub/_mosaic.html" with empty="کاری نیست 🎉" %}
+{% endblock %}

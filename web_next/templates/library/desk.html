@@ -1,0 +1,22 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>🗝️ میز امانت</h1></div></div>
+{% include "hub/_fbar.html" %}
+<div class="lib-tabs">{% for k, l, n in tabs %}<a href="?t={{ k }}" class="{% if t == k %}on{% endif %}{% if k == 'late' and n %} bad{% endif %}">{{ l }}{% if n and k != 'history' %} <b>{{ n|fa }}</b>{% endif %}</a>{% endfor %}</div>
+<form method="get" class="lib-search"><input type="hidden" name="t" value="{{ t }}"><input name="q" value="{{ q }}" placeholder="جست‌وجوی نام شخص یا {{ m.one }}…"><button class="btn">🔎</button></form>
+{% if t == 'late' %}<div class="card">{% include "library/_late.html" with rows=rows tab="late" %}</div>
+{% else %}<ul class="list card">{% for r in rows %}<li class="lib-row">
+<div style="flex:1;min-width:180px"><a href="{% url ns|add:':item' r.item.pk %}"><b>{{ r.item.title }}</b></a>{% if r.qty > 1 %} <span class="chip">{{ r.qty|fa }} عدد</span>{% endif %}
+<div class="meta">{{ r.user.display_name }} · {{ r.requested_at|jdate }}{% if r.need_from %} · نیاز: {{ r.need_from|jdate }} تا {{ r.need_to|jdate }}{% endif %}{% if r.due_date and r.status == 'out' %} · مهلت {{ r.due_date|jdate }}{% endif %}{% if r.returned_at %} · برگشت {{ r.returned_at|jdate }}{% endif %}{% if t == 'history' %} · {{ r.get_status_display }}{% endif %}</div>
+{% if r.note %}<div class="small">💬 {{ r.note }}</div>{% endif %}
+{% if r.status == 'requested' or r.status == 'ready' %}<div class="small">{% if r.free >= r.qty %}<span class="chip green">موجود است</span>{% else %}<span class="chip orange">فعلاً موجود نیست{% if kind == 'aid' %} در این تاریخ‌ها{% endif %}</span>{% endif %}</div>{% endif %}</div>
+{% if r.status == 'requested' or r.status == 'ready' %}<form method="post" class="row lib-act">{% csrf_token %}<input type="hidden" name="loan" value="{{ r.pk }}"><input type="hidden" name="t" value="{{ t }}">
+{% if r.status == 'requested' %}<button class="btn sm ghost" name="act" value="ready">📦 آماده کن</button>{% endif %}
+<label class="tiny">مهلت <input name="due" data-jdate value="{% if kind == 'aid' and r.need_to %}{{ r.need_to|jinput }}{% else %}{{ default_due|jinput }}{% endif %}" style="width:110px"></label>
+<button class="btn sm ok" name="act" value="out">🤝 تحویل داده شد</button>
+<input name="reason" placeholder="دلیل رد (اختیاری)" style="width:150px"><button class="btn sm ghost" name="act" value="reject">✕ رد</button></form>
+{% elif r.status == 'out' %}<form method="post" class="row lib-act">{% csrf_token %}<input type="hidden" name="loan" value="{{ r.pk }}"><input type="hidden" name="t" value="{{ t }}">
+<input name="due" data-jdate value="{{ r.due_date|jinput }}" style="width:110px"><button class="btn sm ghost" name="act" value="due">تغییر مهلت</button>
+<button class="btn sm ok" name="act" value="return">↩️ برگشت داده شد</button></form>{% endif %}
+</li>{% empty %}<li class="empty">موردی نیست.</li>{% endfor %}</ul>{% endif %}
+{% endblock %}

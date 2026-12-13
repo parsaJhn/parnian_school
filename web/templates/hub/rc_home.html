@@ -1,0 +1,6 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>🏅 نمره‌ها و کارنامه‌ها</h1><p class="sub">کلاس را باز کنید؛ نمره‌ها در چهار کارنامه: تکالیف کلاسی · مستمر · نیم‌سال اول · نیم‌سال دوم</p></div></div>
+{% for branch, tiles in groups %}{% if many %}<h2 class="sec-h rc-branch">🏫 {{ branch.name }}</h2>{% endif %}
+{% include "hub/_mosaic.html" with tiles=tiles %}{% empty %}<div class="card empty">کلاسی برای شما تعریف نشده است.</div>{% endfor %}
+{% endblock %}

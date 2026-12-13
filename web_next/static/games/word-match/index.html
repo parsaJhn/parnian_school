@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>جفت کلمه‌ها</title>
+<style>
+:root{--ink:#1d1d1f;--bg:#f1f0ff;--card:#fff}
+@media (prefers-color-scheme:dark){:root{--ink:#f5f5f7;--bg:#1c1c1e;--card:#2c2c2e}}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);padding:16px;text-align:center}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:520px;margin:16px auto}
+.w{display:block;width:100%;margin-bottom:10px;padding:16px 8px;border-radius:16px;border:2px solid transparent;background:var(--card);color:var(--ink);
+font:inherit;font-size:20px;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.06)}
+.w.en{direction:ltr}.w.sel{border-color:#5e5ce6}.w.done{background:#30d158;color:#fff;visibility:visible;opacity:.55;cursor:default}
+.w.bad{animation:no .3s}@keyframes no{25%,75%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+.top{font-weight:800;display:flex;justify-content:space-between;max-width:520px;margin:0 auto}
+button.start{font:inherit;font-size:20px;font-weight:800;border:0;border-radius:16px;padding:14px 36px;color:#fff;background:linear-gradient(145deg,#5e5ce6,#bf5af2);cursor:pointer}
+</style></head>
+<body><div id="app"><h1>جفت کلمه‌ها 🔤</h1><p>هر کلمه‌ی انگلیسی را به معنی فارسی‌اش وصل کن. هر چه سریع‌تر، امتیاز بیشتر!</p><button class="start" id="start">شروع</button></div>
+<script>
+const FA = n => String(n).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+const BANK = [["apple","سیب"],["book","کتاب"],["cat","گربه"],["dog","سگ"],["sun","خورشید"],["water","آب"],["house","خانه"],
+  ["school","مدرسه"],["teacher","معلم"],["friend","دوست"],["red","قرمز"],["blue","آبی"],["bird","پرنده"],["tree","درخت"],["milk","شیر"],["pen","خودکار"]];
+const app = document.getElementById("app");
+let sel = null, left = 0, mistakes = 0, t0 = 0;
+function shuffle(a) { return a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]); }
+function start() {
+  const pairs = shuffle(BANK).slice(0, 6); left = pairs.length; mistakes = 0; t0 = Date.now(); sel = null;
+  app.innerHTML = `<div class="top"><span>باقی‌مانده: <b id="l">${FA(left)}</b></span><span>اشتباه: <b id="m">۰</b></span></div><div class="cols"><div id="en"></div><div id="fa"></div></div>`;
+  shuffle(pairs).forEach(([en]) => add("en", en, en, true));
+  shuffle(pairs).forEach(([en, fa]) => add("fa", fa, en, false));
+}
+function add(col, text, key, isEn) {
+  const b = document.createElement("button"); b.className = "w" + (isEn ? " en" : ""); b.textContent = text; b.dataset.key = key; b.dataset.side = col;
+  b.onclick = () => pick(b); document.getElementById(col).appendChild(b);
+}
+function pick(b) {
+  if (b.classList.contains("done")) return;
+  if (!sel || sel.dataset.side === b.dataset.side) { if (sel) sel.classList.remove("sel"); sel = b; b.classList.add("sel"); return; }
+  if (sel.dataset.key === b.dataset.key) { [sel, b].forEach(x => { x.classList.remove("sel"); x.classList.add("done"); }); left--; document.getElementById("l").textContent = FA(left); if (!left) end(); }
+  else { mistakes++; document.getElementById("m").textContent = FA(mistakes); [sel, b].forEach(x => { x.classList.add("bad"); setTimeout(() => x.classList.remove("bad", "sel"), 300); }); }
+  sel = null;
+}
+function end() {
+  const secs = Math.round((Date.now() - t0) / 1000), score = Math.max(10, 600 - secs * 5 - mistakes * 20);
+  app.innerHTML = `<h1>آفرین! 🎉</h1><p>زمان: ${FA(secs)} ثانیه · اشتباه: ${FA(mistakes)}</p><p style="font-size:22px">امتیاز: <b>${FA(score)}</b></p><button class="start" id="start">دوباره</button>`;
+  document.getElementById("start").onclick = start;
+  if (parent !== window) parent.postMessage({ type: "parnian-score", score }, location.origin);
+}
+document.getElementById("start").onclick = start;
+</script></body></html>

@@ -1,0 +1,10 @@
+<div class="card"><h2 style="margin:0">پرونده‌ی مشاوره — {{ s.full_name }}</h2>
+<p class="meta">{{ s.grade }}{% if s.school_class %} · کلاس {{ s.school_class.name }}{% endif %} · {{ s.branch }} · شماره پرونده {{ s.person_no|fa }}</p>
+{% for c in cases %}<p class="meta" style="margin:2px 0"><b>{{ c.title }}</b> — {% if c.is_open %}باز{% else %}بسته{% endif %} · از {{ c.created_at|jdate }} · مشاور: {{ c.counselor.display_name }} · {{ c.get_priority_display }}{% if c.summary %}<br>خلاصه: {{ c.summary }}{% endif %}</p>{% endfor %}</div>
+{% if s.has_special %}<div class="card warn-card sp-card"><h3>شرایط ویژه</h3>{% for ic, t, v in s.special_lines %}<div class="sp-line"><b>{{ t }}:</b> <span style="white-space:pre-line">{{ v }}</span></div>{% endfor %}</div>{% endif %}
+<div class="card"><table class="cd-table" border="1" cellpadding="4"><thead><tr><th>#</th><th>تاریخ</th><th>ساعت</th><th>نوع</th><th>وضعیت</th><th>با / گیرنده</th><th>شرح</th><th>اقدام بعدی</th></tr></thead><tbody>
+{% for x in timeline %}<tr><td>{{ forloop.counter|fa }}</td><td>{{ x.d|jdate }}</td>
+{% if x.type == "referral" %}<td>{{ x.t.created_at|jtime }}</td><td>ارجاع</td><td>{{ x.outcome|default:x.t.get_status_display }}</td><td>{{ x.t.assigned_by.display_name }}</td><td style="white-space:pre-line">{{ x.t.description }}</td><td></td>
+{% elif x.type == "case" %}<td></td><td>تشکیل پرونده</td><td>{% if x.c.is_open %}باز{% else %}بسته{% endif %}</td><td>{{ x.c.counselor.display_name }}</td><td>{{ x.c.title }}</td><td></td>
+{% else %}<td>{% if x.se.time %}{{ x.se.time|time:"H:i"|fa }}{% endif %}</td><td>{{ x.se.get_kind_display }}{% if x.se.title %}: {{ x.se.title }}{% endif %}</td><td>{% if x.se.kind == "session" %}{{ x.se.get_status_display }}{% endif %}</td><td>{% if x.se.recipients %}{{ x.se.recipients }}{% else %}{{ x.se.get_with_whom_display }}{% endif %}</td><td style="white-space:pre-line">{{ x.se.notes }}</td><td>{{ x.se.next_step }}</td>{% endif %}</tr>
+{% empty %}<tr><td colspan="8" class="muted">چیزی ثبت نشده است.</td></tr>{% endfor %}</tbody></table></div>

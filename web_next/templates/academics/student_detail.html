@@ -1,0 +1,51 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div class="row" style="gap:14px;align-items:center">{% if s.photo %}<img src="{{ s.photo.url }}" alt="" class="sf-photo">{% else %}<span class="avatar big">{{ s.first_name|slice:":1" }}</span>{% endif %}<div><h1>{{ s.full_name }}</h1><p class="sub">{{ s.branch }} · {{ s.grade }}{% if s.school_class %} · کلاس {{ s.school_class.name }}{% endif %} · <span class="chip {% if s.status == 'active' %}green{% else %}red{% endif %}">{{ s.get_status_display }}</span></p></div></div>
+<div class="row">{% if 'students.edit' in perms %}<a class="btn" href="{% url 'academics:student_edit' s.pk %}">{% icon "edit" 18 %} ویرایش</a>{% endif %}
+{% if 'counseling.use' in perms %}<a class="btn ghost" href="{% url 'hub:counsel_student' s.pk %}">{% icon "heart" 18 %} پرونده‌ی مشاوره</a>{% elif user.kind == "staff" %}<a class="btn ghost" href="{% url 'hub:counsel_refer' %}?student={{ s.pk }}">{% icon "heart" 18 %} ارجاع به مشاور</a>{% endif %}
+{% if balance %}<a class="btn ghost" href="{% url 'finance:student' s.pk %}">{% icon "wallet" 18 %} حساب مالی</a>{% endif %}
+<a class="btn ghost" href="{% url 'academics:student_dossier' s.pk %}">📚 پرونده‌ی جامع</a></div></div>
+{% if medical and s.has_special %}<div class="card warn-card sp-card"><h3>🚩 شرایط ویژه</h3>{% for ic, t, v in s.special_lines %}<div class="sp-line"><span>{{ ic }}</span><b>{{ t }}:</b> <span style="white-space:pre-line">{{ v }}</span></div>{% endfor %}</div>{% endif %}
+<div class="grid g2">
+<div class="stack">
+<div class="card"><h3>مشخصات</h3><ul class="list">
+<li>شماره پرونده<span class="spacer"></span><b>{{ s.person_no|fa }}</b></li><li>کد ملی<span class="spacer"></span>{{ s.national_code|fa|default:"—" }}</li><li>نام پدر<span class="spacer"></span>{{ s.father_name|default:"—" }}</li>
+<li>تاریخ تولد<span class="spacer"></span>{{ s.birth_date|jdate|default:"—" }}</li>
+<li>پدر<span class="spacer"></span>{{ s.father_mobile|fa|default:"—" }} · {{ s.father_job|default:"" }} {{ s.father_education }}</li>
+<li>مادر<span class="spacer"></span>{{ s.mother_name|default:"" }} · {{ s.mother_mobile|fa|default:"—" }}</li>
+<li>تلفن منزل<span class="spacer"></span>{{ s.home_phone|fa|default:"—" }}</li><li>آدرس<span class="spacer"></span><span class="small">{{ s.address|default:"—" }}</span></li>
+{% if siblings %}<li>خواهر/برادر در مدرسه<span class="spacer"></span>{% for x in siblings %}<a class="chip" href="{% url 'academics:student_detail' x.pk %}">{{ x.first_name }} · {{ x.grade }}</a> {% endfor %}</li>{% endif %}
+</ul></div>
+<div class="card"><div class="card-head"><h3 style="margin:0">🆘 تماس اضطراری و سرویس</h3>{% if can_file %}<a class="small" href="{% url 'academics:student_file_edit' s.pk %}">ویرایش</a>{% endif %}</div><ul class="list">
+<li>تماس اضطراری<span class="spacer"></span>{% if s.emergency_name %}{{ s.emergency_name }} ({{ s.emergency_relation }}) · <a href="tel:{{ s.emergency_phone }}">{{ s.emergency_phone|fa }}</a>{% else %}—{% endif %}</li>
+<li>سرویس مدرسه<span class="spacer"></span>{% if s.service_driver %}{{ s.service_driver }} · {{ s.service_phone|fa }} · {{ s.service_plate }} <span class="small">{{ s.service_route }}</span>{% else %}—{% endif %}</li></ul></div>
+{% if medical %}<div class="card"><div class="card-head"><h3 style="margin:0">🩺 اطلاعات پزشکی</h3>{% if can_file %}<a class="small" href="{% url 'academics:student_file_edit' s.pk %}">ویرایش</a>{% endif %}</div><ul class="list">
+<li>گروه خون<span class="spacer"></span>{{ s.blood_type|default:"—" }}</li>
+<li>شرایط ویژه<span class="spacer"></span>{% if s.has_special %}<span class="chip red">دارد (بالای صفحه)</span>{% else %}<span class="muted small">ثبت نشده</span>{% endif %}</li></ul></div>{% endif %}
+<div class="card"><div class="card-head"><h3 style="margin:0">🙋 افراد مجاز تحویل گرفتن</h3>{% if can_file %}<a class="small" href="{% url 'academics:student_pickups' s.pk %}">مدیریت</a>{% endif %}</div>
+<ul class="list">{% for p in pickups %}<li>{% if p.photo %}<img src="{{ p.photo.url }}" alt="" class="sf-mini">{% endif %}<b>{{ p.name }}</b><span class="meta">{{ p.relation }}</span><span class="spacer"></span>{{ p.mobile|fa }}</li>{% empty %}<li class="muted">فقط والدین.</li>{% endfor %}</ul></div>
+{% if can_file %}<div class="card"><div class="card-head"><h3 style="margin:0">📎 مدارک</h3><a class="small" href="{% url 'academics:student_documents' s.pk %}">مدیریت</a></div>
+<div class="row" style="flex-wrap:wrap;gap:6px">{% for d in documents %}<a class="chip" href="{{ d.file.url }}" target="_blank">{{ d.get_kind_display }}{% if d.title %}: {{ d.title }}{% endif %}</a>{% empty %}<span class="muted small">مدرکی بارگذاری نشده.</span>{% endfor %}</div></div>
+<details class="card"><summary><b>🔁 تغییر وضعیت (انتقال، انصراف، فارغ‌التحصیلی)</b></summary>
+<form method="post" action="{% url 'academics:student_status' s.pk %}" class="grid g3" style="margin-top:10px">{% csrf_token %}
+<div class="field"><label>وضعیت جدید</label><select name="status">{% for v, l in statuses %}<option value="{{ v }}" {% if v == s.status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div class="field"><label>از تاریخ</label><input name="date" data-jdate></div>
+<div class="field"><label>دلیل / توضیح</label><input name="reason" required maxlength="200"></div>
+<button class="btn" onclick="return confirm('وضعیت دانش‌آموز تغییر کند؟')">ثبت تغییر وضعیت</button></form></details>{% endif %}
+{% if balance %}<div class="card"><h3>وضعیت مالی</h3><div class="grid g3"><div><div class="kpi-label">شهریه</div><b>{{ balance.charged|money }}</b></div><div><div class="kpi-label">پرداختی</div><b>{{ balance.paid|money }}</b></div><div><div class="kpi-label">مانده</div><b style="color:{% if balance.balance > 0 %}var(--bad){% else %}var(--ok){% endif %}">{{ balance.balance|money }}</b></div></div></div>{% endif %}
+<div class="card"><h3>نمرات اخیر</h3><ul class="list">{% for g in grades %}<li>{{ g.subject }} — {{ g.title }}<span class="spacer"></span>{% if g.score is not None %}<b>{{ g.score|floatformat:"-2"|fa }}</b> از {{ g.max_score|floatformat:"-2"|fa }}{% endif %} {{ g.descriptive }}</li>{% empty %}<li class="muted">نمره‌ای ثبت نشده.</li>{% endfor %}</ul></div>
+<div class="card"><h3>حضور و غیاب</h3><p class="small">تعداد غیبت: <b>{{ absences|fa }}</b></p><div class="row">{% for a in attendance %}<span class="chip {% if a.status == 'absent' %}red{% elif a.status == 'late' %}orange{% else %}green{% endif %}">{{ a.session.date|jdate }} {{ a.get_status_display }}</span>{% endfor %}</div></div>
+</div>
+<div class="stack">
+{% if note_form %}<form method="post" class="card" novalidate>{% csrf_token %}<h3>یادداشت یا گزارش جدید</h3>
+<p class="muted small">«یادداشت شخصی» را فقط خودتان می‌بینید؛ «گزارش به مدیریت» برای مدیران ارسال می‌شود.</p>{% include "_form.html" with form=note_form one_col=1 %}<button class="btn">ثبت</button></form>{% endif %}
+<div class="card"><h3>یادداشت‌ها و گزارش‌ها</h3><ul class="list">{% for n in notes %}<li><span class="chip {% if n.kind == 'report' %}purple{% endif %}">{{ n.get_kind_display }}</span><div><b>{{ n.get_category_display }}</b> <span class="meta">{{ n.author.display_name }} · {{ n.created_at|jdate }}</span><div class="small">{{ n.body|linebreaksbr }}</div></div></li>{% empty %}<li class="muted">—</li>{% endfor %}</ul></div>
+{% if enrollments %}<div class="card"><h3>سابقه‌ی کلاس‌ها (از LIMS)</h3><ul class="list">{% for e in enrollments %}<li class="small"><span class="chip">{{ e.term|default:"—" }}</span><b>{{ e.class_title }}</b><span class="meta">{{ e.teacher_name }}</span><span class="spacer"></span><span class="meta">{{ e.status }}{% if e.financial_status %} · {{ e.financial_status }}{% endif %}</span></li>{% endfor %}</ul></div>{% endif %}
+<div class="card ev-card" id="events"><div class="card-head"><h3 style="margin:0">📝 رویدادها</h3><a class="btn sm" href="{% url 'academics:student_dossier' s.pk %}">📚 پرونده‌ی جامع{% if n_events %} ({{ n_events|fa }}){% endif %}</a></div>
+<p class="muted small">هر اتفاقی (تشویق، تذکر، مسابقه، بیماری، اتفاق خانوادگی…) را این‌جا ثبت کنید؛ برای همیشه در «پرونده‌ی جامع» می‌ماند، حتی سال‌های بعد.</p>
+<ul class="ev-list">{% for e in events %}<li class="ev ev-{{ e.kind }}"><span class="ev-dot"></span><div><b>{{ e.title }}</b> <span class="chip">{{ e.get_kind_display }}</span><div class="meta">{{ e.date|jdate }}{% if e.author %} · {{ e.author.display_name }}{% endif %}</div>{% if e.body %}<div class="small">{{ e.body|linebreaksbr }}</div>{% endif %}</div></li>{% empty %}<li class="muted small">هنوز رویدادی ثبت نشده.</li>{% endfor %}</ul>
+<details{% if ev_form.errors %} open{% endif %}><summary class="btn ghost sm">＋ ثبت رویداد جدید</summary>
+<form method="post" novalidate style="margin-top:10px">{% csrf_token %}<input type="hidden" name="form" value="event">{% include "_form.html" with form=ev_form %}<button class="btn">ثبت در پرونده</button></form></details></div>
+{% if history %}<div class="card"><h3>تاریخچه</h3><ul class="list">{% for h in history %}<li class="small">{{ h.created_at|jdate }} — {{ h.change }} <span class="meta">({{ h.changed_by.display_name }})</span></li>{% endfor %}</ul></div>{% endif %}
+</div></div>
+{% endblock %}

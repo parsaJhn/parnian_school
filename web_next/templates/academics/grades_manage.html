@@ -1,0 +1,28 @@
+{% extends "app_base.html" %}
+{% block title %}مدیریت نمره‌ها{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>مدیریت نمره‌ها</h1></div></div>
+
+{% if pending %}<div class="card"><h3>آزمون‌های منتظر شما</h3><ul class="list">{% for p in pending %}
+<li><span class="chip orange">{{ p.status }}</span><div style="flex:1"><b>{{ p.q.title }}</b><div class="meta">{{ p.q.get_kind_display }} · {{ p.q.n_att|fa }} تحویل</div></div>
+<a class="btn sm" href="{% url 'academics:quiz_results' p.q.pk %}">{% if p.q.kind == 'essay' and p.q.n_ungraded %}تصحیح{% else %}اعلام نمره{% endif %}</a></li>{% endfor %}</ul></div>{% endif %}
+
+{% include "hub/_picker.html" %}
+
+{% if c %}
+<div class="card"><div class="card-head"><h3 style="margin:0">{{ c.branch }} · {{ c.grade }} {{ c.name }}</h3>
+<div class="row">{% include "_export.html" %}<a class="btn" href="{% url 'academics:grade_entry' %}?class={{ c.pk }}">{% icon "plus" 16 %} نمره‌ی جدید برای کلاس</a></div></div>
+<ul class="list">{% for b in batches %}
+<li><span class="chip {% if b.quiz_id %}blue{% endif %}">{% if b.quiz_id %}آزمون{% else %}{{ b.subject }}{% endif %}</span>
+<div style="flex:1"><b>{{ b.title }}</b><div class="meta">{{ b.subject }} · {{ b.date|jdate }} · {{ b.n|fa }} نمره{% if b.avg is not None %} · میانگین {{ b.avg|floatformat:"-2"|fa }} از {{ b.max_score|floatformat:"-2"|fa }}{% endif %}</div></div>
+{% if b.quiz_id %}<a class="btn sm ghost" href="{% url 'academics:quiz_results' b.quiz_id %}">صفحه‌ی آزمون</a>
+{% else %}<a class="btn sm ghost" href="{% url 'academics:grade_entry' %}?class={{ c.pk }}&batch={{ b.batch }}">اصلاح</a>
+<form method="post" action="{% url 'academics:grade_batch_delete' %}" onsubmit="return confirm('همه‌ی نمره‌های «{{ b.title }}» حذف شود؟')">{% csrf_token %}<input type="hidden" name="class" value="{{ c.pk }}"><input type="hidden" name="batch" value="{{ b.batch }}"><button class="btn sm ghost" style="color:var(--bad)">حذف</button></form>{% endif %}</li>
+{% empty %}<li class="empty">هنوز برای این کلاس نمره‌ای ثبت نشده.</li>{% endfor %}</ul></div>
+
+{% if cols %}<div class="card table-wrap"><h3>کارنامه‌ی کلاس <span class="muted small">(۱۰ ارزشیابی آخر · میانگین از ۲۰)</span></h3>
+<table class="gradebook"><thead><tr><th>دانش‌آموز</th>{% for b in cols %}<th title="{{ b.subject }} — {{ b.title }}">{{ b.title|truncatechars:14 }}<div class="tiny muted">{{ b.subject|truncatechars:10 }}</div></th>{% endfor %}<th>میانگین</th></tr></thead><tbody>
+{% for r in matrix %}<tr><td>{{ r.s.full_name }}</td>{% for g in r.cells %}<td>{% if g %}{% if g.score is not None %}{{ g.score|floatformat:"-2"|fa }}{% else %}<span class="small">{{ g.descriptive }}</span>{% endif %}{% else %}<span class="muted">—</span>{% endif %}</td>{% endfor %}
+<td><b>{% if r.avg is not None %}{{ r.avg|floatformat:"-2"|fa }}{% else %}—{% endif %}</b></td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% endif %}
+{% endblock %}

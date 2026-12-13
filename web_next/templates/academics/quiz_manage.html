@@ -1,0 +1,21 @@
+{% extends "app_base.html" %}
+{% block title %}آزمون‌ساز{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>آزمون‌ساز</h1></div></div>
+<div class="kind-tiles">
+  <a class="kind-tile" href="{% url 'academics:quiz_new' %}?kind=mcq">
+    <span class="tile-icon" style="--c1:#5e5ce6;--c2:#3634a3">{% icon "check" 34 %}</span>
+    <div><b>آزمون تستی</b><p>چهارگزینه‌ای؛ تصحیح خودکار. نمره را خودکار یا با یک کلیک اعلام کنید.</p></div></a>
+  <a class="kind-tile" href="{% url 'academics:quiz_new' %}?kind=essay">
+    <span class="tile-icon" style="--c1:#ff9f0a;--c2:#ff6b00">{% icon "report" 34 %}</span>
+    <div><b>آزمون تشریحی</b><p>پاسخ نوشتاری یا عکس برگه؛ شما تصحیح می‌کنید و نمره را اعلام می‌کنید.</p></div></a>
+</div>
+<div class="card" style="margin-top:16px"><h3>آزمون‌های من</h3><ul class="list">{% for r in rows %}{% with q=r.q %}
+<li><span class="chip {{ r.color }}">{{ r.status }}</span>
+<div style="flex:1"><a href="{% url 'academics:quiz_results' q.pk %}"><b>{{ q.title }}</b></a>
+<div class="meta">{{ q.get_kind_display }} · {{ q.subject|default:"—" }} · {% for c in q.classes.all %}{{ c.grade }} {{ c.name }}{% if not forloop.last %}، {% endif %}{% endfor %} · {{ q.n_q|fa }} سؤال · {{ q.n_att|fa }} تحویل · {{ q.opens_at|jdate }} {{ q.opens_at|jtime }}</div></div>
+{% if not q.n_att %}<a class="btn sm ghost" href="{% url 'academics:quiz_edit' q.pk %}">ویرایش</a>
+<form method="post" action="{% url 'academics:quiz_delete' q.pk %}" onsubmit="return confirm('این آزمون حذف شود؟')">{% csrf_token %}<button class="btn sm ghost" style="color:var(--bad)">حذف</button></form>
+{% else %}<a class="btn sm" href="{% url 'academics:quiz_results' q.pk %}">{% if q.kind == 'essay' and q.n_ungraded %}تصحیح{% else %}نتایج{% endif %}</a>{% endif %}</li>
+{% endwith %}{% empty %}<li class="empty">هنوز آزمونی نساخته‌اید. از کاشی‌های بالا شروع کنید.</li>{% endfor %}</ul></div>
+{% endblock %}

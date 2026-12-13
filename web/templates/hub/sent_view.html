@@ -1,0 +1,14 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="card"><div class="meta">به {{ m.audience }} · {{ m.created_at|jdate:"long" }} {{ m.created_at|jtime }}</div>
+<h1 style="margin:8px 0">{% if m.poll_id %}📊 {% endif %}{{ m.subject }}</h1>
+{% if m.body and not m.poll_id %}<div class="task-body">{{ m.body|linebreaksbr }}</div>{% endif %}
+{% if files %}<div class="hw-gallery" style="margin-top:12px">{% for f in files %}{% if f.is_image %}<a href="{{ f.file.url }}" target="_blank"><img src="{{ f.file.url }}" alt="{{ f.name }}" loading="lazy"></a>{% endif %}{% endfor %}</div>
+<div class="files">{% for f in files %}{% if not f.is_image %}<a class="file" href="{{ f.file.url }}" target="_blank">📎<span>{{ f.name }}</span></a>{% endif %}{% endfor %}</div>{% endif %}</div>
+{% if results %}<div class="card"><div class="card-head"><h3 style="margin:0">نتیجه‌ی نظرسنجی · {{ voted_n|fa }} رأی</h3>
+<form method="post">{% csrf_token %}<button class="btn sm ghost" name="close" value="1">{% if m.poll.is_closed %}باز کردن دوباره{% else %}بستن نظرسنجی{% endif %}</button></form></div>
+<ul class="list">{% for r in results %}<li style="flex-wrap:wrap"><span style="min-width:120px">{% if r.top %}🏆 {% endif %}{{ r.opt }}</span><div class="bar" style="flex:1"><span style="width:{{ r.pct }}%"></span></div><b>{{ r.n|fa }}</b><span class="meta">{{ r.pct|fa }}٪</span>
+{% if r.who %}<div class="tiny muted" style="width:100%">{{ r.who|join:"، " }}</div>{% endif %}</li>{% endfor %}</ul></div>{% endif %}
+<div class="card"><h3>گیرندگان{% if n_vis %} · ✓✓ {{ n_read|fa }} از {{ n_vis|fa }} نفر خوانده‌اند{% endif %}</h3><ul class="list">{% for r in recs %}
+<li><b>{{ r.user.display_name }}</b><span class="spacer"></span>{% if r.hidden %}<span class="ticks">✓ ارسال شد</span>{% elif r.read_at %}<span class="ticks read">✓✓ خوانده شد · {{ r.read_at|jdate }} {{ r.read_at|jtime }}</span>{% else %}<span class="ticks">✓ هنوز نخوانده</span>{% endif %}</li>{% endfor %}</ul></div>
+{% endblock %}

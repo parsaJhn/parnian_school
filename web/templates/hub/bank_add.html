@@ -1,0 +1,24 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>{% if q %}ویرایش سؤال{% else %}➕ افزودن سؤال به بانک{% endif %}</h1></div></div>
+<form method="post" enctype="multipart/form-data" class="card" id="bankform">{% csrf_token %}
+<div class="seg" style="margin-bottom:12px"><a href="#" data-kind="mcq" class="{% if not q or q.kind == 'mcq' %}on{% endif %}">تستی</a><a href="#" data-kind="essay" class="{% if q.kind == 'essay' %}on{% endif %}">تشریحی</a></div>
+<input type="hidden" name="kind" id="kind" value="{{ q.kind|default:'mcq' }}">
+<div class="grid g3">
+<div class="field"><label>پایه</label><select name="grade"><option value="">—</option>{% for g in grades %}<option value="{{ g.pk }}" {% if q.grade_id == g.pk %}selected{% endif %}>{{ g.level }} · {{ g }}</option>{% endfor %}</select></div>
+<div class="field"><label>درس *</label><input name="subject" required value="{% if q %}{{ q.subject }}{% else %}{{ request.POST.subject }}{% endif %}" placeholder="مثلاً ریاضی"></div>
+<div class="field"><label>فصل / مبحث</label><input name="topic" value="{% if q %}{{ q.topic }}{% else %}{{ request.POST.topic }}{% endif %}" placeholder="مثلاً کسرها"></div>
+<div class="field"><label>سختی</label><select name="difficulty">{% for v, l in difficulties %}<option value="{{ v }}" {% if q.difficulty == v or not q and v == 'medium' %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div class="field"><label>بارم</label><input name="points" inputmode="decimal" value="{{ q.points|floatformat:'-2'|default:'1' }}"></div>
+<div class="field"><label>تصویر (اختیاری)</label><input type="file" name="image" accept="image/*"></div></div>
+<div class="field"><label>متن سؤال *</label><textarea name="text" rows="4" required>{% if q %}{{ q.text }}{% else %}{{ request.POST.text }}{% endif %}</textarea></div>
+<div id="choices" {% if q.kind == 'essay' %}hidden{% endif %}><label class="rc-label">گزینه‌ها — گزینه‌ی درست را علامت بزنید</label>
+{% for i in "012345" %}<div class="row choice-row"><input type="radio" name="correct" value="{{ i }}" {% for c in q.choices %}{% if forloop.counter0|stringformat:'s' == i and c.correct %}checked{% endif %}{% endfor %}>
+<input name="c{{ i }}" placeholder="گزینه‌ی {{ forloop.counter|fa }}{% if forloop.counter > 2 %} (اختیاری){% endif %}" value="{% for c in q.choices %}{% if forloop.counter0|stringformat:'s' == i %}{{ c.text }}{% endif %}{% endfor %}"></div>{% endfor %}</div>
+<div class="row" style="margin-top:14px;gap:10px"><button class="btn">ذخیره</button>{% if not q %}<button class="btn ghost" name="again" value="1">ذخیره و سؤال بعدی</button>{% endif %}</div>
+</form>
+{% endblock %}
+{% block scripts %}<script>
+document.querySelectorAll("[data-kind]").forEach(a=>a.onclick=e=>{e.preventDefault();document.querySelectorAll("[data-kind]").forEach(x=>x.classList.toggle("on",x===a));
+document.getElementById("kind").value=a.dataset.kind;document.getElementById("choices").hidden=a.dataset.kind!=="mcq";});
+</script>{% endblock %}

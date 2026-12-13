@@ -1,0 +1,10 @@
+<div class="hw-card">
+  <span class="hw-icon" style="background:linear-gradient(145deg,{{ color1 }},{{ color2 }})">{% icon "book" 26 %}</span>
+  <div style="flex:1;min-width:0"><b>{{ s.homework.subject }}: {{ s.homework.title }}</b>
+    <div class="meta">مهلت: {{ s.homework.due_date|jdate:"long" }}</div>
+    {% if s.homework.description %}<div class="small">{{ s.homework.description|linebreaksbr }}</div>{% endif %}
+    {% include "academics/_attachments.html" with hw=s.homework %}
+    {% if s.teacher_feedback %}<div class="small" style="color:var(--ok)">معلم: {{ s.teacher_feedback }}</div>{% endif %}</div>
+  {% if s.status == "todo" %}<form method="post">{% csrf_token %}<button class="btn sm ok" name="sub" value="{{ s.pk }}">انجام دادم ✓</button></form>
+  {% else %}<span class="chip green">{{ s.get_status_display }}</span>{% endif %}
+</div>

@@ -1,0 +1,43 @@
+{% extends "app_base.html" %}
+{% block title %}نظارت · {{ title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="row"><span class="tile-icon" style="width:46px;height:46px;border-radius:14px;--c1:{{ color }};--c2:#1c1c1e">{% icon icon 22 %}</span><div><h1 style="margin:0">{{ title }}</h1><p class="sub">{{ page.paginator.count|fa }} مورد · روی هر ردیف بزنید تا جزئیات باز شود</p></div></div>{% include "_export.html" %}
+<a class="btn ghost" href="{% url 'core:monitor' %}">همه‌ی دسته‌ها</a></div>
+<form class="filters">{% if has_branch %}<select name="branch"><option value="">همه‌ی شعبه‌ها</option>{% for b in branches %}<option value="{{ b.pk }}" {% if f.branch == b.pk|stringformat:"s" %}selected{% endif %}>{{ b }}</option>{% endfor %}</select>{% endif %}
+<label class="mini-field"><span>از</span><input name="from" value="{{ f.from }}" data-jdate></label><label class="mini-field"><span>تا</span><input name="to" value="{{ f.to }}" data-jdate></label>
+<input type="search" name="q" value="{{ f.q }}" placeholder="جستجو"><button class="btn ghost">اعمال</button></form>
+<div class="card">
+{% for x in page %}<details style="border-bottom:1px solid var(--line2);padding:10px 2px"><summary style="cursor:pointer;list-style:none" class="row">
+{% if kind == "requests" %}<span class="chip {% if x.status == 'new' %}red{% elif x.status == 'answered' %}green{% endif %}">{{ x.get_status_display }}</span><b>{{ x.sender.display_name }}</b> ← <b>{{ x.recipient.display_name }}</b><span class="meta">{{ x.body|truncatechars:50 }}</span>
+{% elif kind == "messages" %}<span class="chip {% if x.via_sms %}orange{% endif %}">{% if x.via_sms %}پیامک{% else %}داخلی{% endif %}</span><b>{{ x.sender.display_name|default:"سامانه" }}</b> ← {{ x.audience }} ({{ x.n|fa }} نفر)<span class="meta">{{ x.subject }}</span>
+{% elif kind == "tasks" %}<span class="chip {% if x.status == 'done' %}green{% elif x.status == 'open' %}blue{% endif %}">{{ x.get_status_display }}</span><b>{{ x.assigned_by.display_name }}</b> ← <b>{{ x.assignee.display_name }}</b><span class="meta">{{ x.title }}{% if x.due_date %} · مهلت {{ x.due_date|jdate }}{% endif %}</span>
+{% elif kind == "homework" %}<span class="chip">{{ x.done|fa }}/{{ x.total|fa }}</span><b>{{ x.created_by.display_name }}</b> ← {{ x.school_class.branch }} · {{ x.school_class }}<span class="meta">{{ x.subject }}: {{ x.title }}</span>
+{% elif kind == "quizzes" %}<span class="chip">{{ x.n|fa }} شرکت‌کننده</span><b>{{ x.created_by.display_name }}</b><span class="meta">{{ x.title }} · {{ x.subject }}</span>
+{% elif kind == "grades" %}<span class="chip">{% if x.score is not None %}{{ x.score|floatformat:"-2"|fa }}/{{ x.max_score|floatformat:"-2"|fa }}{% else %}{{ x.descriptive }}{% endif %}</span><b>{{ x.teacher.display_name }}</b> ← <b>{{ x.student }}</b><span class="meta">{{ x.subject }} · {{ x.title }}</span>
+{% elif kind == "attendance" %}<span class="chip {% if x.absent %}red{% else %}green{% endif %}">{{ x.absent|fa }} غایب از {{ x.n|fa }}</span><b>{{ x.school_class.branch }} · {{ x.school_class }}</b><span class="meta">ثبت توسط {{ x.taken_by.display_name }}</span>
+{% elif kind == "daily_reports" %}<b>{{ x.author.display_name }}</b><span class="meta">{{ x.branch|default:"" }} · {{ x.body|truncatechars:60 }}</span>
+{% elif kind == "notes" %}<span class="chip {% if x.kind == 'report' %}purple{% endif %}">{{ x.get_kind_display }}</span><b>{{ x.author.display_name }}</b> ← <b>{{ x.student }}</b><span class="meta">{{ x.get_category_display }}</span>
+{% elif kind == "counseling" %}<span class="chip">{{ x.get_with_whom_display }}</span><b>{{ x.case.counselor.display_name }}</b> ← <b>{{ x.case.student }}</b><span class="meta">{{ x.case.title }}</span>
+{% elif kind == "surveys" %}<span class="chip">{{ x.n|fa }}/{{ x.r|fa }} پاسخ</span><b>{{ x.created_by.display_name }}</b><span class="meta">{{ x.title }} · {{ x.audience_text }}</span>
+{% elif kind == "sms" %}<span class="chip {% if x.status == 'failed' %}red{% elif x.status == 'console' %}orange{% else %}green{% endif %}">{{ x.status }}</span><b>{{ x.sent_by.display_name|default:"سامانه" }}</b> ← <span dir="ltr">{{ x.to }}</span><span class="meta">{{ x.text|truncatechars:50 }}</span>
+{% elif kind == "audit" %}<span class="chip">{{ x.action }}</span><b>{{ x.user.display_name|default:"—" }}</b><span class="meta">{{ x.detail|truncatechars:70 }}</span>{% endif %}
+<span class="spacer"></span><span class="meta">{{ x.created_at|jdate }} · {{ x.created_at|jtime }}</span></summary>
+<div style="padding:10px 6px 4px" class="small">
+{% if kind == "requests" %}<p>{{ x.body|linebreaksbr }}</p>{% if x.reply %}<p style="color:var(--ok)"><b>پاسخ ({{ x.replied_at|jdate }} {{ x.replied_at|jtime }}):</b> {{ x.reply|linebreaksbr }}</p>{% endif %}
+{% elif kind == "messages" %}<p><b>{{ x.subject }}</b></p><p>{{ x.body|linebreaksbr }}</p>
+{% elif kind == "tasks" %}<p>{{ x.description|default:"—"|linebreaksbr }}</p>{% for c in x.comments.all %}<p><b>{{ c.author.display_name }}</b> ({{ c.created_at|jdate }} {{ c.created_at|jtime }}): {{ c.body }}</p>{% endfor %}
+{% elif kind == "homework" %}<p>مهلت: {{ x.due_date|jdate }}</p><p>{{ x.description|linebreaksbr }}</p>{% include "academics/_attachments.html" with hw=x %}
+{% elif kind == "quizzes" %}<p>{{ x.opens_at|jdate }} {{ x.opens_at|jtime }} تا {{ x.closes_at|jdate }} {{ x.closes_at|jtime }} · <a href="{% url 'academics:quiz_results' x.pk %}">نتایج ←</a></p>
+{% elif kind == "grades" %}<p>{{ x.school_class|default:"" }} · تاریخ {{ x.date|jdate }}</p>
+{% elif kind == "attendance" %}<p>{% for r in x.records.all %}{% if r.status != 'present' %}<span class="chip {% if r.status == 'absent' %}red{% else %}orange{% endif %}">{{ r.student }} · {{ r.get_status_display }}</span> {% endif %}{% empty %}—{% endfor %}</p>
+{% elif kind == "daily_reports" %}<p>{{ x.body|linebreaksbr }}</p>
+{% elif kind == "notes" %}<p>{{ x.body|linebreaksbr }}</p>
+{% elif kind == "counseling" %}<p>{{ x.notes|linebreaksbr }}</p>{% if x.next_step %}<p class="muted">اقدام بعدی: {{ x.next_step }}</p>{% endif %}
+{% elif kind == "surveys" %}<p>{{ x.description }}</p><a href="{% url 'core:survey_results' x.pk %}">نتایج ←</a>
+{% elif kind == "sms" %}<p>{{ x.text|linebreaksbr }}</p>
+{% elif kind == "audit" %}<p>{{ x.detail }}</p><p class="muted" dir="ltr">{{ x.ip|default:"" }}</p>{% endif %}
+</div></details>
+{% empty %}<div class="empty">موردی نیست.</div>{% endfor %}
+</div>
+<div class="row" style="margin-top:12px">{% if page.has_previous %}<a class="btn ghost sm" href="?{{ request.GET.urlencode }}&page={{ page.previous_page_number }}">قبلی</a>{% endif %}{% if page.has_next %}<a class="btn ghost sm" href="?{{ request.GET.urlencode }}&page={{ page.next_page_number }}">بعدی</a>{% endif %}</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% if tab == "all" %}
+<table class="rc-card"><thead><tr><th>درس</th>{% for h in card.heads %}<th>{{ h }}</th>{% endfor %}<th>میانگین</th></tr></thead>
+<tbody>{% for r in card.summary %}<tr><td class="rc-sub">{{ r.subject }}</td>{% for v in r.per %}<td>{% if v is not None %}{{ v|floatformat:"-2"|fa }}{% else %}<span class="muted">—</span>{% endif %}</td>{% endfor %}
+<td><b>{% if r.avg is not None %}{{ r.avg|floatformat:"-2"|fa }}{% elif r.desc %}{{ r.desc }}{% else %}—{% endif %}</b></td></tr>{% endfor %}</tbody>
+<tfoot><tr><td>میانگین کل</td>{% for k in card.cats %}<td>{% if k.avg is not None %}{{ k.avg|floatformat:"-2"|fa }}{% else %}—{% endif %}</td>{% endfor %}<td><b>{% if card.avg is not None %}{{ card.avg|floatformat:"-2"|fa }}{% else %}—{% endif %}</b></td></tr></tfoot></table>
+{% else %}{% for k in card.cats %}{% if k.code == tab %}
+<table class="rc-card"><thead><tr><th>درس</th><th>نمره‌ها</th><th>میانگین</th></tr></thead>
+<tbody>{% for r in k.rows %}<tr><td class="rc-sub">{{ r.subject }}</td>
+<td><div class="rc-chips">{% for e in r.cells %}{% if e %}<span class="rc-chip{% if e.quiz_id %} q{% endif %}" title="{{ e.title }}"><b>{% if e.score is not None %}{{ e.score|floatformat:"-2"|fa }}{% else %}{{ e.descriptive }}{% endif %}</b>{% if k.code == "classwork" %}<small>{{ e.date|jdate:"short" }}</small>{% endif %}</span>{% elif k.code != "classwork" %}<span class="rc-chip empty">·</span>{% endif %}{% empty %}<span class="muted">—</span>{% endfor %}</div></td>
+<td><b>{% if r.avg is not None %}{{ r.avg|floatformat:"-2"|fa }}{% elif r.desc %}{{ r.desc }}{% else %}—{% endif %}</b></td></tr>{% endfor %}</tbody>
+<tfoot><tr><td colspan="2">میانگین {{ k.title }}</td><td><b>{% if k.avg is not None %}{{ k.avg|floatformat:"-2"|fa }}{% else %}—{% endif %}</b></td></tr></tfoot></table>
+{% endif %}{% endfor %}{% endif %}

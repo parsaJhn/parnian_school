@@ -1,0 +1,17 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>سطح دسترسی</h1></div></div>
+<form method="post">{% csrf_token %}
+<div class="card perm-wrap"><table class="perm-table"><thead><tr><th class="perm-first">دسترسی</th>{% for r in roles %}<th style="writing-mode:vertical-rl;transform:rotate(180deg);height:120px">{{ r.name }}</th>{% endfor %}</tr></thead>
+<tbody>{% for g, items in groups.items %}<tr><td colspan="{{ roles|length|add:1 }}" style="background:var(--line2);font-weight:800">{{ g }}</td></tr>
+{% for code, label in items %}<tr><td class="perm-first">{{ label }}</td>{% for r in roles %}<td>{% if r.code == 'founder' %}<span class="muted">✓</span>{% else %}<input type="checkbox" name="p:{{ r.pk }}:{{ code }}" {% with key=r.pk|stringformat:"s"|add:":"|add:code %}{% if key in current_keys %}checked{% endif %}{% endwith %}>{% endif %}</td>{% endfor %}</tr>{% endfor %}{% endfor %}
+</tbody></table></div>
+<button class="btn" style="margin-top:14px">ذخیره‌ی دسترسی نقش‌ها</button></form>
+<div class="card" style="margin-top:18px"><h3>استثنا برای یک شخص</h3><p class="muted small">مثلاً به یک معاون اجازه‌ی ارسال پیامک بدهید، یا یک دسترسی را فقط از یک نفر بگیرید.</p>
+<form method="post" action="{% url 'core:permission_override' %}" class="row">{% csrf_token %}
+<input name="username" placeholder="کد ملی شخص" style="max-width:180px">
+<select name="code" style="max-width:320px">{% for g, items in groups.items %}<optgroup label="{{ g }}">{% for code, label in items %}<option value="{{ code }}">{{ label }}</option>{% endfor %}</optgroup>{% endfor %}</select>
+<select name="allow" style="max-width:140px"><option value="1">اجازه بده</option><option value="0">اجازه نده</option></select><button class="btn">ثبت</button></form>
+<ul class="list" style="margin-top:10px">{% for o in overrides %}<li><span class="chip {% if o.allow %}green{% else %}red{% endif %}">{% if o.allow %}اجازه{% else %}منع{% endif %}</span><b>{{ o.user.display_name }}</b> <span class="meta">{{ o.code }}</span><span class="spacer"></span>
+<form method="post" action="{% url 'core:permission_override' %}">{% csrf_token %}<button class="btn sm ghost" name="delete" value="{{ o.pk }}">حذف</button></form></li>{% empty %}<li class="muted">استثنایی ثبت نشده.</li>{% endfor %}</ul></div>
+{% endblock %}

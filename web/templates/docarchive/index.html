@@ -1,0 +1,34 @@
+{% extends "app_base.html" %}
+{% block title %}بایگانی مدارک{% endblock %}
+{% block content %}
+<div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+  <h1 style="margin:0">بایگانی مدارک</h1>
+  <div class="row" style="gap:8px"><a class="btn" href="{% url 'docarchive:new' %}">+ ثبت مدرک جدید</a>
+  <a class="btn ghost" href="?{{ qs_keep }}&export=xlsx">خروجی اکسل</a></div>
+</div>
+<form method="get" class="card arc-filter">
+  <div class="arc-row">
+    <label class="grow2"><span>جست‌وجو</span><input type="search" name="q" value="{{ f.q }}" placeholder="عنوان، شماره، کلمه‌ی کلیدی، نام، کد ملی…"></label>
+    <label><span>سال</span><select name="year"><option value="">همه</option>{% for y in years %}<option value="{{ y }}" {% if f.year == y|stringformat:'d' %}selected{% endif %}>{{ y|fa }}</option>{% endfor %}</select></label>
+    <label><span>دسته</span><select name="cat"><option value="">همه</option>{% for v, l in cats %}<option value="{{ v }}" {% if f.cat == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+    <label><span>نوع مدرک</span><select name="type"><option value="">همه</option>{% for v, l in types %}<option value="{{ v }}" {% if f.type == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+    {% if branches|length > 1 %}<label><span>شعبه‌ی مدرک</span><select name="branch"><option value="">همه</option>{% for b in branches %}<option value="{{ b.pk }}" {% if f.branch == b.pk|stringformat:'d' %}selected{% endif %}>{{ b.name }}</option>{% endfor %}</select></label>{% endif %}
+    <label><span>همکار</span><select name="staff"><option value="">همه</option>{% for s in staff_list %}<option value="{{ s.pk }}" {% if f.staff == s.pk|stringformat:'d' %}selected{% endif %}>{{ s.user.display_name }}</option>{% endfor %}</select></label>
+  </div>
+  <div class="arc-sub">مدارک یک دانش‌آموز</div>
+  {% include "docarchive/_student_pick.html" with sel=f.student empty="همه‌ی دانش‌آموزان" %}
+  <div class="row" style="gap:8px"><button class="btn">جست‌وجو</button>{% if qs_keep %}<a class="btn ghost" href="?">پاک کردن فیلترها</a>{% endif %}</div>
+</form>
+<p class="muted">{{ n|fa }} مدرک</p>
+<div class="table-wrap card" style="padding:0"><table class="arc-table"><thead><tr><th>شماره</th><th>تاریخ</th><th>عنوان</th><th class="hide-sm">دسته / نوع</th><th>مربوط به</th><th class="hide-sm">فایل</th></tr></thead><tbody>
+{% for d in page %}<tr onclick="location='{% url 'docarchive:detail' d.pk %}'">
+<td><a href="{% url 'docarchive:detail' d.pk %}"><b>{{ d.number|fa }}</b></a>{% if d.confidential %} <span class="chip orange">محرمانه</span>{% endif %}</td>
+<td>{{ d.doc_date|jdate }}</td><td>{{ d.title }}</td><td class="hide-sm small">{{ d.get_category_display }} · {{ d.get_doc_type_display }}</td>
+<td class="small">{% if d.student %}{{ d.student.full_name }}{% if d.student.school_class %} · {{ d.student.school_class.name }}{% endif %}{% elif d.staff %}{{ d.staff.user.display_name }}{% elif d.party %}{{ d.party }}{% else %}—{% endif %}<div class="muted">{{ d.branch|default:"" }}</div></td>
+<td class="hide-sm">{{ d.files.all|length|fa }}</td></tr>
+{% empty %}<tr><td colspan="6" class="empty">مدرکی پیدا نشد.</td></tr>{% endfor %}</tbody></table></div>
+{% if page.has_other_pages %}<div class="row" style="justify-content:center;gap:8px;margin-top:12px">
+{% if page.has_previous %}<a class="btn ghost sm" href="?{{ qs_keep }}&page={{ page.previous_page_number }}">قبلی</a>{% endif %}
+<span class="muted">صفحه‌ی {{ page.number|fa }} از {{ page.paginator.num_pages|fa }}</span>
+{% if page.has_next %}<a class="btn ghost sm" href="?{{ qs_keep }}&page={{ page.next_page_number }}">بعدی</a>{% endif %}</div>{% endif %}
+{% endblock %}

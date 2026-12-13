@@ -1,0 +1,7 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>⚙️ تنظیمات {{ m.title }}</h1></div></div>
+<form method="post" class="card">{% csrf_token %}{% include "_form.html" %}
+<p class="tiny muted">یادآوری خودکار: روز اول دیرکرد یک پیام محترمانه برای امانت‌گیرنده فرستاده می‌شود و بعد هر چند روز یک بار تا وقتی برگردانده شود.</p>
+<button class="btn block">ذخیره</button></form>
+{% endblock %}

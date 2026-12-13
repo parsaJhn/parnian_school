@@ -1,0 +1,19 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="cp-head no-print">
+  <div class="cp-brand"><span class="cp-logo">{% icon "heart" 20 %}</span><div><b>پنل مشاوره</b><small>{{ request.user.display_name }}</small></div></div>
+  <form method="get" action="{% url 'hub:counseling' %}" class="cp-find"><span>{% icon "search" 18 %}</span><input type="search" name="q" placeholder="پیدا کردن دانش‌آموز…" autocomplete="off" enterkeyhint="search"></form>
+  <div class="cp-actions">
+    <a class="btn ghost sm" href="{% url 'hub:counsel_session_new' %}?next={{ here|urlencode }}">{% icon "calendar" 16 %} تنظیم وقت</a>
+    <a class="btn sm" href="{% url 'hub:counsel_new' %}">{% icon "plus" 16 %} پرونده‌ی جدید</a>
+  </div>
+</div>
+<nav class="subnav cp-nav no-print" aria-label="پنل مشاوره">
+  <a href="{% url 'hub:counseling' %}" class="{% if tab == 'desk' %}on{% endif %}">داشبورد</a>
+  <a href="{% url 'hub:counsel_referrals' %}" class="{% if tab == 'refs' %}on{% endif %}">ارجاع‌ها{% if n_new_refs %} <span class="cp-badge">{{ n_new_refs|fa }}</span>{% endif %}</a>
+  <a href="{% url 'hub:counsel_cases' %}" class="{% if tab == 'cases' %}on{% endif %}">پرونده‌ها</a>
+  <a href="{% url 'hub:counsel_sessions' %}" class="{% if tab == 'sessions' %}on{% endif %}">همه‌ی جلسات</a>
+  <a href="{% url 'hub:counsel_week' %}" class="{% if tab == 'week' %}on{% endif %}">تقویم</a>
+</nav>
+{% block panel %}{% endblock %}
+{% endblock %}

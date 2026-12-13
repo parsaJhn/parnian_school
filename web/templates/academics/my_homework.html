@@ -1,0 +1,9 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><h1>تکالیف من</h1></div>
+{% if late %}<h2 style="color:var(--bad)">عقب‌افتاده</h2>{% for s in late %}{% include "academics/_hw_card.html" with color1="#ff6b6b" color2="#ff3b30" %}{% endfor %}<div style="height:18px"></div>{% endif %}
+<h2>تکالیف جدید</h2>
+{% for s in new %}{% include "academics/_hw_card.html" with color1="#5ac8fa" color2="#0a84ff" %}{% empty %}<div class="card empty">تکلیف جدیدی نداری 🎉</div>{% endfor %}
+<h2 style="margin-top:24px">تکالیف قبلی</h2>
+{% for s in old %}{% include "academics/_hw_card.html" with color1="#5bd88a" color2="#30d158" %}{% empty %}<div class="muted">—</div>{% endfor %}
+{% endblock %}

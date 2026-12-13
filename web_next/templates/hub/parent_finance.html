@@ -1,0 +1,37 @@
+{% extends "app_base.html" %}
+{% block content %}
+{% if children %}{% include "hub/_child_switch.html" %}{% endif %}
+<div class="page-head"><div><h1>💳 شهریه‌ی {{ child.first_name }}</h1></div></div>
+<div class="grid g3"><div class="card"><div class="kpi">{{ bal.charged|money }}</div><div class="kpi-label">کل شهریه (ریال)</div></div>
+<div class="card"><div class="kpi" style="color:var(--ok)">{{ bal.paid|money }}</div><div class="kpi-label">پرداخت‌شده</div></div>
+<div class="card"><div class="kpi" style="color:{% if bal.balance > 0 %}var(--bad){% else %}var(--ok){% endif %}">{{ bal.balance|money }}</div><div class="kpi-label">{% if bal.balance > 0 %}مانده‌ی بدهی{% elif bal.balance < 0 %}بستانکار{% else %}تسویه{% endif %}</div></div></div>
+
+{% if can_pay %}<form method="post" action="{% url 'finance:pay_start' %}" class="card pay-box" id="payform">{% csrf_token %}
+<input type="hidden" name="child" value="{{ child.pk }}">
+<h3 style="margin-top:0">🔒 پرداخت آنلاین شهریه</h3>
+{% if gateway.code == 'test' %}<div class="warn-card card small" style="margin-bottom:10px">حالت آزمایشی — پول واقعی جابه‌جا نمی‌شود.</div>{% endif %}
+<div class="pay-options">
+<label class="check-pill"><input type="radio" name="pick" value="{{ bal.balance }}" checked> کل مانده: <b>{{ bal.balance|money }}</b> ریال</label>
+{% if due_now and due_now != bal.balance %}<label class="check-pill"><input type="radio" name="pick" value="{{ due_now }}"> قسط‌های سررسیدشده: <b>{{ due_now|money }}</b> ریال</label>{% endif %}
+<label class="check-pill"><input type="radio" name="pick" value=""> مبلغ دلخواه</label></div>
+<div class="field" style="margin-top:10px"><label>مبلغ (ریال)</label><input name="amount" id="pay-amount" inputmode="numeric" value="{{ bal.balance }}" required dir="ltr" style="font-size:20px;text-align:center">
+<div class="help" id="pay-toman"></div></div>
+<button class="btn block ok" style="font-size:17px;padding:14px">پرداخت از طریق {{ gateway.name }}</button>
+<p class="tiny muted" style="margin-top:8px">پس از پرداخت، رسید به‌طور خودکار صادر و در حساب فرزندتان ثبت می‌شود.</p>
+</form>{% endif %}
+
+{% if attempts %}<div class="card"><h3>تلاش‌های پرداخت اخیر</h3><ul class="list">{% for a in attempts %}<li><span class="chip {% if a.status == 'pending' or a.status == 'verifying' %}orange{% else %}red{% endif %}">{{ a.get_status_display }}</span><b style="flex:1">{{ a.amount|money }} ریال</b><span class="meta">{{ a.created_at|jdate }} {{ a.created_at|jtime }}</span></li>{% endfor %}</ul>
+<p class="tiny muted">اگر مبلغی از حسابتان کم شده ولی اینجا «در انتظار» است، چند دقیقه بعد خودکار بررسی و ثبت می‌شود؛ پرداخت ناموفق را بانک ظرف ۷۲ ساعت برمی‌گرداند.</p></div>{% endif %}
+
+<div class="card"><h3>پرداخت‌ها</h3><ul class="list">{% for p in payments %}<li><span class="chip green">{{ p.date|jdate }}</span><b style="flex:1">{{ p.amount|money }} ریال</b><span class="meta">{{ p.get_method_display }}{% if p.receipt_no %} · رسید {{ p.receipt_no|fa }}{% endif %}</span></li>{% empty %}<li class="empty">پرداختی ثبت نشده.</li>{% endfor %}</ul></div>
+<div class="card"><h3>شهریه و هزینه‌ها</h3><ul class="list">{% for c in charges %}<li><b style="flex:1">{{ c.title }}</b><span>{{ c.net|money }} ریال</span>{% if c.discount %}<span class="meta">(تخفیف {{ c.discount|money }})</span>{% endif %}</li>{% empty %}<li class="empty">—</li>{% endfor %}</ul>
+{% if not can_pay and bal.balance > 0 %}<p class="tiny muted">پرداخت آنلاین به‌زودی فعال می‌شود؛ تا آن زمان با امور مالی مدرسه تماس بگیرید.</p>{% endif %}</div>
+{% endblock %}
+{% block scripts %}<script>
+(function(){const f=document.getElementById("payform");if(!f)return;const a=document.getElementById("pay-amount"),t=document.getElementById("pay-toman");
+const FA=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);const EN=v=>String(v).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\D/g,"");
+function show(){const n=+EN(a.value)||0;t.textContent=n?("= "+FA(Math.floor(n/10).toLocaleString("en-US"))+" تومان"):"";}
+f.querySelectorAll("input[name=pick]").forEach(r=>r.addEventListener("change",()=>{if(r.value){a.value=r.value;a.readOnly=true;}else{a.readOnly=false;a.focus();a.select();}show();}));
+a.readOnly=true;a.addEventListener("input",show);show();
+f.addEventListener("submit",e=>{const n=+EN(a.value)||0;if(!confirm("پرداخت "+FA(n.toLocaleString("en-US"))+" ریال؟")){e.preventDefault();}});})();
+</script>{% endblock %}

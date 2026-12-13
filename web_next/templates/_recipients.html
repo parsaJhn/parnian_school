@@ -1,0 +1,29 @@
+<div class="rc" data-rc>
+  <label class="rc-label">{{ rc_title|default:"گیرندگان" }} <span class="chip blue rc-count" hidden></span></label>
+  {% if rc_error %}<ul class="errorlist"><li>{{ rc_error }}</li></ul>{% endif %}
+  <div class="seg rc-tabs"><a href="#"{% if not rc_ids %} class="on"{% endif %} data-rc-tab="g">گروهی</a><a href="#"{% if rc_ids %} class="on"{% endif %} data-rc-tab="p">انتخاب افراد</a></div>
+  <div class="rc-pane" data-rc-pane="g"{% if rc_ids %} hidden{% endif %}>
+  {% if rc_tree.mine or not rc_tree %}{% for sec, items in rc_groups %}
+    <div class="rc-sec"><div class="tiny muted">{{ sec }}</div><div class="rc-chips">{% for key, label, n in items %}
+      <label class="pill"><input type="checkbox" name="grp" value="{{ key }}" data-n="{{ n }}" data-l="{{ label }}" {% if key in rc_keys %}checked{% endif %}><span>{{ label }} <small>{{ n|fa }}</small></span></label>{% endfor %}</div></div>
+  {% empty %}<p class="muted small">گروهی در محدوده‌ی شما نیست.</p>{% endfor %}
+  {% else %}
+    {% if rc_tree.org %}<div class="rcg-row"><span class="rcg-h">کل مجموعه</span><div class="rc-chips">{% for key, label, n in rc_tree.org %}{% include "_rc_pill.html" %}{% endfor %}</div></div>{% endif %}
+    {% if rc_tree.roles %}<div class="rcg-row"><span class="rcg-h">بر اساس نقش</span><div class="rc-chips">{% for key, label, n in rc_tree.roles %}{% include "_rc_pill.html" %}{% endfor %}</div></div>{% endif %}
+    {% for br in rc_tree.branches %}<section class="rcg-branch">
+      <div class="rcg-bh"><b>{{ br.b.name }}</b><div class="rc-chips">{% for key, label, n in br.opts %}{% include "_rc_pill.html" with where=br.b.name %}{% endfor %}</div></div>
+      {% if br.grades or br.all_classes %}<details class="rcg-cls"{% if not rc_many %} open{% endif %}><summary>دانش‌آموزان و والدین{% if br.n_classes %} · {{ br.n_classes|fa }} کلاس{% endif %} <span class="chip blue rcg-n" hidden></span></summary>
+      <div class="rcg-grid">{% if br.all_classes %}<div class="rcg-col rcg-all"><span class="rcg-gh">کل {{ br.b.name|truncatechars:18 }}</span>{% with o=br.all_classes %}<label class="rcg-c"><input type="checkbox" name="grp" value="{{ o.0 }}" data-n="{{ o.2 }}" data-l="{{ o.1 }} · {{ br.b.name }}" {% if o.0 in rc_keys %}checked{% endif %}><span>{{ o.1 }}<small>{{ o.2|fa }}</small></span></label>{% endwith %}</div>{% endif %}
+      {% for g in br.grades %}<div class="rcg-col"><span class="rcg-gh">{{ g.name }}</span>{% for key, label, n in g.classes %}<label class="rcg-c{% if not n %} off{% endif %}"{% if not n %} title="هنوز دانش‌آموزی در این کلاس نیست"{% endif %}><input type="checkbox" name="grp" value="{{ key }}" data-n="{{ n }}" data-l="{{ g.name }} {{ label }}" {% if key in rc_keys %}checked{% endif %}{% if not n %} disabled{% endif %}><span>{{ label }}<small>{{ n|fa }}</small></span></label>{% endfor %}</div>{% endfor %}</div>
+      <p class="tiny muted" style="margin:6px 0 0">پیام به دانش‌آموزان یک کلاس برای والدین آن‌ها هم فرستاده می‌شود؛ عدد = تعداد دانش‌آموزان.</p></details>{% endif %}
+    </section>{% empty %}{% if not rc_tree.org and not rc_tree.roles %}<p class="muted small">گروهی در محدوده‌ی شما نیست.</p>{% endif %}{% endfor %}
+  {% endif %}
+    <div class="rcg-picked" data-rcg-picked hidden></div>
+  </div>
+  <div class="rc-pane" data-rc-pane="p"{% if not rc_ids %} hidden{% endif %}>
+    {% if rc_ids %}<p class="tiny muted">گیرنده انتخاب شده است؛ برای افزودن گیرنده‌ی دیگر، نام او را جستجو و تیک بزنید.</p>{% endif %}
+    <input type="search" placeholder="جستجوی نام…" class="rc-search">
+    <div class="rc-people">{% for u in rc_people %}<label class="rc-person" data-name="{{ u.rc_name|default:u.display_name }} {{ u.rc_sub }}"><input type="checkbox" name="who" value="{{ u.pk }}" {% if u.pk in rc_ids %}checked{% endif %}> <span>{{ u.rc_name|default:u.display_name }}</span> <span class="meta">{{ u.rc_sub }}</span></label>
+    {% empty %}<p class="muted small">کسی در محدوده‌ی شما نیست.</p>{% endfor %}</div>
+  </div>
+</div>

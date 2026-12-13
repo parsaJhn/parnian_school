@@ -1,0 +1,13 @@
+{% extends "hub/counsel_base.html" %}
+{% block panel %}
+<div class="page-head"><div><h1>تقویم مشاوره</h1><p class="sub">{{ title }}{% if n_planned %} · {{ n_planned|fa }} جلسه‌ی برنامه‌ریزی‌شده{% endif %}</p></div>
+<div class="row"><a class="btn ghost sm" href="?w={{ w|add:-1 }}">هفته‌ی قبل</a>{% if w %}<a class="btn ghost sm" href="?w=0">این هفته</a>{% endif %}<a class="btn ghost sm" href="?w={{ w|add:1 }}">هفته‌ی بعد</a>
+<a class="btn sm" href="{% url 'hub:counsel_session_new' %}?next={{ here|urlencode }}">جلسه‌ی جدید</a></div></div>
+<p class="muted small">برای تنظیم جلسه روی یک ساعت خالی بزنید. روی هر جلسه بزنید تا پرونده‌ی دانش‌آموز باز شود.</p>
+<div class="card csw-card"><div class="table-wrap"><table class="csw"><thead><tr><th class="csw-h"></th>{% for d in days %}<th class="{% if d.today %}today{% endif %}">{{ d.name }}<small>{{ d.j }}</small></th>{% endfor %}</tr></thead><tbody>
+{% if any_allday %}<tr><td class="csw-h">بدون ساعت</td>{% for d in days %}<td>{% for se in d.allday %}{% include "hub/_csw_item.html" %}{% endfor %}</td>{% endfor %}</tr>{% endif %}
+{% for r in rows %}<tr><td class="csw-h">{{ r.h }}</td>{% for c in r.cells %}<td class="{% if c.today %}today{% endif %}{% if not c.free %} past{% endif %}">
+{% for se in c.items %}{% include "hub/_csw_item.html" %}{% endfor %}
+{% if c.free %}<a class="csw-add" href="{% url 'hub:counsel_session_new' %}?date={{ c.jd|urlencode }}&time={{ r.hh }}&next={{ here|urlencode }}" title="جلسه‌ی جدید">+</a>{% endif %}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

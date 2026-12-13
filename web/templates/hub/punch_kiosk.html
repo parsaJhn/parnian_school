@@ -1,0 +1,8 @@
+{% load static %}<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ورود و خروج · {{ branch }}</title><link rel="stylesheet" href="{% static 'css/app.css' %}?v={{ asset_v }}"></head>
+<body class="kiosk"><div class="kiosk-wrap"><img src="{% static 'img/logo-header.png' %}" alt="" style="height:90px">
+<h1>ورود و خروج · {{ branch }}</h1><p>با گوشی خود، از داخل سایت یا دوربین گوشی، این کد را اسکن کنید</p>
+<img id="qr" class="kiosk-qr" src="?svg=1&n=0" alt="QR"><div id="clock" class="kpi"></div></div>
+<script>let n=0;setInterval(()=>{document.getElementById("qr").src="?svg=1&n="+(++n);},{{ step }}000);
+setInterval(()=>{const d=new Date();document.getElementById("clock").textContent=d.toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"});},1000);</script>
+</body></html>

@@ -1,0 +1,4 @@
+<a class="app{% if t.folder %} is-folder{% endif %}" href="{{ t.url }}" data-code="{{ t.code }}" style="--c1:{{ t.c1 }};--c2:{{ t.c2 }}">
+  <span class="app-icon">{% if t.folder %}<span class="mini">{% for k in t.children|slice:":4" %}<i style="--c1:{{ k.c1 }};--c2:{{ k.c2 }}">{{ k.emoji }}</i>{% endfor %}</span>{% else %}<span class="emoji">{{ t.emoji }}</span>{% endif %}{% if t.badge %}<span class="dot">{{ t.badge|fa }}</span>{% endif %}</span>
+  <span class="app-name">{{ t.title }}</span>
+</a>

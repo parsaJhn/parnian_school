@@ -1,0 +1,15 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>🤝 امانت دادن</h1></div></div>
+<div class="card"><h3 style="margin-top:0">۱. به چه کسی؟</h3>
+{% if who %}<p><span class="chip green">👤 {{ who.display_name }}</span> <a class="small" href="?iq={{ iq|urlencode }}">عوض کردن</a></p>
+{% else %}<form method="get" class="lib-search"><input type="hidden" name="iq" value="{{ iq }}"><input name="uq" value="{{ uq }}" placeholder="نام، نام خانوادگی یا کد ملی"><button class="btn">🔎</button></form>
+{% if uq %}<ul class="list">{% for p in people %}<li><b style="flex:1">{{ p.display_name }}</b><span class="meta">{% if p.kind == 'student' %}دانش‌آموز{% else %}پرسنل{% endif %}</span><a class="btn sm" href="?user={{ p.pk }}&iq={{ iq|urlencode }}">انتخاب</a></li>{% empty %}<li class="empty">کسی پیدا نشد.</li>{% endfor %}</ul>{% endif %}{% endif %}</div>
+<div class="card"><h3 style="margin-top:0">۲. چه {{ m.one }}ی؟</h3>
+<form method="get" class="lib-search">{% if who %}<input type="hidden" name="user" value="{{ who.pk }}">{% endif %}<input name="iq" value="{{ iq }}" placeholder="نام {{ m.one }}"><button class="btn">🔎</button></form>
+{% if iq %}<ul class="list">{% for it in items %}<li class="lib-row"><div style="flex:1;min-width:160px"><b>{{ it.title }}</b><div class="meta">{{ it.author }} · موجود {{ it.free_n|fa }} از {{ it.copies|fa }}</div></div>
+{% if who and it.free_n %}<form method="post" class="row lib-act">{% csrf_token %}<input type="hidden" name="item" value="{{ it.pk }}"><input type="hidden" name="user" value="{{ who.pk }}">
+{% if kind == 'aid' %}<input name="qty" type="number" min="1" max="{{ it.free_n }}" value="1" style="width:64px">{% endif %}
+<label class="tiny">مهلت <input name="due" data-jdate value="{{ default_due|jinput }}" style="width:110px"></label><button class="btn sm ok">🤝 امانت بده</button></form>
+{% elif not it.free_n %}<span class="chip orange">موجود نیست</span>{% endif %}</li>{% empty %}<li class="empty">پیدا نشد.</li>{% endfor %}</ul>{% endif %}</div>
+{% endblock %}

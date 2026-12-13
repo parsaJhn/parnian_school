@@ -1,0 +1,8 @@
+<div class="cp-ref{% if t.priority == 'urgent' %} urgent{% endif %}{% if t.status == 'open' %} unseen{% endif %}">
+<div class="cp-ref-top"><a href="{% url 'hub:counsel_student' t.student_id %}"><b>{{ t.student.full_name }}</b></a>{% if supervisor and t.assignee_id != user.pk %} <span class="chip purple" style="font-size:11px">به: {{ t.assignee.display_name }}</span>{% endif %}<span class="meta">{{ t.student.grade }}{% if t.student.school_class %} · {{ t.student.school_class.name }}{% endif %}</span>
+{% if t.priority == 'urgent' %}<span class="chip red">فوری</span>{% endif %}{% if t.status == 'open' %}<span class="chip orange">جدید</span>{% endif %}
+<span class="meta cp-ref-from">از {{ t.assigned_by.display_name }} · {{ t.created_at|jdate }}</span></div>
+<div class="cp-ref-body">{{ t.description|default:"(بدون توضیح)"|linebreaksbr }}</div>
+<div class="cp-ref-act"><form method="post" action="{% url 'hub:counsel_student' t.student_id %}">{% csrf_token %}<input type="hidden" name="what" value="start"><input type="hidden" name="ref" value="{{ t.pk }}"><input type="hidden" name="priority" value="{% if t.priority == 'urgent' %}urgent{% else %}watch{% endif %}">
+<button class="btn sm">{% icon "plus" 15 %} شروع پرونده</button></form>
+<a class="btn sm ghost" href="{% url 'hub:counsel_student' t.student_id %}">دیدن سوابق</a></div></div>

@@ -1,0 +1,18 @@
+{% extends "finance/_base.html" %}
+{% block title %}بایگانی LIMS{% endblock %}
+{% block finance %}
+<div class="page-head"><div><h1>بایگانی LIMS</h1><p class="sub">سوابق مالی آموزشگاه زبان در LIMS (فقط برای مشاهده و گزارش؛ در دفاتر جاری اثر ندارد) · {{ n|fa }} ردیف</p></div>{% include "_export.html" %}</div>
+<div class="seg" style="margin-bottom:10px">{% for v, l in kinds %}<a href="?kind={{ v }}" class="{% if kind == v %}on{% endif %}">{{ l }}</a>{% endfor %}</div>
+<form class="filters"><input type="hidden" name="kind" value="{{ kind }}">
+<label class="mini-field"><span>از</span><input name="from" value="{{ request.GET.from }}" placeholder="۱۴۰۴/۰۴/۰۱" data-jdate size="10"></label>
+<label class="mini-field"><span>تا</span><input name="to" value="{{ request.GET.to }}" placeholder="۱۴۰۵/۰۹/۰۴" data-jdate size="10"></label>
+<input name="q" value="{{ request.GET.q }}" placeholder="نام، حساب یا شماره سند" style="max-width:220px">
+{% if kind == 'journal' %}<select name="view"><option value="lines">ردیف‌های سند</option><option value="accounts" {% if view == 'accounts' %}selected{% endif %}>جمع به تفکیک حساب (تراز)</option></select>{% endif %}
+{% if statuses %}<select name="status"><option value="">همه‌ی وضعیت‌ها</option>{% for s in statuses %}<option {% if request.GET.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>{% endif %}
+<button class="btn sm">نمایش</button></form>
+<div class="grid g3" style="margin-bottom:12px">{% if kind == 'journal' %}<div class="card"><div class="kpi-label">جمع بدهکار</div><div class="kpi" style="font-size:20px">{{ totals.d|money }}</div></div><div class="card"><div class="kpi-label">جمع بستانکار</div><div class="kpi" style="font-size:20px">{{ totals.c|money }}</div></div>{% else %}<div class="card"><div class="kpi-label">جمع مبلغ</div><div class="kpi" style="font-size:20px">{{ totals.a|money }}</div></div>{% endif %}</div>
+{% if kind == 'cheque' %}<p class="small muted">توجه: LIMS وضعیت چک‌ها را پس از وصول به‌روز نکرده؛ «در انتظار سررسید» لزوماً به معنی وصول‌نشده نیست.</p>{% endif %}
+<div class="card table-wrap"><table class="report"><thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr></thead><tbody>
+{% for r in rows %}<tr>{% for v in r %}<td>{{ v|cell }}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="{{ headers|length }}" class="empty">موردی نیست.</td></tr>{% endfor %}</tbody></table>
+{% if n > 500 %}<p class="small muted">۵۰۰ ردیف اول نمایش داده شد؛ همه در خروجی اکسل.</p>{% endif %}</div>
+{% endblock %}

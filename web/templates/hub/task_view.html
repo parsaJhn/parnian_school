@@ -1,0 +1,24 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="card task-card">
+<div class="row"><span class="chip {% if t.status == 'open' %}red{% elif t.status == 'done' %}green{% elif t.status == 'doing' %}blue{% else %}orange{% endif %}">{{ t.get_status_display }}</span>{% if t.priority != 'low' %}<span class="chip orange">{{ t.get_priority_display }}</span>{% endif %}</div>
+<h1 style="margin:10px 0 4px">{{ t.title }}</h1>
+{% if t.student_id %}<p><a class="btn sm ghost" href="{% url 'hub:counsel_file' t.student_id %}">پرونده‌ی {{ t.student }}</a></p>{% endif %}
+<div class="task-meta"><span>👤 از: <b>{{ t.assigned_by.display_name }}</b></span>{% if not mine %}<span>🎯 برای: <b>{{ t.assignee.display_name }}</b></span>{% endif %}
+<span>📅 مهلت: <b>{% if t.due_date %}{{ t.due_date|jdate:"long" }}{% else %}ندارد{% endif %}</b></span><span>🕒 {{ t.created_at|jdate }}</span></div>
+{% if t.description %}<div class="task-body">{{ t.description|linebreaksbr }}</div>{% endif %}
+{% if files %}<div class="files">{% for f in files %}<a class="file" href="{{ f.file.url }}" target="_blank">{% if f.is_image %}<img src="{{ f.file.url }}" alt="">{% else %}📎{% endif %}<span>{{ f.name }}</span></a>{% endfor %}</div>{% endif %}
+</div>
+{% if mine %}<form method="post" id="answer">{% csrf_token %}
+<p class="small muted" style="margin:14px 4px 6px">{% if lock %}برای خروج از این کار یکی از سه گزینه را انتخاب کنید:{% else %}تغییر وضعیت:{% endif %}</p>
+<div class="answer-grid">{% for v, label, emoji, c1, c2 in answers %}<button class="answer {% if t.status == v %}on{% endif %}" name="status" value="{{ v }}" style="--c1:{{ c1 }};--c2:{{ c2 }}"><span class="emoji">{{ emoji }}</span>{{ label }}</button>{% endfor %}</div></form>{% endif %}
+<div class="card"><h3>💬 گفتگو درباره‌ی این کار</h3><ul class="list">{% for c in comments %}<li><div><b>{{ c.author.display_name }}</b> <span class="meta">{{ c.created_at|jdate }} {{ c.created_at|jtime }}</span><div>{{ c.body|linebreaksbr }}</div></div></li>{% empty %}<li class="muted">هنوز پیامی نیست.</li>{% endfor %}</ul>
+<form method="post">{% csrf_token %}<textarea name="comment" rows="2" placeholder="پیام یا گزارش پیشرفت…"></textarea><button class="btn sm" style="margin-top:8px">ارسال</button></form>
+{% if not mine and t.status != 'cancelled' and t.status != 'done' %}<form method="post" style="margin-top:10px" onsubmit="return confirm('این کار لغو شود؟')">{% csrf_token %}<button class="btn sm ghost" name="cancel" value="1" style="color:var(--bad)">لغو این کار</button></form>{% endif %}</div>
+{% endblock %}
+{% block scripts %}{% if lock %}<script>
+(function(){let answered=false;document.getElementById("answer").addEventListener("submit",()=>answered=true);
+const msg="لطفاً اول یکی از سه گزینه را انتخاب کنید: بعداً انجام می‌دهم، در دست پیگیری یا انجام دادم.";
+window.addEventListener("beforeunload",e=>{if(!answered){e.preventDefault();e.returnValue=msg;}});
+document.addEventListener("click",e=>{const a=e.target.closest("a");if(a&&!answered&&!a.closest(".files")){e.preventDefault();alert(msg);document.getElementById("answer").scrollIntoView({behavior:"smooth"});}},true);})();
+</script>{% endif %}{% endblock %}

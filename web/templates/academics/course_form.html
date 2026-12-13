@@ -1,0 +1,9 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>{% if c %}{{ c.name }} <span class="cr-code" dir="ltr">{{ c.code }}</span>{% else %}درس جدید{% endif %}</h1><p class="sub">کد درس خودکار ساخته می‌شود و هرگز تغییر نمی‌کند؛ اگر نام را عوض کنید، در همه‌ی برنامه‌ها، تکالیف، آزمون‌ها و نمره‌ها هم عوض می‌شود.</p></div></div>
+<form method="post" class="card">{% csrf_token %}
+{% include "_form.html" %}
+<div class="row" style="gap:8px"><button class="btn">ذخیره</button>
+{% if c %}<button class="btn ghost" name="delete" value="1" style="color:var(--bad)" onclick="return confirm('این درس حذف شود؟ اگر در کلاس‌ها استفاده شده باشد فقط غیرفعال می‌شود.')">حذف</button>{% endif %}</div>
+</form>
+{% endblock %}

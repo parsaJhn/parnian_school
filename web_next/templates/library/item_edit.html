@@ -1,0 +1,9 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>{% if it.pk %}✏️ ویرایش{% else %}➕ افزودن {{ m.one }}{% endif %}</h1></div></div>
+<form method="post" enctype="multipart/form-data" class="card">{% csrf_token %}
+{% if form.non_field_errors %}<ul class="errorlist">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+<div class="form-grid">{% for field in form.visible_fields %}{% if field.name != 'grade_set' %}{% include "_field.html" %}{% endif %}{% endfor %}</div>
+<div class="field"><label>{{ form.grade_set.label }}</label><div class="lib-grades">{% for c in form.grade_set %}<label class="lib-g">{{ c.tag }} {{ c.choice_label }}</label>{% endfor %}</div></div>
+<button class="btn block">ذخیره</button></form>
+{% endblock %}

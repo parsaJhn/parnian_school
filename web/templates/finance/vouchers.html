@@ -1,0 +1,14 @@
+{% extends "finance/_base.html" %}
+{% block title %}اسناد حسابداری{% endblock %}
+{% block finance %}
+<div class="page-head"><div><h1>اسناد حسابداری</h1></div>
+<div class="row">{% if 'finance.edit' in perms %}<a class="btn" href="{% url 'finance:voucher_new' %}">{% icon "plus" 16 %} سند دستی</a>{% endif %}{% include "_export.html" %}</div></div>
+<form class="filters">
+<label class="mini-field"><span>از</span><input name="from" value="{{ f.from_text }}" data-jdate size="10"></label>
+<label class="mini-field"><span>تا</span><input name="to" value="{{ f.to_text }}" data-jdate size="10"></label>
+<select name="source"><option value="">همه‌ی انواع</option>{% for v, l in sources %}<option value="{{ v }}" {% if request.GET.source == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+<input name="q" value="{{ request.GET.q }}" placeholder="شماره یا شرح سند" style="max-width:200px"><button class="btn sm">نمایش</button></form>
+<div class="card table-wrap"><table><thead><tr><th>شماره</th><th>تاریخ</th><th>شرح</th><th>نوع</th><th>مبلغ</th></tr></thead><tbody>
+{% for v in items %}<tr><td><a href="{% url 'finance:voucher' v.pk %}"><b>{{ v.number|fa }}</b></a></td><td>{{ v.date|jdate }}</td><td>{{ v.description }}</td><td><span class="chip">{{ v.get_source_display }}</span></td><td>{{ v.total|money }}</td></tr>
+{% empty %}<tr><td colspan="5" class="empty">سندی در این بازه نیست.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

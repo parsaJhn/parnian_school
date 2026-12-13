@@ -1,0 +1,39 @@
+{% extends "app_base.html" %}
+{% block title %}{{ quiz.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ quiz.title }}</h1><p class="sub">{{ quiz.get_kind_display }} · {{ quiz.subject }} · {{ quiz.opens_at|jdate }} {{ quiz.opens_at|jtime }} تا {{ quiz.closes_at|jdate }} {{ quiz.closes_at|jtime }} · {% for c in quiz.classes.all %}{{ c.grade }} {{ c.name }}{% if not forloop.last %}، {% endif %}{% endfor %}</p></div>
+<div class="row">{% include "_export.html" %}<a class="btn ghost" href="{% url 'hub:quizzes' %}">بازگشت</a></div></div>
+
+<div class="card announce">
+{% if quiz.results_visible %}
+  <span class="chip green">✓ نمره‌ها اعلام شده</span>
+  <span class="muted small">{% if quiz.kind == 'mcq' and quiz.release == 'immediate' %}هر دانش‌آموز بلافاصله بعد از تحویل نمره‌اش را دید و در «نمرات من» ثبت شد.{% else %}نمره‌ها در «نمرات من» دانش‌آموزان ثبت شد{% if quiz.kind == 'essay' %}؛ برگه‌هایی که از این به بعد تصحیح کنید، همان لحظه اعلام می‌شوند{% endif %}.{% endif %}</span>
+{% elif can_publish %}
+  <div style="flex:1"><b>آماده‌ی اعلام نمره</b><div class="muted small">{% if quiz.kind == 'essay' %}{{ submitted|length|fa }} برگه تحویل شده و {{ ungraded|length|fa }} برگه هنوز تصحیح نشده؛ فقط برگه‌های تصحیح‌شده اعلام می‌شوند.{% else %}{{ submitted|length|fa }} دانش‌آموز تحویل داده‌اند{% if not closed %} (آزمون هنوز باز است){% endif %}.{% endif %}</div></div>
+  <form method="post">{% csrf_token %}<button class="btn ok" name="publish" value="1" onclick="return confirm('نمره‌ها برای دانش‌آموزان اعلام و در «نمرات من» ثبت شود؟')">اعلام نمره‌ها با یک کلیک</button></form>
+{% elif quiz.kind == 'essay' and ungraded and owner %}
+  <div style="flex:1"><b>اول برگه‌ها را تصحیح کنید</b><div class="muted small">{{ ungraded|length|fa }} برگه منتظر تصحیح است.</div></div>
+  <a class="btn" href="{% url 'academics:quiz_grade' quiz.pk ungraded.0.pk %}">شروع تصحیح</a>
+{% else %}
+  <span class="muted">هنوز کسی آزمون را تحویل نداده.</span>
+{% endif %}
+</div>
+
+<div class="grid g3"><div class="card"><div class="kpi-label">تحویل داده</div><div class="kpi">{{ submitted|length|fa }}</div></div>
+<div class="card"><div class="kpi-label">هنوز شرکت نکرده</div><div class="kpi">{{ missing|length|fa }}</div></div>
+<div class="card"><div class="kpi-label">میانگین نمره (از {{ quiz.max_score|floatformat:"-2"|fa }})</div><div class="kpi">{% if avg is not None %}{{ avg|floatformat:"-2"|fa }}{% else %}—{% endif %}</div></div></div>
+
+<div class="grid g2" style="margin-top:14px">
+<div class="card table-wrap"><h3>دانش‌آموزان</h3><table><thead><tr><th>دانش‌آموز</th>{% if quiz.kind == 'mcq' %}<th>درست</th>{% endif %}<th>نمره</th><th></th></tr></thead><tbody>
+{% for a in attempts %}<tr><td>{{ a.student }}</td>
+{% if quiz.kind == 'mcq' %}<td>{{ a.correct|fa }} از {{ a.total|fa }}</td>{% endif %}
+<td>{% if a.submitted_at and a.score20 is not None %}<b>{{ a.score20|floatformat:"-2"|fa }}</b>{% else %}—{% endif %}</td>
+<td class="small">{% if not a.submitted_at %}<span class="chip orange">در حال آزمون</span>
+{% elif quiz.kind == 'essay' %}{% if a.graded_at %}<span class="chip green">تصحیح شد</span>{% endif %}{% if owner %} <a class="btn sm {% if a.graded_at %}ghost{% endif %}" href="{% url 'academics:quiz_grade' quiz.pk a.pk %}">{% if a.graded_at %}ویرایش{% else %}تصحیح{% endif %}</a>{% endif %}
+{% else %}{{ a.submitted_at|jtime }}{% endif %}
+{% if owner and a.submitted_at and quiz.kind == 'mcq' %}<form method="post" class="row" style="gap:4px;margin-top:4px">{% csrf_token %}<input type="hidden" name="feedback" value="1"><input type="hidden" name="att" value="{{ a.pk }}"><input name="comment" maxlength="300" value="{{ a.teacher_comment }}" placeholder="بازخورد به دانش‌آموز" style="min-width:140px"><button class="btn sm ghost">ثبت</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="4" class="empty">هنوز کسی شرکت نکرده.</td></tr>{% endfor %}</tbody></table>
+{% if missing %}<p class="small muted" style="margin-top:10px">شرکت نکرده‌ها: {% for s in missing %}{{ s.full_name }}{% if not forloop.last %}، {% endif %}{% endfor %}</p>{% endif %}</div>
+<div class="card"><h3>تحلیل سؤال‌ها</h3><ul class="list">{% for x in q_stats %}<li><div style="flex:1"><div class="small">{{ forloop.counter|fa }}. {{ x.q.text|truncatechars:90 }}{% if quiz.kind == 'essay' %} <span class="muted">(بارم {{ x.q.points|floatformat:"-2"|fa }})</span>{% endif %}</div><div class="bar" style="margin-top:6px"><span style="width:{{ x.pct }}%"></span></div></div><b>{{ x.pct|fa }}٪</b></li>{% endfor %}</ul>
+<p class="tiny muted">{% if quiz.kind == 'mcq' %}درصد دانش‌آموزانی که جواب درست داده‌اند.{% else %}میانگین نمره‌ی گرفته‌شده از بارم هر سؤال (برگه‌های تصحیح‌شده).{% endif %}</p></div></div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{# the week as one table: rows = days, columns = periods (+ a thin break column); on phones turned: rows = periods #}
+{% if grid.n %}<div class="wt-wrap">
+<table class="wt wt-h">{% if caption %}<caption>{{ caption }}</caption>{% endif %}
+<thead><tr><th class="wt-dh"></th>{% for c in grid.cols %}{% if c.brk %}<th class="wt-b"></th>{% else %}<th><span>زنگ {{ c.no }}</span><small>{{ c.time }}</small></th>{% endif %}{% endfor %}</tr></thead>
+<tbody>{% for r in grid.rows %}<tr{% if r.today %} class="today"{% endif %}><th class="wt-d">{{ r.name }}{% if r.today %}<small>امروز</small>{% endif %}</th>
+{% for cell in r.cells %}{% if cell is None %}<td class="wt-b"></td>{% else %}<td>{% for s in cell %}<div class="wt-l" style="--bg:{{ s.bg }};--ink:{{ s.ink }}"><b>{{ s.subject }}</b>{% if s.sub %}<small>{{ s.sub }}</small>{% endif %}</div>{% endfor %}</td>{% endif %}{% endfor %}</tr>{% endfor %}</tbody></table>
+<table class="wt wt-v"><thead><tr><th class="wt-dh"></th>{% for d in grid.days %}<th{% if d.today %} class="today"{% endif %}>{{ d.name }}</th>{% endfor %}</tr></thead>
+<tbody>{% for v in grid.vrows %}{% if v.col.brk %}<tr class="wt-br"><td colspan="{{ grid.days|length|add:1 }}">زنگ تفریح</td></tr>{% else %}<tr><th class="wt-d"><span>{{ v.col.no }}</span><small>{{ v.col.start }}</small></th>
+{% for cell in v.cells %}<td>{% for s in cell %}<div class="wt-l" style="--bg:{{ s.bg }};--ink:{{ s.ink }}"><b>{{ s.subject }}</b>{% if s.sub %}<small>{{ s.sub }}</small>{% endif %}</div>{% endfor %}</td>{% endfor %}</tr>{% endif %}{% endfor %}</tbody></table>
+</div>{% else %}<div class="card empty">{{ empty|default:"هنوز زنگی ثبت نشده است." }}</div>{% endif %}

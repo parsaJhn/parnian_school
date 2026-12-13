@@ -1,0 +1,6 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>نیازمند اقدام و پیگیری</h1><p class="sub">{{ tiles|length|fa }} مورد · هر مورد را باز کنید و پیگیری کنید</p></div>
+<a class="btn ghost" href="{% url 'hub:request_new' %}">+ ثبت درخواست</a></div>
+{% include "hub/_mosaic.html" with empty="کاری منتظر شما نیست ✓" %}
+{% endblock %}

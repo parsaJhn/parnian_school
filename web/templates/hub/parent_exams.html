@@ -1,0 +1,9 @@
+{% extends "app_base.html" %}
+{% block content %}
+{% if children %}{% include "hub/_child_switch.html" %}{% endif %}
+<div class="page-head"><div><h1>📝 آزمون‌ها و تکالیف {{ child.first_name }}</h1></div></div>
+<div class="mosaic-head"><h3>📝 آزمون‌ها</h3></div>
+{% include "hub/_mosaic.html" with tiles=qtiles empty="آزمونی نیست." %}
+<div class="mosaic-head"><h3>📚 تکالیف</h3></div>
+{% include "hub/_mosaic.html" with tiles=htiles empty="تکلیفی نیست." %}
+{% endblock %}

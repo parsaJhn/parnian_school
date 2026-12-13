@@ -1,0 +1,17 @@
+{% load static %}<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ sub.template.title }} — {{ sub.number }}</title><link rel="stylesheet" href="{% static 'css/app.css' %}"></head>
+<body class="wf-print-body"><div class="wf-paper">
+<header class="wf-ph"><img src="{% static 'img/logo-header.png' %}" alt="" class="wf-plogo"><div><b>{{ site.school_name }}</b>{% if sub.branch %}<div>{{ sub.branch }}</div>{% endif %}</div>
+<div class="wf-pmeta">شماره: {{ sub.number|fa }}<br>تاریخ: {{ sub.created_at|jdate }}<br>وضعیت: {{ sub.get_status_display }}</div></header>
+<h1 class="wf-ptitle">{{ sub.template.title }}</h1>
+<table class="wf-ptable">
+{% if show_filler %}<tr><th>پرکننده</th><td>{{ sub.filled_by.display_name }}</td></tr>{% endif %}
+{% if sub.student %}<tr><th>دانش‌آموز</th><td>{{ sub.student.full_name }}{% if sub.student.school_class %} — {{ sub.student.school_class }}{% endif %}</td></tr>{% endif %}
+{% if sub.staff_user %}<tr><th>همکار</th><td>{{ sub.staff_user.display_name }}</td></tr>{% endif %}
+{% for r in rows %}<tr><th>{{ r.label }}</th><td>{% if r.file %}پیوست: {{ r.file.name }}{% else %}{{ r.value|default:"—"|linebreaksbr }}{% endif %}</td></tr>{% endfor %}
+</table>
+<div class="wf-psign">{% for s in steps %}<div><b>{% if s.decision == 'submitted' or s.decision == 'resubmitted' %}{% if show_filler %}{{ s.user.display_name }}{% else %}پرکننده{% endif %}{% else %}{{ s.user.display_name }}{% endif %}</b><span>{{ s.get_decision_display }} · {{ s.at|jdate }} {{ s.at|jtime }}</span><code>{{ s.signature }}</code></div>{% endfor %}</div>
+<p class="wf-pfoot">این سند به‌صورت الکترونیکی در سامانه‌ی {{ site.school_name }} ثبت و تأیید شده است. کدهای امضا با سامانه قابل بررسی است.</p>
+<button class="btn no-print" onclick="window.print()">🖨️ چاپ یا ذخیره به PDF</button>
+</div></body></html>

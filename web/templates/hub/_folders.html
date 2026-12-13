@@ -1,0 +1,28 @@
+<div class="fold-grid">{% for c in cats %}
+<button type="button" class="fold" data-fold="{{ c.key }}">
+  <span class="fold-icons">{% for t in c.tiles|slice:":4" %}<i style="--c1:{{ t.c1 }};--c2:{{ t.c2 }}">{{ t.emoji }}</i>{% endfor %}</span>
+  <span class="fold-title">{{ c.emoji }} {{ c.title }}</span>
+  <span class="fold-n">{{ c.tiles|length|fa }} مورد</span>
+  {% if c.badge %}<span class="dot">{{ c.badge|fa }}</span>{% endif %}
+</button>{% endfor %}</div>
+{% for c in cats %}<dialog class="fold-dlg" id="fold-{{ c.key }}">
+  <div class="dialog-head"><button type="button" class="icon-btn fold-back" hidden aria-label="بازگشت">›</button><h3 style="margin:0">{{ c.emoji }} {{ c.title }}</h3><button type="button" class="icon-btn" data-close aria-label="بستن">✕</button></div>
+  <div class="dialog-body">
+    <div class="app-grid fold-main">{% for t in c.tiles %}{% if t.kids %}<button type="button" class="app is-folder" data-sub="{{ c.key }}-{{ forloop.counter }}" style="--c1:{{ t.c1 }};--c2:{{ t.c2 }}">
+      <span class="app-icon"><span class="emoji">{{ t.emoji }}</span>{% if t.badge %}<span class="dot">{{ t.badge|fa }}</span>{% endif %}<span class="fold-mark">＋</span></span><span class="app-name">{{ t.title }}</span></button>
+    {% else %}<a class="app" href="{{ t.url }}" data-code="{{ t.code }}" style="--c1:{{ t.c1 }};--c2:{{ t.c2 }}"><span class="app-icon"><span class="emoji">{{ t.emoji }}</span>{% if t.badge %}<span class="dot">{{ t.badge|fa }}</span>{% endif %}</span><span class="app-name">{{ t.title }}</span></a>{% endif %}{% endfor %}</div>
+    {% for t in c.tiles %}{% if t.kids %}<div class="app-grid fold-subgrid" data-subgrid="{{ c.key }}-{{ forloop.counter }}" data-title="{{ t.emoji }} {{ t.title }}" hidden>{% for k in t.kids %}<a class="app" href="{{ k.url }}" style="--c1:{{ t.c1 }};--c2:{{ t.c2 }}"><span class="app-icon"><span class="emoji">{{ k.emoji }}</span></span><span class="app-name">{{ k.title }}</span></a>{% endfor %}</div>{% endif %}{% endfor %}
+  </div>
+</dialog>{% endfor %}
+<script>
+(function(){
+document.querySelectorAll("[data-fold]").forEach(b=>b.addEventListener("click",()=>{const d=document.getElementById("fold-"+b.dataset.fold);reset(d);d.showModal();}));
+function reset(d){d.querySelector(".fold-main").hidden=false;d.querySelectorAll(".fold-subgrid").forEach(g=>g.hidden=true);d.querySelector(".fold-back").hidden=true;
+  const h=d.querySelector("h3");if(h.dataset.t)h.textContent=h.dataset.t;}
+document.querySelectorAll(".fold-dlg").forEach(d=>{const h=d.querySelector("h3");h.dataset.t=h.textContent;
+  d.addEventListener("click",e=>{if(e.target===d){d.close();return;}
+    const s=e.target.closest("[data-sub]");if(s){const g=d.querySelector('[data-subgrid="'+s.dataset.sub+'"]');d.querySelector(".fold-main").hidden=true;g.hidden=false;
+      d.querySelector(".fold-back").hidden=false;h.textContent=g.dataset.title;return;}
+    if(e.target.closest(".fold-back"))reset(d);});});
+})();
+</script>

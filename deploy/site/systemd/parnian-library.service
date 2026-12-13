@@ -1,0 +1,18 @@
+[Unit]
+Description=Parnian library and lab: polite reminders for overdue loans (every hour)
+After=network-online.target
+
+[Service]
+User=parnian
+EnvironmentFile=/etc/parnian.env
+WorkingDirectory=@APP@/web
+ExecStart=@APP@/venv/bin/python manage.py library_reminders --loop 3600
+Restart=always
+RestartSec=60
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=@APP@/data
+
+[Install]
+WantedBy=multi-user.target

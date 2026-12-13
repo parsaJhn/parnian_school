@@ -1,0 +1,6 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>مشاوره</h1></div><a class="btn ghost" href="{% url 'academics:students' %}">دانش‌آموزان</a></div>
+<div class="card"><ul class="list">{% for c in cases %}<li><span class="chip {% if c.is_open %}blue{% else %}green{% endif %}">{% if c.is_open %}باز{% else %}بسته{% endif %}</span>
+<div style="flex:1"><a href="{% url 'academics:counseling_case' c.pk %}"><b>{{ c.student }}</b> — {{ c.title }}</a><div class="meta">{{ c.n|fa }} جلسه · {{ c.counselor.display_name }} · {{ c.created_at|jdate }}</div></div></li>{% empty %}<li class="empty">پرونده‌ای نیست.</li>{% endfor %}</ul></div>
+{% endblock %}

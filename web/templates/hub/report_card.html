@@ -1,0 +1,25 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}کارنامه — {{ s.full_name }}{% endblock %}
+{% block content %}
+{% if children %}{% include "hub/_child_switch.html" %}{% endif %}
+<div class="pill-tabs no-print">{% for code, label in tabs %}<a href="?t={{ code }}{% if child %}&child={{ child.pk }}{% endif %}" class="{% if code == tab %}on{% endif %}">{{ label }}</a>{% endfor %}</div>
+<div class="report-card card">
+<div class="rc-header"><img src="{% static 'img/logo-header.png' %}" alt="" class="rc-logo"><div><h2 style="margin:0">{{ card.title }}</h2>
+<div class="meta">سال تحصیلی ۱۴۰۵-۱۴۰۶ · {{ s.branch }}</div></div><span class="spacer"></span>
+<div class="rc-who"><b>{{ s.full_name }}</b><div class="meta">{{ s.grade }}{% if s.school_class %} · کلاس {{ s.school_class.name }}{% endif %}</div></div></div>
+{% if tab == 'comprehensive' %}
+<div class="table-wrap"><table class="rc-table"><thead><tr><th>درس</th>{% for code, label in card.heads %}<th>{{ label }}</th>{% endfor %}<th>میانگین</th></tr></thead><tbody>
+{% for r in card.comp %}<tr><td><b>{{ r.subject }}</b></td>{% for code, v in r.per.items %}<td>{% if v is not None %}{{ v|floatformat:"-2"|fa }}{% else %}<span class="muted">—</span>{% endif %}</td>{% endfor %}<td><b>{{ r.avg|floatformat:"-2"|default:"—"|fa }}</b></td></tr>
+{% empty %}<tr><td colspan="9" class="empty">هنوز نمره‌ای ثبت نشده.</td></tr>{% endfor %}</tbody></table></div>
+{% else %}
+<div class="table-wrap"><table class="rc-table"><thead><tr><th>درس</th><th>ارزشیابی‌ها</th><th>میانگین (از ۲۰)</th></tr></thead><tbody>
+{% for r in card.rows %}<tr><td><b>{{ r.subject }}</b></td><td>{% for i in r.items %}<span class="rc-item" title="{{ i.cat }} · {{ i.date|jdate }}">{{ i.title }}: {% if i.raw is not None %}<b>{{ i.raw|floatformat:"-2"|fa }}</b>/{{ i.max|floatformat:"-2"|fa }}{% endif %}{% if i.desc %} <b>{{ i.desc }}</b>{% endif %}</span>{% endfor %}</td>
+<td><b>{{ r.avg|floatformat:"-2"|default:"—"|fa }}</b></td></tr>
+{% empty %}<tr><td colspan="3" class="empty">در این کارنامه هنوز نمره‌ای ثبت نشده.</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}
+<div class="rc-foot"><div>معدل این کارنامه: <b class="kpi" style="font-size:22px">{{ card.avg|floatformat:"-2"|default:"—"|fa }}</b></div>
+<div class="rc-sign"><span>امضای آموزگار / دبیر</span><span>مهر و امضای مدیر</span></div></div>
+</div>
+<button class="btn block no-print" onclick="window.print()" style="margin-top:12px">🖨️ چاپ کارنامه</button>
+{% endblock %}

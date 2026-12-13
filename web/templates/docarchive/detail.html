@@ -1,0 +1,29 @@
+{% extends "app_base.html" %}
+{% block title %}{{ d.number }} · {{ d.title }}{% endblock %}
+{% block content %}
+<div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+  <h1 style="margin:0">{{ d.title }}</h1>
+  {% if can_edit %}<a class="btn ghost" href="{% url 'docarchive:edit' d.pk %}">ویرایش یا افزودن فایل</a>{% endif %}
+</div>
+<div class="card"><table class="kv">
+<tr><th>شماره‌ی بایگانی</th><td><b>{{ d.number|fa }}</b>{% if d.confidential %} <span class="chip orange">محرمانه</span>{% endif %}</td></tr>
+<tr><th>تاریخ مدرک</th><td>{{ d.doc_date|jdate:"long" }}</td></tr>
+<tr><th>دسته / نوع</th><td>{{ d.get_category_display }} · {{ d.get_doc_type_display }}</td></tr>
+{% if d.branch %}<tr><th>شعبه</th><td>{{ d.branch }}</td></tr>{% endif %}
+{% if d.student %}<tr><th>دانش‌آموز</th><td>{{ d.student.full_name }} · {{ d.student.grade }}{% if d.student.school_class %} {{ d.student.school_class.name }}{% endif %} · <a href="{% url 'docarchive:index' %}?student={{ d.student_id }}">همه‌ی مدارک او</a></td></tr>{% endif %}
+{% if d.staff %}<tr><th>همکار</th><td>{{ d.staff.user.display_name }}</td></tr>{% endif %}
+{% if d.ref_number %}<tr><th>شماره‌ی روی مدرک</th><td>{{ d.ref_number }}</td></tr>{% endif %}
+{% if d.party %}<tr><th>فرستنده / گیرنده</th><td>{{ d.party }}</td></tr>{% endif %}
+{% if d.keywords %}<tr><th>کلمه‌های کلیدی</th><td>{{ d.keywords }}</td></tr>{% endif %}
+{% if d.location %}<tr><th>محل نگهداری اصل</th><td>{{ d.location }}</td></tr>{% endif %}
+{% if d.note %}<tr><th>توضیح</th><td>{{ d.note|linebreaksbr }}</td></tr>{% endif %}
+<tr><th>ثبت</th><td>{{ d.created_by.display_name|default:"—" }} · {{ d.created_at|jdate }}</td></tr>
+</table></div>
+<h3>فایل‌ها ({{ d.files.all|length|fa }})</h3>
+<div class="arc-files">{% for f in d.files.all %}<div class="arc-file">
+  {% if f.is_image %}<a href="{% url 'docarchive:file' f.pk %}" target="_blank"><img src="{% url 'docarchive:file' f.pk %}" alt="" loading="lazy"></a>{% else %}<a class="arc-doc" href="{% url 'docarchive:file' f.pk %}" target="_blank">{% icon "file" 34 %}</a>{% endif %}
+  <div class="small"><a href="{% url 'docarchive:file' f.pk %}" target="_blank">{{ f.name|truncatechars:34 }}</a><div class="muted">{% widthratio f.size 1024 1 %} KB</div></div>
+  {% if can_edit and d.files.all|length > 1 %}<form method="post" action="{% url 'docarchive:file_delete' f.pk %}" onsubmit="return confirm('این فایل حذف شود؟')">{% csrf_token %}<button class="link-btn" style="color:var(--bad)">حذف فایل</button></form>{% endif %}
+</div>{% endfor %}</div>
+{% if can_edit %}<form method="post" action="{% url 'docarchive:delete' d.pk %}" onsubmit="return confirm('کل این مدرک و فایل‌هایش از بایگانی حذف شود؟')" style="margin-top:18px">{% csrf_token %}<button class="btn ghost sm" style="color:var(--bad)">حذف مدرک</button></form>{% endif %}
+{% endblock %}

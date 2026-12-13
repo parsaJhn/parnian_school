@@ -1,0 +1,4 @@
+{% if punch_today %}<div class="punch-strip">
+{% if punch_today.in %}<span>ورود: <b>{{ punch_today.in.at|jtime }}</b>{% if punch_today.in.status == 'pending' %} <span class="chip orange">منتظر تأیید</span>{% endif %}</span>{% else %}<span class="muted">امروز ورود ثبت نشده</span>{% endif %}
+{% if punch_today.out %}<span>خروج: <b>{{ punch_today.out.at|jtime }}</b>{% if punch_today.out.status == 'pending' %} <span class="chip orange">منتظر تأیید</span>{% endif %}</span>{% endif %}
+</div>{% endif %}

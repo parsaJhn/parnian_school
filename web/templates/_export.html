@@ -1,0 +1,1 @@
+<a class="btn ghost sm export-btn" href="?{% for k, vs in request.GET.lists %}{% if k != 'export' %}{% for v in vs %}{{ k|urlencode }}={{ v|urlencode }}&amp;{% endfor %}{% endif %}{% endfor %}export=xlsx" title="خروجی اکسل">{% icon "report" 16 %} خروجی اکسل</a>

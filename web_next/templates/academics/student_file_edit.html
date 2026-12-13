@@ -1,0 +1,7 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>🗂️ پرونده‌ی {{ s.full_name }}</h1><p class="sub">عکس، پزشکی، تماس اضطراری و سرویس</p></div></div>
+<form method="post" enctype="multipart/form-data" class="card">{% csrf_token %}{% include "_form.html" %}
+<p class="tiny muted">اطلاعات پزشکی فقط برای مدیر، معاون، مربی بهداشت و معلمان همین کلاس نمایش داده می‌شود.</p>
+<button class="btn block">ذخیره</button></form>
+{% endblock %}

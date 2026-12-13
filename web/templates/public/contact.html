@@ -1,0 +1,6 @@
+{% extends "public/public_base.html" %}
+{% block content %}
+<div class="auth"><div class="card"><h2>ارتباط با ما</h2>
+<ul class="list">{% for l in contact_links %}<li><a href="{{ l.url }}" target="_blank" rel="noopener" class="row">{% icon "link" 18 %} {{ l.title }}</a></li>{% empty %}<li class="muted">هنوز راه ارتباطی ثبت نشده است.</li>{% endfor %}
+{% if site.phone %}<li class="row">{% icon "phone" 18 %} {{ site.phone }}</li>{% endif %}</ul></div></div>
+{% endblock %}

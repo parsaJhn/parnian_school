@@ -1,0 +1,11 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>{{ t.title }}</h1><p class="sub">از {{ t.assigned_by.display_name }} برای {{ t.assignee.display_name }}{% if t.due_date %} · مهلت {{ t.due_date|jdate }}{% endif %}</p></div>
+<a class="btn ghost" href="{% url 'core:tasks' %}">بازگشت</a></div>
+<div class="grid g2">
+<div class="card"><h3>شرح</h3><p>{{ t.description|default:"—"|linebreaksbr }}</p>
+<form method="post" class="row">{% csrf_token %}<b>وضعیت:</b>{% for v, l in statuses %}<button name="status" value="{{ v }}" class="btn sm {% if t.status == v %}{% else %}ghost{% endif %}">{{ l }}</button>{% endfor %}</form></div>
+<div class="card"><h3>گفتگو</h3><ul class="list">{% for c in t.comments.all %}<li><div><b>{{ c.author.display_name }}</b> <span class="meta">{{ c.created_at|jdate }} {{ c.created_at|jtime }}</span><div>{{ c.body|linebreaksbr }}</div></div></li>{% empty %}<li class="muted">هنوز پیامی نیست.</li>{% endfor %}</ul>
+<form method="post">{% csrf_token %}<textarea name="comment" rows="2" placeholder="پیام یا گزارش پیشرفت…"></textarea><button class="btn sm" style="margin-top:8px">ارسال</button></form></div>
+</div>
+{% endblock %}

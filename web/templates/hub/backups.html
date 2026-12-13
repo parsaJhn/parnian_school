@@ -1,0 +1,22 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>🛡️ پشتیبان‌گیری و امنیت</h1></div>
+<form method="post">{% csrf_token %}<button class="btn">💾 پشتیبان‌گیری الان</button></form></div>
+{% if warn %}<div class="card warn-card"><b>نیاز به توجه:</b><ul style="margin:6px 0 0">{% for w in warn %}<li>{{ w }}</li>{% endfor %}</ul></div>
+{% else %}<div class="card" style="border-inline-start:4px solid var(--ok)"><b>✅ همه‌چیز سالم است</b></div>{% endif %}
+<div class="grid g4">
+<div class="card"><div class="kpi" style="font-size:18px">{% if st.db.time %}{{ st.db.time|slice:"11:16"|fa }}{% else %}—{% endif %}</div><div class="kpi-label">آخرین پشتیبان اطلاعات {% if st.db.time %}({{ st.db.time|slice:":10"|fa }}){% endif %}</div></div>
+<div class="card"><div class="kpi">{{ counts.hourly|fa }} / {{ counts.daily|fa }} / {{ counts.monthly|fa }}</div><div class="kpi-label">نسخه‌ی ساعتی / روزانه / ماهانه</div></div>
+<div class="card"><div class="kpi">{% widthratio disk.media 1048576 1 as mb %}{{ mb|fa }} MB</div><div class="kpi-label">حجم فایل‌ها و عکس‌ها</div></div>
+<div class="card"><div class="kpi" style="color:{% if disk.pct >= 80 %}var(--bad){% else %}var(--ok){% endif %}">{{ disk.pct|fa }}٪</div><div class="kpi-label">پر بودن دیسک سرور</div></div></div>
+<div class="card"><h3>کجا نگهداری می‌شود؟</h3><ul class="list">
+<li><span>{% if key_ok %}✅{% else %}❌{% endif %}</span><b style="flex:1">رمزنگاری</b><span class="meta">{% if key_ok %}کلید عمومی روی سرور؛ کلید خصوصی بیرون از سرور{% else %}ساخته نشده{% endif %}</span></li>
+<li><span>✅</span><b style="flex:1">روی همین سرور</b><span class="meta">۴۸ ساعتی، ۳۵ روزانه، ۱۳ ماهانه</span></li>
+<li><span>{% if mirror %}✅{% else %}⚠️{% endif %}</span><b style="flex:1">دیسک دوم</b><span class="meta">{{ mirror|default:"تنظیم نشده" }}</span></li>
+<li><span>{% if remote %}✅{% else %}⚠️{% endif %}</span><b style="flex:1">فضای ابری بیرون از سرور</b><span class="meta" dir="ltr">{{ remote|default:"تنظیم نشده" }}</span></li>
+<li><span>{% if st.media.time %}✅{% else %}⚠️{% endif %}</span><b style="flex:1">فایل‌ها و عکس‌ها</b><span class="meta">{% if st.media.time %}{{ st.media.total|default:0|fa }} فایل · آخرین: {{ st.media.time|slice:":16"|fa }}{% else %}هنوز انجام نشده{% endif %}</span></li>
+<li><span>{% if st.verify.ok %}✅{% else %}⚠️{% endif %}</span><b style="flex:1">آزمایش بازگردانی</b><span class="meta">{% if st.verify.time %}{{ st.verify.time|slice:":10"|fa }} — {% if st.verify.ok %}سالم{% else %}مشکل{% endif %}{% else %}هنوز انجام نشده (ماهانه){% endif %}</span></li>
+</ul></div>
+<div class="card"><h3>آخرین نسخه‌ها</h3><ul class="list">{% for f in recent %}<li><span class="chip">{% if f.kind == 'hourly' %}ساعتی{% elif f.kind == 'daily' %}روزانه{% else %}ماهانه{% endif %}</span><span dir="ltr" class="mono small" style="flex:1">{{ f.name }}</span><span class="meta">{{ f.kb|fa }} KB</span></li>{% empty %}<li class="empty">هنوز پشتیبانی نیست.</li>{% endfor %}</ul>
+<p class="tiny muted">بازگردانی فقط توسط پشتیبان فنی و با کلید خصوصی انجام می‌شود (از روی سایت ممکن نیست، تا اگر حسابی هک شد نتوان اطلاعات را بازنویسی کرد).</p></div>
+{% endblock %}

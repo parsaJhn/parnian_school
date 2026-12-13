@@ -1,0 +1,12 @@
+<script>
+(function(){const els=[...document.querySelectorAll(".cdown")];if(!els.length)return;
+const FA=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);const P=n=>FA(String(n).padStart(2,"0"));
+function tick(){const now=Date.now();els.forEach(el=>{const s=new Date(el.dataset.start).getTime(),e=s+(+el.dataset.min||45)*60000;
+const pill=el.classList.contains("mt-pill");
+if(now>=e){el.innerHTML=pill?"پایان یافت":'<span class="chip">پایان یافت</span>';el.classList.remove("live");return;}
+if(now>=s){el.innerHTML=pill?"● در حال برگزاری":'<span class="chip green">● در حال برگزاری</span>';el.classList.add("live");return;}
+let t=Math.floor((s-now)/1000);const d=Math.floor(t/86400);t%=86400;const h=Math.floor(t/3600);t%=3600;const m=Math.floor(t/60),sec=t%60;
+if(pill){el.textContent="⏳ "+(d?FA(d)+" روز و ":"")+P(h)+":"+P(m)+":"+P(sec)+" تا شروع";return;}
+el.innerHTML='<span class="cd-label">زمان باقی‌مانده تا شروع:</span> <b class="cd-time">'+(d?FA(d)+' روز و ':'')+P(h)+':'+P(m)+':'+P(sec)+'</b>';});}
+tick();setInterval(tick,1000);})();
+</script>

@@ -1,0 +1,33 @@
+{% extends "finance/_base.html" %}
+{% block title %}سند دستی{% endblock %}
+{% block finance %}
+<div class="page-head"><div><h1>سند دستی</h1><p class="sub">برای موارد خاص (افتتاحیه، اصلاحی، انتقال بین بانک‌ها، درآمدهای دیگر). جمع بدهکار و بستانکار باید برابر باشد.</p></div><a class="btn ghost" href="{% url 'finance:vouchers' %}">انصراف</a></div>
+{% if error %}<ul class="errorlist"><li>{{ error }}</li></ul>{% endif %}
+<form method="post" id="vform">{% csrf_token %}
+<div class="card"><div class="grid g3"><div class="field"><label>تاریخ</label><input name="date" value="{{ date }}" data-jdate></div>
+<div class="field" style="grid-column:span 2"><label>شرح سند</label><input name="description" value="{{ description }}" required></div>
+{% if branches|length > 1 %}<div class="field"><label>شعبه</label><select name="branch"><option value="">—</option>{% for b in branches %}<option value="{{ b.pk }}">{{ b }}</option>{% endfor %}</select></div>{% endif %}</div></div>
+<div class="card table-wrap"><table><thead><tr><th>حساب</th><th>طرف حساب / صندوق</th><th>شرح ردیف</th><th>بدهکار</th><th>بستانکار</th><th></th></tr></thead><tbody id="vlines">
+{% for r in rows %}<tr><td><select name="l-{{ forloop.counter0 }}-account" style="min-width:220px"><option value="">انتخاب حساب…</option>{% for a in accounts %}<option value="{{ a.pk }}" {% if r.account.pk == a.pk %}selected{% endif %}>{{ a.code }} · {{ a.name }}</option>{% endfor %}</select></td>
+<td><select name="l-{{ forloop.counter0 }}-party"><option value="">طرف حساب —</option>{% for p in parties %}<option value="{{ p.pk }}" {% if r.party.pk == p.pk %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>
+<select name="l-{{ forloop.counter0 }}-money"><option value="">صندوق/بانک —</option>{% for m in moneys %}<option value="{{ m.pk }}" {% if r.money_account.pk == m.pk %}selected{% endif %}>{{ m }}</option>{% endfor %}</select></td>
+<td><input name="l-{{ forloop.counter0 }}-desc" value="{{ r.description|default:'' }}"></td>
+<td><input name="l-{{ forloop.counter0 }}-debit" value="{{ r.debit|default:'' }}" data-money inputmode="numeric" class="vd"></td>
+<td><input name="l-{{ forloop.counter0 }}-credit" value="{{ r.credit|default:'' }}" data-money inputmode="numeric" class="vc"></td>
+<td><button type="button" class="icon-btn" data-delrow>{% icon "x" 14 %}</button></td></tr>{% endfor %}</tbody>
+<tfoot><tr><th colspan="3"><button type="button" class="btn sm ghost" id="addrow">{% icon "plus" 14 %} ردیف</button></th><th id="sd">۰</th><th id="sc">۰</th><th></th></tr></tfoot></table>
+<p class="small" id="balmsg"></p></div>
+<button class="btn" style="margin-top:12px">ثبت سند</button></form>
+{% endblock %}
+{% block scripts %}<script>
+(function(){const body=document.getElementById("vlines");let n=body.children.length+100;
+const N=v=>parseInt(String(v||"").replace(/[^\d۰-۹]/g,"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d))||"0",10);
+const F=v=>Parnian.FA(v.toLocaleString("en-US")).replace(/,/g,"٬");
+function sum(){let d=0,c=0;body.querySelectorAll(".vd").forEach(i=>d+=N(i.value));body.querySelectorAll(".vc").forEach(i=>c+=N(i.value));
+document.getElementById("sd").textContent=F(d);document.getElementById("sc").textContent=F(c);
+const m=document.getElementById("balmsg");m.textContent=d===c?(d?"✓ سند تراز است":""):"⚠️ اختلاف: "+F(Math.abs(d-c));m.style.color=d===c?"var(--ok)":"var(--bad)";}
+document.getElementById("addrow").onclick=()=>{const tr=body.lastElementChild.cloneNode(true);const k=n++;
+tr.querySelectorAll("[name]").forEach(el=>{el.name=el.name.replace(/^l-\d+-/,"l-"+k+"-");if(el.tagName==="INPUT")el.value="";else el.selectedIndex=0;});body.appendChild(tr);};
+body.addEventListener("click",e=>{if(e.target.closest("[data-delrow]")&&body.children.length>2){e.target.closest("tr").remove();sum();}});
+body.addEventListener("input",sum);sum();})();
+</script>{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>🎁 کتاب‌های اهدایی</h1></div></div>
+<ul class="list card">{% for d in items %}<li class="lib-row">
+<div style="flex:1;min-width:180px"><b>{{ d.title }}</b>{% if d.count > 1 %} <span class="chip">{{ d.count|fa }} جلد</span>{% endif %}
+<div class="meta">{{ d.user.display_name }} · {{ d.created_at|jdate }}{% if d.author %} · {{ d.author }}{% endif %}</div>{% if d.note %}<div class="small">💬 {{ d.note }}</div>{% endif %}{% if d.reply %}<div class="small muted">پاسخ: {{ d.reply }}</div>{% endif %}</div>
+{% if d.status == 'pending' %}<form method="post" class="row lib-act">{% csrf_token %}<input type="hidden" name="d" value="{{ d.pk }}">
+<button class="btn sm ok" name="act" value="received">📥 دریافت شد؛ افزودن به کتابخانه</button>
+<input name="reply" placeholder="پیام تشکر / دلیل" style="width:160px"><button class="btn sm ghost" name="act" value="decline">نمی‌پذیریم</button></form>
+{% elif d.item %}<a class="chip green" href="{% url ns|add:':item' d.item.pk %}">✓ در کتابخانه</a>{% else %}<span class="chip">{{ d.get_status_display }}</span>{% endif %}
+</li>{% empty %}<li class="empty">کتاب اهدایی‌ای ثبت نشده.</li>{% endfor %}</ul>
+{% endblock %}

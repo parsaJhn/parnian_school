@@ -1,0 +1,15 @@
+{% extends "app_base.html" %}
+{% block title %}رسید {{ p.receipt_no|default:"" }}{% endblock %}
+{% block content %}
+<div class="row no-print" style="margin-bottom:12px"><button class="btn" onclick="window.print()">چاپ رسید</button><a class="btn ghost" href="{% url 'finance:student' p.student_id %}">حساب دانش‌آموز</a><a class="btn ghost" href="{% url 'finance:receipts' %}">دریافت‌ها</a></div>
+<div class="card receipt">
+<div class="row"><div><h2 style="margin:0">{{ site.school_name }}</h2><div class="muted small">{{ p.student.branch }}</div></div><span class="spacer"></span>
+<div style="text-align:end"><b>{% if p.method == 'opening' %}مانده‌ی منتقل‌شده از سامانه‌ی قبلی{% else %}رسید دریافت{% endif %}</b><div class="small">شماره: {{ p.receipt_no|default:"—"|fa }}</div><div class="small">تاریخ: {{ p.date|jdate:"long" }}</div></div></div>
+<hr>
+<p>مبلغ <b>{{ p.amount|money }} ریال</b> بابت شهریه/بدهی دانش‌آموز <b>{{ p.student.full_name }}</b> ({{ p.student.grade }}{% if p.student.school_class %} — {{ p.student.school_class.name }}{% endif %}) به روش <b>{{ p.get_method_display }}</b>{% if p.money_account %} به {{ p.money_account }}{% endif %} دریافت شد.</p>
+{% if p.reference %}<p class="small">شماره پیگیری / چک: {{ p.reference|fa }}{% if p.cheque_due %} · سررسید {{ p.cheque_due|jdate }}{% endif %}</p>{% endif %}
+{% if p.note %}<p class="small">توضیح: {{ p.note }}</p>{% endif %}
+<p class="small">مانده‌ی حساب پس از این دریافت: <b>{{ bal.balance|money }} ریال</b></p>
+<div class="row" style="margin-top:40px"><span class="small">ثبت‌کننده: {{ p.recorded_by.display_name|default:"" }}</span><span class="spacer"></span><span class="small">مهر و امضا</span></div>
+</div>
+{% endblock %}

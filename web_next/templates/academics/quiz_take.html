@@ -1,0 +1,28 @@
+{% extends "app_base.html" %}
+{% block title %}{{ quiz.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ quiz.title }}</h1><p class="sub">وقت باقی‌مانده:</p></div><div class="countdown" data-at="{{ deadline.isoformat }}"></div></div>
+<form method="post" id="quiz" {% if quiz.kind == 'essay' %}enctype="multipart/form-data"{% endif %}>{% csrf_token %}
+{% for q in questions %}<div class="card q-take"><b>{{ forloop.counter|fa }}. {{ q.text|linebreaksbr }}</b>{% if quiz.kind == 'essay' %} <span class="chip">{{ q.points|floatformat:"-2"|fa }} نمره</span>{% endif %}
+{% if q.image %}<div class="attach"><img src="{{ q.image.url }}" alt=""></div>{% endif %}
+{% if quiz.kind == 'essay' %}<textarea name="t{{ q.pk }}" rows="4" placeholder="جوابت را این‌جا بنویس" style="margin-top:10px" data-answer></textarea>
+{% if quiz.allow_files %}<label class="small muted" style="display:block;margin-top:8px">یا عکس جواب: <input type="file" name="i{{ q.pk }}" accept="image/*" capture="environment" data-answer></label>{% endif %}
+{% else %}{% for c in q.choices.all %}<label class="opt"><input type="radio" name="q{{ q.pk }}" value="{{ c.pk }}" data-answer> {{ c.text }}</label>{% endfor %}{% endif %}</div>{% endfor %}
+<button class="btn block ok" style="margin-top:14px">تحویل آزمون</button></form>
+{% endblock %}
+{% block scripts %}<script>
+(function(){const f=document.getElementById("quiz");let auto=false;
+f.addEventListener("submit",e=>{if(auto)return;
+  const blank=Array.from(f.querySelectorAll(".q-take")).filter(c=>!Array.from(c.querySelectorAll("[data-answer]")).some(i=>i.type==="radio"?i.checked:(i.type==="file"?i.files.length:i.value.trim()))).length;
+  const msg=blank?("به "+Parnian.FA(blank)+" سؤال جواب نداده‌ای. باز هم تحویل بدهی؟"):"آزمون تحویل داده شود؟";
+  if(!confirm(msg))e.preventDefault();});
+// answers are kept in this browser while typing (a refresh or a dropped connection loses nothing)
+const KEY="quiz-draft-{{ quiz.pk }}-{{ request.user.pk }}";let d={};try{d=JSON.parse(localStorage.getItem(KEY)||"{}");}catch(e){}
+f.querySelectorAll("[data-answer]").forEach(i=>{if(i.type==="file")return;const v=d[i.name];if(v===undefined)return;
+  if(i.type==="radio"){i.checked=(i.value===v);}else{i.value=v;}});
+f.addEventListener("input",e=>{const i=e.target;if(!i.name||i.type==="file")return;if(i.type==="radio"&&!i.checked)return;
+  d[i.name]=i.value;try{localStorage.setItem(KEY,JSON.stringify(d));}catch(_){}});
+// time is up: hand in at once (no blocking pop-up, so nothing is lost if the student is away)
+setTimeout(()=>{auto=true;const b=document.createElement("div");b.className="flash-inline";b.textContent="⏰ وقت تمام شد؛ آزمون تحویل داده می‌شود…";
+  f.prepend(b);f.submit();},Math.max(0,new Date("{{ deadline.isoformat }}")-new Date()));})();
+</script>{% endblock %}

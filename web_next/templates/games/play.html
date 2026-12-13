@@ -1,0 +1,7 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block content %}
+<div class="page-head"><div><h1>{{ g.title }}</h1><p class="sub">{{ g.description }}{% if best %} · بهترین امتیاز تو: {{ best|fa }}{% endif %}{% if challenge %} · <span class="chip orange">چالش: {{ challenge.title }}</span>{% endif %}</p></div><a class="btn ghost" href="{% url 'games:index' %}">بازگشت</a></div>
+<div id="game-result" class="flash" hidden data-url="{% url 'games:submit_score' g.slug %}"><li class="success">امتیاز تو: <b id="game-score"></b> — ثبت شد! 🎉</li></div>
+<div class="card" style="padding:0;overflow:hidden"><iframe src="{% static 'games/' %}{{ g.slug }}/index.html" title="{{ g.title }}" style="width:100%;height:min(640px,80vh);border:0;display:block" sandbox="allow-scripts allow-same-origin"></iframe></div>
+{% endblock %}

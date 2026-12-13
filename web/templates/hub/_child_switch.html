@@ -1,0 +1,2 @@
+<div class="child-switch">{% for c in children %}
+<a class="chip {% if c.pk == child.pk %}blue{% endif %}" href="?child={{ c.pk }}">{{ c.first_name }}</a>{% endfor %}</div>

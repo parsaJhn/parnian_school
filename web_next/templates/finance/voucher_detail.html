@@ -1,0 +1,10 @@
+{% extends "finance/_base.html" %}
+{% block title %}سند {{ v.number }}{% endblock %}
+{% block finance %}
+<div class="page-head"><div><h1>سند شماره {{ v.number|fa }}</h1><p class="sub">{{ v.date|jdate:"long" }} · سال مالی {{ v.fiscal_year }} · {{ v.get_source_display }}{% if v.branch %} · {{ v.branch }}{% endif %} · {{ v.created_by.display_name|default:"" }}</p></div>
+<div class="row"><button class="btn ghost" onclick="window.print()">چاپ</button>{% if v.source == 'manual' and 'finance.edit' in perms %}<form method="post" onsubmit="return confirm('سند حذف شود؟')">{% csrf_token %}<button class="btn ghost" name="delete" value="1" style="color:var(--bad)">حذف سند</button></form>{% endif %}<a class="btn ghost" href="{% url 'finance:vouchers' %}">بازگشت</a></div></div>
+<div class="card"><p><b>شرح:</b> {{ v.description }}</p>
+<div class="table-wrap"><table><thead><tr><th>کد</th><th>حساب</th><th>تفصیلی</th><th>شرح</th><th>بدهکار</th><th>بستانکار</th></tr></thead><tbody>
+{% for l in lines %}<tr><td>{{ l.account.code|fa }}</td><td>{{ l.account.name }}</td><td class="small">{{ l.detail }}</td><td class="small">{{ l.description }}</td><td>{{ l.debit|cell }}</td><td>{{ l.credit|cell }}</td></tr>{% endfor %}</tbody>
+<tfoot><tr><th colspan="4">جمع</th><th>{{ d|money }}</th><th>{{ c|money }}</th></tr></tfoot></table></div></div>
+{% endblock %}

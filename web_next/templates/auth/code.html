@@ -1,0 +1,10 @@
+{% extends "public/public_base.html" %}
+{% block title %}کد تأیید{% endblock %}
+{% block content %}
+<div class="auth"><form method="post" class="card" novalidate>{% csrf_token %}
+  <h2>کد تأیید</h2>
+  <p class="muted small">کد ۵ رقمی به شماره‌ی <b dir="ltr">{{ mobile }}</b> پیامک شد. این کد ۲ دقیقه اعتبار دارد.</p>
+  {% include "_form.html" with one_col=1 %}
+  <button class="btn block">تأیید</button>
+</form></div>
+{% endblock %}

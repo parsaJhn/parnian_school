@@ -1,0 +1,8 @@
+{% extends "app_base.html" %}
+{% block title %}آزمون‌های من{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>📝 آزمون‌های من</h1></div></div>
+{% include "hub/_mosaic.html" with tiles=active empty="آزمون تازه‌ای نداری 🌈" %}
+{% if past %}<div class="mosaic-head"><h3>آزمون‌های قبلی</h3></div>{% include "hub/_mosaic.html" with tiles=past %}{% endif %}
+{% endblock %}
+{% block scripts %}{% include "hub/_cdown.html" %}{% endblock %}

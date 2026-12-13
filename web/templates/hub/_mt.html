@@ -1,0 +1,5 @@
+<div class="mt-top"><span class="mt-emoji">{{ t.emoji }}</span>{% if t.label %}<span class="mt-label">{{ t.label }}</span>{% endif %}{% if t.done %}<span class="mt-check">✓</span>{% elif t.count %}<span class="mt-count">{{ t.count|fa }}</span>{% elif t.dot %}<span class="mt-dot"></span>{% endif %}</div>
+<div class="mt-title">{{ t.title }}</div>
+{% if t.sub %}<div class="mt-sub">{{ t.sub }}</div>{% endif %}
+{% if t.progress is not None %}<div class="mt-bar"><span style="width:{{ t.progress }}%"></span></div>{% endif %}
+<div class="mt-foot">{% if t.countdown %}<span class="mt-pill cdown" data-start="{{ t.countdown.start }}" data-min="{{ t.countdown.minutes }}"></span>{% elif t.foot %}<span class="mt-pill {{ t.state }}">{{ t.foot }}</span>{% endif %}{% if t.extra %}<span class="mt-extra">{{ t.extra }}</span>{% endif %}</div>

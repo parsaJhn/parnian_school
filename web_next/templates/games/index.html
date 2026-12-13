@@ -1,0 +1,11 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>بازی و چالش</h1></div>{% if form %}<button class="btn" data-open="dlg-ch">{% icon "trophy" 18 %} چالش جدید</button>{% endif %}</div>
+{% if challenges %}<h2>چالش‌های فعال</h2><div class="grid g3">{% for c in challenges %}<div class="card" style="background:linear-gradient(135deg,#ff9f0a,#ff375f);color:#fff">
+<div class="row">{% icon "trophy" 28 %}<h3 style="margin:0">{{ c.title }}</h3></div><p class="small">بازی: {{ c.game.title }} · تا {{ c.ends_on|jdate }}{% if c.prize %}<br>جایزه: {{ c.prize }}{% endif %}</p>
+<div class="row"><a class="btn sm" style="background:#fff;color:#ff375f" href="{% url 'games:play' c.game.slug %}">شرکت در چالش</a><a class="btn sm" style="background:rgba(255,255,255,.25)" href="{% url 'games:leaderboard' c.pk %}">جدول امتیاز</a></div></div>{% endfor %}</div>{% endif %}
+<h2 style="margin-top:20px">بازی‌ها</h2>
+<div class="tiles">{% for g in games %}<a class="tile" href="{% url 'games:play' g.slug %}"><span class="tile-icon" style="--c1:{{ g.color }};--c2:#ff375f">{% icon "game" 36 %}</span><span class="tile-name">{{ g.title }}<br><span class="muted tiny">{{ g.subject }}</span></span></a>{% endfor %}</div>
+{% if past %}<div class="card" style="margin-top:20px"><h3>چالش‌های گذشته</h3><ul class="list">{% for c in past %}<li>{{ c.title }}<span class="spacer"></span><a href="{% url 'games:leaderboard' c.pk %}">برندگان</a></li>{% endfor %}</ul></div>{% endif %}
+{% if form %}<dialog id="dlg-ch"><form method="post" novalidate>{% csrf_token %}<div class="dialog-head"><h3 style="margin:0">چالش جدید</h3><button type="button" class="icon-btn" data-close>{% icon "x" 20 %}</button></div><div class="dialog-body">{% include "_form.html" with one_col=1 %}<button class="btn block">ساخت چالش</button></div></form></dialog>{% endif %}
+{% endblock %}

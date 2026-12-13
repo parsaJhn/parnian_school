@@ -1,0 +1,17 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>🪑 اموال و تجهیزات</h1><p class="sub">{{ stats.n|default:0|fa }} قلم{% if stats.broken %} · <span class="chip red">{{ stats.broken|fa }} ناسالم/در تعمیر</span>{% endif %}{% if stats.rev %} · <a class="chip orange" href="?rev=1">{{ stats.rev|fa }} نیاز به بازبینی</a>{% endif %}</p></div>
+<div class="row" style="gap:6px;flex-wrap:wrap"><a class="btn sm" href="{% url 'assets:new' %}{% if f.r %}?room={{ f.r }}{% endif %}">➕ وسیله</a><a class="btn sm ghost" href="{% url 'assets:rooms' %}">🚪 محل‌ها</a>
+<a class="btn sm ghost" href="{% url 'assets:import' %}">⬆️ ورود از اکسل</a><a class="btn sm ghost" href="?{{ request.GET.urlencode }}&export=xlsx">⬇️ اکسل</a></div></div>
+<form method="get" class="card lib-filter"><input name="q" value="{{ f.q }}" placeholder="جست‌وجو: نام وسیله، شماره‌ی اموال، محل…">
+{% if branches|length > 1 %}<select name="b"><option value="">همه‌ی شعبه‌ها</option>{% for b in branches %}<option value="{{ b.pk }}" {% if f.b == b.pk|stringformat:'d' %}selected{% endif %}>{{ b.name }}</option>{% endfor %}</select>{% endif %}
+<select name="r"><option value="">همه‌ی محل‌ها</option>{% for r in rooms %}<option value="{{ r.pk }}" {% if f.r == r.pk|stringformat:'d' %}selected{% endif %}>{{ r.name }}{% if branches|length > 1 %} · {{ r.branch }}{% endif %}</option>{% endfor %}</select>
+<select name="c"><option value="">همه‌ی وضعیت‌ها</option>{% for v, l in conditions %}<option value="{{ v }}" {% if f.c == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+<button class="btn">نمایش</button></form>
+{% for room, items in groups %}<div class="card"><div class="card-head"><h3 style="margin:0">🚪 {{ room.name }} <span class="meta">{{ room.get_kind_display }}{% if branches|length > 1 %} · {{ room.branch }}{% endif %}</span></h3><a class="small" href="{% url 'assets:new' %}?room={{ room.pk }}">＋ افزودن</a></div>
+<div class="table-wrap"><table><thead><tr><th>شماره‌ی اموال</th><th>وسیله</th><th>تعداد</th><th>وضعیت</th><th>توضیحات</th><th></th></tr></thead><tbody>
+{% for a in items %}<tr{% if a.needs_review %} class="as-review"{% endif %}><td>{{ a.tag|fa }}</td><td><b>{{ a.name }}</b></td><td>{{ a.qty|fa }}</td>
+<td><span class="chip {% if a.condition == 'good' %}green{% elif a.condition == 'gone' %}{% else %}red{% endif %}">{{ a.get_condition_display }}</span></td>
+<td class="small">{{ a.note }}{% if a.needs_review %} <span class="chip orange">بازبینی</span>{% endif %}</td><td><a class="btn sm ghost" href="{% url 'assets:edit' a.pk %}">ویرایش</a></td></tr>{% endfor %}
+</tbody></table></div></div>{% empty %}<div class="card empty">چیزی ثبت نشده. از «➕ وسیله» یا «ورود از اکسل» شروع کنید.</div>{% endfor %}
+{% endblock %}

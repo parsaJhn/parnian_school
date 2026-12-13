@@ -1,0 +1,24 @@
+{% extends "hub/counsel_base.html" %}
+{% block panel %}
+<div class="cp-title"><h2>ارجاع‌ها</h2>
+<div class="seg"><a href="?st=new" class="{% if st == 'new' %}on{% endif %}">در انتظار ({{ n_new_refs|fa }})</a><a href="?st=done" class="{% if st == 'done' %}on{% endif %}">رسیدگی‌شده ({{ n_done|fa }})</a><a href="?st=all" class="{% if st == 'all' %}on{% endif %}">همه</a></div></div>
+<p class="muted small" style="margin:-4px 0 12px">معلم‌ها و مدیران دانش‌آموز را به شما ارجاع می‌دهند. با «شروع پرونده» پرونده‌ی دانش‌آموز باز می‌شود و ارجاع‌دهنده خبردار می‌شود (فقط وضعیت را می‌بیند، نه یادداشت‌های شما را).</p>
+{% for r in rows %}{% with t=r.t %}
+{% if t.status in "open,doing,later" %}
+<div class="cp-ref{% if t.priority == 'urgent' %} urgent{% endif %}{% if t.status == 'open' %} unseen{% endif %}">
+<div class="cp-ref-top"><a href="{% url 'hub:counsel_student' t.student_id %}"><b>{{ t.student.full_name }}</b></a><span class="meta">{{ t.student.grade }}{% if t.student.school_class %} · {{ t.student.school_class.name }}{% endif %}</span>
+{% if t.priority == 'urgent' %}<span class="chip red">فوری</span>{% endif %}{% if t.status == 'open' %}<span class="chip orange">جدید</span>{% else %}<span class="chip blue">دیده شده</span>{% endif %}{% if r.has_case %}<span class="chip green">پرونده‌ی باز دارد</span>{% endif %}
+<span class="meta cp-ref-from">از {{ t.assigned_by.display_name }} · {{ t.created_at|jdate }} {{ t.created_at|jtime }}</span></div>
+<div class="cp-ref-body">{{ t.description|default:"(بدون توضیح)"|linebreaksbr }}</div>
+<div class="cp-ref-act"><form method="post" action="{% url 'hub:counsel_student' t.student_id %}">{% csrf_token %}<input type="hidden" name="what" value="start"><input type="hidden" name="ref" value="{{ t.pk }}"><input type="hidden" name="priority" value="{% if t.priority == 'urgent' %}urgent{% else %}watch{% endif %}">
+<button class="btn sm">{% icon "plus" 15 %} {% if r.has_case %}ادامه در پرونده‌ی باز{% else %}شروع پرونده{% endif %}</button></form>
+<a class="btn sm ghost" href="{% url 'hub:counsel_student' t.student_id %}?book=1#book">تنظیم وقت جلسه</a>
+<details class="cf-inline"><summary class="btn sm ghost">بستن بدون پرونده</summary>
+<form method="post" action="{% url 'hub:counsel_student' t.student_id %}" class="row" style="margin-top:8px">{% csrf_token %}<input type="hidden" name="what" value="ref_close"><input type="hidden" name="ref" value="{{ t.pk }}"><input type="hidden" name="next" value="{{ here }}">
+<input name="reason" placeholder="توضیح کوتاه برای ارجاع‌دهنده (اختیاری)" maxlength="200" style="flex:1;min-width:220px"><button class="btn sm ghost">بستن و خبر دادن</button></form></details></div></div>
+{% else %}
+<a class="cp-line" href="{% url 'hub:counsel_student' t.student_id %}"><span class="cp-date">{{ t.created_at|jdate }}</span><b>{{ t.student.full_name }}</b><span class="meta">از {{ t.assigned_by.display_name }}</span>
+<span class="cp-snip">{{ t.description|truncatechars:70 }}</span><span class="chip green">{{ r.outcome|default:t.get_status_display|truncatechars:40 }}</span></a>
+{% endif %}{% endwith %}
+{% empty %}<div class="card cp-empty big">{% if st == "new" %}ارجاع در انتظاری ندارید. 👌{% else %}موردی نیست.{% endif %}</div>{% endfor %}
+{% endblock %}

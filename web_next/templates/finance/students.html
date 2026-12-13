@@ -1,0 +1,24 @@
+{% extends "finance/_base.html" %}
+{% block title %}شهریه و دانش‌آموزان{% endblock %}
+{% block finance %}
+<div class="page-head"><div><h1>شهریه و دانش‌آموزان</h1><p class="sub">برای ثبت دریافت یا بدهی، روی نام دانش‌آموز بزنید · {{ n|fa }} نفر</p></div>
+<div class="row">{% if 'finance.edit' in perms %}<a class="btn" href="{% url 'finance:charge_group' %}">{% icon "plus" 16 %} ثبت شهریه‌ی گروهی</a>{% endif %}{% include "_export.html" %}</div></div>
+<form class="filters">
+<input name="q" value="{{ q }}" placeholder="جستجوی نام یا کد ملی" style="max-width:220px">
+{% if branches|length > 1 %}<select name="branch" data-chain="branch"><option value="">همه‌ی شعبه‌ها</option>{% for b in branches %}<option value="{{ b.pk }}" {% if f.branch.pk == b.pk %}selected{% endif %}>{{ b }}</option>{% endfor %}</select>{% endif %}
+<select name="grade" data-chain="grade"><option value="">همه‌ی پایه‌ها</option>{% for g in grades %}<option value="{{ g.pk }}" {% if request.GET.grade == g.pk|stringformat:"s" %}selected{% endif %}>{{ g }}</option>{% endfor %}</select>
+<select name="class" data-chain="class"><option value="">همه‌ی کلاس‌ها</option>{% for c in classes %}<option value="{{ c.pk }}" {% if request.GET.class == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.grade }} — {{ c.name }}</option>{% endfor %}</select>
+<select name="only"><option value="">همه</option><option value="debtors" {% if only == 'debtors' %}selected{% endif %}>فقط بدهکاران</option><option value="nocharge" {% if only == 'nocharge' %}selected{% endif %}>بدون شهریه‌ی ثبت‌شده</option></select>
+<button class="btn sm">نمایش</button></form>
+<div class="grid g4" style="margin-bottom:14px">
+<div class="card"><div class="kpi-label">شهریه</div><div class="kpi" style="font-size:20px">{{ tot.amount|money }}</div></div>
+<div class="card"><div class="kpi-label">تخفیف</div><div class="kpi" style="font-size:20px">{{ tot.discount|money }}</div></div>
+<div class="card"><div class="kpi-label">دریافتی</div><div class="kpi" style="font-size:20px;color:#1f9d45">{{ tot.paid|money }}</div></div>
+<div class="card"><div class="kpi-label">مانده</div><div class="kpi" style="font-size:20px;color:var(--bad)">{{ tot.rest|money }}</div></div></div>
+<div class="card table-wrap"><table><thead><tr><th>دانش‌آموز</th><th class="hide-sm">پایه / کلاس</th><th>شهریه</th><th class="hide-sm">تخفیف</th><th>دریافتی</th><th>مانده</th></tr></thead><tbody>
+{% for s, m in rows %}<tr><td><a href="{% url 'finance:student' s.pk %}"><b>{{ s.full_name }}</b></a><div class="meta tiny">{{ s.branch }}</div></td>
+<td class="hide-sm small">{{ s.grade }}{% if s.school_class %} · {{ s.school_class.name }}{% endif %}</td><td>{{ m.amount|money }}</td><td class="hide-sm">{{ m.discount|money }}</td><td>{{ m.paid|money }}</td>
+<td style="color:{% if m.rest > 0 %}var(--bad){% else %}var(--ok){% endif %}"><b>{{ m.rest|money }}</b></td></tr>
+{% empty %}<tr><td colspan="6" class="empty">موردی نیست.</td></tr>{% endfor %}</tbody></table>
+{% if n > 500 %}<p class="small muted">۵۰۰ ردیف اول؛ همه در خروجی اکسل.</p>{% endif %}</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% if follow is not None %}<section class="fu">
+  <div class="fu-head"><h2 class="sec-h" style="margin:0">نیازمند اقدام و پیگیری {% if follow_n %}<span class="chip red">{{ follow_n|fa }}</span>{% endif %}</h2>
+  <div class="row" style="gap:6px">{% if follow_n > 5 %}<a class="btn sm ghost" href="{% url 'hub:followups' %}">بیشتر ({{ follow_n|fa }})</a>{% endif %}<a class="btn sm ghost" href="{% url 'hub:request_new' %}">+ درخواست</a></div></div>
+  {% if follow %}<div class="mosaic fu-row">{% for t in follow %}<a class="mt{% if t.urgent %} is-urgent{% endif %}{% if t.dot %} is-new{% endif %}" href="{{ t.url }}" style="--c1:{{ t.c1 }};--c2:{{ t.c2 }}">{% include "hub/_mt.html" %}</a>{% endfor %}</div>
+  {% else %}<div class="card empty fu-empty">کاری منتظر شما نیست ✓</div>{% endif %}
+</section>{% endif %}

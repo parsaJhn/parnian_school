@@ -1,0 +1,19 @@
+{% extends "app_base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>🏖️ تعطیلات</h1></div></div>
+<form method="post" class="card">{% csrf_token %}<h3 style="margin-top:0">ثبت تعطیلی</h3>
+<div class="grid g3">
+<div class="field"><label>از تاریخ</label><input name="date" data-jdate required></div>
+<div class="field"><label>تا تاریخ (اختیاری)</label><input name="date_to" data-jdate></div>
+<div class="field"><label>عنوان</label><input name="title" required placeholder="مثلاً: آلودگی هوا"></div>
+<div class="field"><label>نوع</label><select name="kind">{% for v, l in kinds %}<option value="{{ v }}" {% if v == 'closure' %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div class="field"><label>شعبه</label><select name="branch">{% if everywhere %}<option value="">همه‌ی شعبه‌ها</option>{% endif %}{% for b in branches %}<option value="{{ b.pk }}">{{ b.name }}</option>{% endfor %}</select></div>
+<div class="field"><label>&nbsp;</label><label><input type="checkbox" name="notify" value="1" checked> به دانش‌آموزان و پرسنل اطلاع داده شود</label></div></div>
+<button class="btn">ثبت تعطیلی</button></form>
+<div class="card"><h3 style="margin-top:0">تعطیلی‌ها</h3><ul class="list">{% for h in items %}<li>
+<span class="chip {% if h.kind == 'official' %}{% else %}orange{% endif %}">{{ h.get_kind_display }}</span>
+<b style="flex:1">{{ h.title }}</b><span class="meta">{{ h.date|jdate:"long" }} · {{ h.branch|default:"همه‌ی شعبه‌ها" }}</span>
+{% if everywhere or h.branch_id %}<form method="post" onsubmit="return confirm('این تعطیلی حذف شود؟')">{% csrf_token %}<button class="btn sm ghost" name="delete" value="{{ h.pk }}">حذف</button></form>{% endif %}</li>
+{% empty %}<li class="empty">تعطیلی‌ای ثبت نشده.</li>{% endfor %}</ul>
+<p class="tiny muted">جمعه‌ها همیشه تعطیل حساب می‌شوند. تعطیلات رسمی هر سال خودکار از تقویم رسمی وارد می‌شود.</p></div>
+{% endblock %}
